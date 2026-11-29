@@ -1,8 +1,8 @@
 {
   "name": "dada2",
-  "latest": "1.40.0-r1",
-  "recent_version": "1.40.0-r1",
-  "recent_at": "2026-06-26T17:56:07Z",
+  "latest": "1.42.0-r1",
+  "recent_version": "1.42.0-r1",
+  "recent_at": "2026-11-28T17:02:27Z",
   "repository_url": "https://github.com/taffish/dada2",
   "command": {
     "name": "taf-dada2"
@@ -176,6 +176,185 @@
         "release_url": "https://bioconductor.org/packages/release/bioc/html/dada2.html",
         "version": "1.40.0",
         "license": "LGPL-2",
+        "citation": "Callahan et al. 2016, DADA2: High-resolution sample inference from Illumina amplicon data, Nature Methods",
+        "doi": "10.1038/nmeth.3869"
+      }
+    },
+    "1.42.0-r1": {
+      "name": "dada2",
+      "kind": "tool",
+      "version": "1.42.0",
+      "release": 1,
+      "version_id": "1.42.0-r1",
+      "tag": "v1.42.0-r1",
+      "published_at": "2026-11-28T17:02:27Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/dada2",
+      "repository_slug": "taffish/dada2",
+      "command": {
+        "name": "taf-dada2"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "microbiome",
+        "categories": [
+          "microbiome",
+          "amplicon-analysis",
+          "bioconductor",
+          "asv",
+          "taxonomy"
+        ],
+        "keywords": [
+          "dada2",
+          "bioconductor",
+          "r",
+          "amplicon",
+          "asv",
+          "microbiome",
+          "16s",
+          "its",
+          "fastq",
+          "taxonomy",
+          "chimera"
+        ],
+        "summary": "Bioconductor DADA2 1.42.0 R runtime for exact amplicon sequence variant inference, chimera removal, and taxonomy assignment.",
+        "description": "Bioconductor DADA2 1.42.0 R runtime for exact amplicon sequence variant inference, chimera removal, and taxonomy assignment."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/dada2:1.42.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.42.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:afbe4457922776c3b895d53b4f4ee0d31aed3984bbbf1470dd4989e2fa467d3b",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:120c0dc05b939b2f97329357775b8a2bfbb50d9826f910b9e157c5129ebd678d",
+          "linux/arm64": "sha256:275e60061931a51dbb713cd1fe12cf656ba641de8b9cc26108f7edbc357646e4"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 900,
+        "exist": [
+          "R",
+          "Rscript",
+          "dada2-runtime-info",
+          "dada2-resources",
+          "python3",
+          "curl",
+          "bash",
+          "grep",
+          "gzip",
+          "mktemp"
+        ],
+        "test": [
+          "set -eu; version=$(Rscript --version 2>&1); test \"$version\" = 'Rscript (R) version 4.6.2 (2026-10-29)'; Rscript -e 'stopifnot(as.character(getRversion()) == \"4.6.2\", as.character(BiocManager::version()) == \"3.24\", as.character(packageVersion(\"dada2\")) == \"1.42.0\")'; info=$(dada2-runtime-info); printf '%s\\n' \"$info\" | grep -Fx 'dada2\t1.42.0' >/dev/null",
+          "Rscript -e 'pkgs <- c(\"dada2\",\"Biostrings\",\"ShortRead\",\"Rcpp\",\"RcppParallel\",\"IRanges\",\"XVector\",\"BiocGenerics\",\"ggplot2\",\"reshape2\"); stopifnot(all(vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)))'",
+          "Rscript -e 'fs <- c(\"filterAndTrim\",\"learnErrors\",\"derepFastq\",\"dada\",\"mergePairs\",\"makeSequenceTable\",\"removeBimeraDenovo\",\"assignTaxonomy\",\"assignSpecies\",\"addSpecies\",\"plotQualityProfile\",\"plotErrors\"); stopifnot(all(vapply(fs, exists, logical(1), where=asNamespace(\"dada2\"), inherits=FALSE)))'",
+          "set -eu; t=$(mktemp -d /tmp/dada2-single.XXXXXX); Rscript /opt/dada2/share/testdata/dada2-smoke.R \"$t/output\"; test -s \"$t/output/sequence_table_nochim.tsv\"; test -s \"$t/output/taxonomy.tsv\"; grep -F 'dada2_version\t1.42.0' \"$t/output/smoke_summary.tsv\" >/dev/null",
+          "set -eu; t=$(mktemp -d /tmp/dada2-paired.XXXXXX); Rscript /opt/dada2/share/testdata/dada2-paired-smoke.R \"$t/output\"; test -s \"$t/output/paired_asv.tsv\"; test -s \"$t/output/quality.pdf\"; test -s \"$t/output/errors.pdf\"",
+          "dada2-resources --help >/dev/null && dada2-resources --list | python3 -c 'import json,sys; c=json.load(sys.stdin); assert len(c)==7; assert all(v[\"license\"] and v[\"checksum\"] and v[\"purpose\"] for v in c.values())'",
+          "python3 -B /opt/dada2/share/test-resources.py",
+          "python3 -B /opt/dada2/share/test-resource-safety.py"
+        ],
+        "status": "passed",
+        "checked_at": "2026-11-29T08:57:49Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-11-29T08:58:09Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "e76a5a992dbe4083e1da928bf4fe1c7109524d56",
+            "image_digest": "sha256:afbe4457922776c3b895d53b4f4ee0d31aed3984bbbf1470dd4989e2fa467d3b",
+            "smoke_sha256": "2108e928aa1ecd2d7e7226c885643a6dad025f93e2199503d976bb6d40b192bc",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-11-29T08:57:49Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "e76a5a992dbe4083e1da928bf4fe1c7109524d56",
+            "image_digest": "sha256:afbe4457922776c3b895d53b4f4ee0d31aed3984bbbf1470dd4989e2fa467d3b",
+            "smoke_sha256": "2108e928aa1ecd2d7e7226c885643a6dad025f93e2199503d976bb6d40b192bc",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-11-29T08:57:49Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "e76a5a992dbe4083e1da928bf4fe1c7109524d56",
+            "image_digest": "sha256:afbe4457922776c3b895d53b4f4ee0d31aed3984bbbf1470dd4989e2fa467d3b",
+            "smoke_sha256": "2108e928aa1ecd2d7e7226c885643a6dad025f93e2199503d976bb6d40b192bc",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-11-29T08:52:30Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/dada2",
+        "ref": "v1.42.0-r1",
+        "commit": "e76a5a992dbe4083e1da928bf4fe1c7109524d56",
+        "html_url": "https://github.com/taffish/dada2/tree/v1.42.0-r1"
+      },
+      "upstream": {
+        "name": "DADA2",
+        "type": "official",
+        "homepage": "https://benjjneb.github.io/dada2/",
+        "repository": "benjjneb/dada2",
+        "release_url": "https://bioconductor.org/packages/3.24/bioc/html/dada2.html",
+        "version": "1.42.0",
+        "license": "LGPL (DESCRIPTION: LGPL-2; LICENSE: LGPL-3.0)",
         "citation": "Callahan et al. 2016, DADA2: High-resolution sample inference from Illumina amplicon data, Nature Methods",
         "doi": "10.1038/nmeth.3869"
       }

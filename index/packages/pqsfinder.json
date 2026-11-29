@@ -1,8 +1,8 @@
 {
   "name": "pqsfinder",
-  "latest": "2.28.0-r1",
-  "recent_version": "2.28.0-r1",
-  "recent_at": "2026-07-18T06:45:23Z",
+  "latest": "2.30.0-r1",
+  "recent_version": "2.30.0-r1",
+  "recent_at": "2026-11-28T17:02:39Z",
   "repository_url": "https://github.com/taffish/pqsfinder",
   "command": {
     "name": "taf-pqsfinder"
@@ -173,6 +173,177 @@
         "repository": "https://git.bioconductor.org/packages/pqsfinder",
         "release_url": "https://bioconductor.org/packages/release/bioc/html/pqsfinder.html",
         "version": "2.28.0",
+        "license": "BSD-2-Clause",
+        "citation": "Hon et al. 2017, pqsfinder: an exhaustive and imperfection-tolerant search tool for potential quadruplex-forming sequences in R, Bioinformatics",
+        "doi": "10.1093/bioinformatics/btx413",
+        "pmid": "29077807"
+      }
+    },
+    "2.30.0-r1": {
+      "name": "pqsfinder",
+      "kind": "tool",
+      "version": "2.30.0",
+      "release": 1,
+      "version_id": "2.30.0-r1",
+      "tag": "v2.30.0-r1",
+      "published_at": "2026-11-28T17:02:39Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/pqsfinder",
+      "repository_slug": "taffish/pqsfinder",
+      "command": {
+        "name": "taf-pqsfinder"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "sequence-analysis",
+        "categories": [
+          "sequence-analysis",
+          "motif-discovery",
+          "g-quadruplex",
+          "bioconductor"
+        ],
+        "keywords": [
+          "pqsfinder",
+          "bioconductor",
+          "r",
+          "dna",
+          "rna",
+          "g-quadruplex",
+          "g4",
+          "pqs",
+          "motif discovery"
+        ],
+        "summary": "Bioconductor pqsfinder 2.30.0 runtime with full R access and a stable FASTA-to-TSV G-quadruplex scanning helper.",
+        "description": "Bioconductor pqsfinder 2.30.0 runtime with full R access and a stable FASTA-to-TSV G-quadruplex scanning helper."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/pqsfinder:2.30.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.30.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:1057bad9a2997149b4e31156c23c45c444621701d70185da4add09c49cc62a57",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:56943e75571580cfeafb33d4f4d2fa06d2da53b22480778d28a50afabd3b3618",
+          "linux/arm64": "sha256:872668c0cb752b96a6a08c35db4be91fc9cad82c078808f1d725a97271881a62"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "R",
+          "Rscript",
+          "pqsfinder-scan",
+          "pqsfinder-runtime-info",
+          "bash",
+          "grep",
+          "sed"
+        ],
+        "test": [
+          "Rscript -e 'stopifnot(as.character(getRversion()) == \"4.6.2\", as.character(BiocManager::version()) == \"3.24\", as.character(packageVersion(\"pqsfinder\")) == \"2.30.0\", packageDescription(\"BH\", fields=\"Version\") == \"1.87.0-1\"); x <- system2(\"pqsfinder-runtime-info\", stdout=TRUE); stopifnot(is.null(attr(x,\"status\")), sum(x == \"pqsfinder\\t2.30.0\") == 1L, sum(x == \"BH\\t1.87.0-1\") == 1L); cat(\"identity_ok\\n\")'",
+          "Rscript -e 'pkgs <- c(\"pqsfinder\",\"Biostrings\",\"GenomicRanges\",\"IRanges\",\"S4Vectors\",\"Rcpp\"); stopifnot(all(vapply(pkgs, requireNamespace, logical(1), quietly=TRUE))); cat(\"modules_ok\\n\")'",
+          "Rscript /opt/pqsfinder/share/testdata/pqsfinder-smoke.R",
+          "v=$(pqsfinder-scan --version) && test \"$v\" = 'pqsfinder-scan 2.30.0' && h=$(pqsfinder-scan --help) && printf '%s\\n' \"$h\" | grep -F 'Scan DNA or RNA FASTA records for potential G-quadruplex-forming sequences'",
+          "Rscript /opt/pqsfinder/share/testdata/helper-smoke.R"
+        ],
+        "status": "passed",
+        "checked_at": "2026-11-29T08:57:49Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-11-29T08:58:09Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "36574be56f5a2d3fb435b1b9b30c974205fb5cc7",
+            "image_digest": "sha256:1057bad9a2997149b4e31156c23c45c444621701d70185da4add09c49cc62a57",
+            "smoke_sha256": "20706a6e25f00503b8703cf0660241dd45ba76a5edd0ef5c738678adeb110ec2",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-11-29T08:57:49Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "36574be56f5a2d3fb435b1b9b30c974205fb5cc7",
+            "image_digest": "sha256:1057bad9a2997149b4e31156c23c45c444621701d70185da4add09c49cc62a57",
+            "smoke_sha256": "20706a6e25f00503b8703cf0660241dd45ba76a5edd0ef5c738678adeb110ec2",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-11-29T08:57:49Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "36574be56f5a2d3fb435b1b9b30c974205fb5cc7",
+            "image_digest": "sha256:1057bad9a2997149b4e31156c23c45c444621701d70185da4add09c49cc62a57",
+            "smoke_sha256": "20706a6e25f00503b8703cf0660241dd45ba76a5edd0ef5c738678adeb110ec2",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-11-29T08:52:30Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/pqsfinder",
+        "ref": "v2.30.0-r1",
+        "commit": "36574be56f5a2d3fb435b1b9b30c974205fb5cc7",
+        "html_url": "https://github.com/taffish/pqsfinder/tree/v2.30.0-r1"
+      },
+      "upstream": {
+        "name": "pqsfinder",
+        "type": "official",
+        "homepage": "https://pqsfinder.fi.muni.cz/",
+        "repository": "https://git.bioconductor.org/packages/pqsfinder",
+        "release_url": "https://bioconductor.org/packages/3.24/bioc/html/pqsfinder.html",
+        "version": "2.30.0",
         "license": "BSD-2-Clause",
         "citation": "Hon et al. 2017, pqsfinder: an exhaustive and imperfection-tolerant search tool for potential quadruplex-forming sequences in R, Bioinformatics",
         "doi": "10.1093/bioinformatics/btx413",
