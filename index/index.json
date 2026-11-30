@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-11-29T08:52:30Z",
+  "generated_at": "2026-11-30T09:57:17Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 609,
+    "versions": 611,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -8174,9 +8174,9 @@
     },
     "bismark": {
       "name": "bismark",
-      "latest": "3.5.0-r1",
-      "recent_version": "3.5.0-r1",
-      "recent_at": "2026-11-28T17:02:40Z",
+      "latest": "3.5.1-r1",
+      "recent_version": "3.5.1-r1",
+      "recent_at": "2026-11-30T04:32:43Z",
       "repository_url": "https://github.com/taffish/bismark",
       "command": {
         "name": "taf-bismark"
@@ -9160,6 +9160,204 @@
             "repository": "FelixKrueger/Bismark",
             "release_url": "https://github.com/FelixKrueger/Bismark/releases/tag/bismark-rust-v3.5.0",
             "version": "3.5.0",
+            "license": "GPL-3.0-only",
+            "citation": "Krueger F, Andrews SR. Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications. Bioinformatics. 2011;27(11):1571-1572.",
+            "doi": "10.1093/bioinformatics/btr167",
+            "pmid": "21493656"
+          }
+        },
+        "3.5.1-r1": {
+          "name": "bismark",
+          "kind": "tool",
+          "version": "3.5.1",
+          "release": 1,
+          "version_id": "3.5.1-r1",
+          "tag": "v3.5.1-r1",
+          "published_at": "2026-11-30T04:32:43Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/bismark",
+          "repository_slug": "taffish/bismark",
+          "command": {
+            "name": "taf-bismark"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "epigenomics",
+            "categories": [
+              "epigenomics",
+              "bisulfite-sequencing",
+              "methylation",
+              "alignment",
+              "genome-indexing"
+            ],
+            "keywords": [
+              "bismark",
+              "bisulfite sequencing",
+              "wgbs",
+              "rrbs",
+              "em-seq",
+              "nome-seq",
+              "5-base",
+              "dna methylation",
+              "bowtie 2",
+              "hisat2",
+              "minimap2",
+              "methylation extraction"
+            ],
+            "summary": "Bismark Rust Suite 3.5.1 with all 12 canonical tools and the pinned Bowtie 2, HISAT2, minimap2, rammap, and bwa-mem3 alignment backends.",
+            "description": "Bismark Rust Suite 3.5.1 with all 12 canonical tools and the pinned Bowtie 2, HISAT2, minimap2, rammap, and bwa-mem3 alignment backends."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/bismark:3.5.1-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "3.5.1-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:c889ccc9a4b15dd353675219066aa81e665de40dd38fe62abde6c9b7f12488f7",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:68106ea5e20ad2e627798965bbc5c766d19059b2542b4deb5fe452c5b9b4badb",
+              "linux/arm64": "sha256:e2a63a90ab440dd6b17f1a80fc81eb6bb5c9c187e4c85e1290900afdd2c80bb7"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 900,
+            "exist": [
+              "bismark",
+              "bismark.bin",
+              "deduplicate_bismark",
+              "bismark_methylation_extractor",
+              "bismark2bedGraph",
+              "coverage2cytosine",
+              "bismark_genome_preparation",
+              "bam2nuc",
+              "NOMe_filtering",
+              "filter_non_conversion",
+              "methylation_consistency",
+              "bismark2report",
+              "bismark2summary",
+              "bowtie2",
+              "bowtie2-build",
+              "bowtie2-inspect",
+              "hisat2",
+              "hisat2-build",
+              "hisat2-inspect",
+              "minimap2",
+              "rammap",
+              "bwa-mem3",
+              "perl",
+              "python3",
+              "ps",
+              "mkfifo"
+            ],
+            "test": [
+              "/opt/bismark/share/testdata/bismark-smoke.sh identity",
+              "/opt/bismark/share/testdata/bismark-smoke.sh backend-bowtie2",
+              "/opt/bismark/share/testdata/bismark-smoke.sh backend-hisat2",
+              "/opt/bismark/share/testdata/bismark-smoke.sh backend-minimap2",
+              "/opt/bismark/share/testdata/bismark-smoke.sh backend-rammap",
+              "/opt/bismark/share/testdata/bismark-smoke.sh backend-rammap-subprocess",
+              "/opt/bismark/share/testdata/bismark-smoke.sh postprocess",
+              "/opt/bismark/share/testdata/bismark-smoke.sh streaming",
+              "/opt/bismark/share/testdata/bismark-smoke.sh bwamem3"
+            ],
+            "status": "passed",
+            "checked_at": "2026-11-30T10:02:53Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-11-30T10:02:57Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.5.5",
+                "runner_image": "ubuntu24/20261122.23.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1d11a5c76982b426b12bc6b5862bfe1eb0718584",
+                "image_digest": "sha256:c889ccc9a4b15dd353675219066aa81e665de40dd38fe62abde6c9b7f12488f7",
+                "smoke_sha256": "efdf8425dc54a0f73a1d712d837c786d303eb077a2533324f43645cae1a5e6d5",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-11-30T10:02:53Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261122.23.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1d11a5c76982b426b12bc6b5862bfe1eb0718584",
+                "image_digest": "sha256:c889ccc9a4b15dd353675219066aa81e665de40dd38fe62abde6c9b7f12488f7",
+                "smoke_sha256": "efdf8425dc54a0f73a1d712d837c786d303eb077a2533324f43645cae1a5e6d5",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-11-30T10:02:46Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261122.23.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1d11a5c76982b426b12bc6b5862bfe1eb0718584",
+                "image_digest": "sha256:c889ccc9a4b15dd353675219066aa81e665de40dd38fe62abde6c9b7f12488f7",
+                "smoke_sha256": "efdf8425dc54a0f73a1d712d837c786d303eb077a2533324f43645cae1a5e6d5",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-11-30T09:57:17Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/bismark",
+            "ref": "v3.5.1-r1",
+            "commit": "1d11a5c76982b426b12bc6b5862bfe1eb0718584",
+            "html_url": "https://github.com/taffish/bismark/tree/v3.5.1-r1"
+          },
+          "upstream": {
+            "name": "Bismark",
+            "type": "github",
+            "homepage": "https://felixkrueger.github.io/Bismark/",
+            "repository": "FelixKrueger/Bismark",
+            "release_url": "https://github.com/FelixKrueger/Bismark/releases/tag/bismark-rust-v3.5.1",
+            "version": "3.5.1",
             "license": "GPL-3.0-only",
             "citation": "Krueger F, Andrews SR. Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications. Bioinformatics. 2011;27(11):1571-1572.",
             "doi": "10.1093/bioinformatics/btr167",
@@ -13776,9 +13974,9 @@
     },
     "clair3": {
       "name": "clair3",
-      "latest": "2.0.2-r1",
-      "recent_version": "2.0.2-r1",
-      "recent_at": "2026-07-05T21:54:24Z",
+      "latest": "2.0.6-r1",
+      "recent_version": "2.0.6-r1",
+      "recent_at": "2026-11-29T17:33:08Z",
       "repository_url": "https://github.com/taffish/clair3",
       "command": {
         "name": "taf-clair3"
@@ -13958,6 +14156,194 @@
             "repository": "HKU-BAL/Clair3",
             "release_url": "https://github.com/HKU-BAL/Clair3/releases/tag/v2.0.2",
             "version": "2.0.2",
+            "license": "BSD-3-Clause",
+            "citation": "Zheng et al., Symphonizing pileup and full-alignment for deep learning-based long-read variant calling; Clair3 v2 documentation also cites the 2026 GPU and signal-aware papers."
+          }
+        },
+        "2.0.6-r1": {
+          "name": "clair3",
+          "kind": "tool",
+          "version": "2.0.6",
+          "release": 1,
+          "version_id": "2.0.6-r1",
+          "tag": "v2.0.6-r1",
+          "published_at": "2026-11-29T17:33:08Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/clair3",
+          "repository_slug": "taffish/clair3",
+          "command": {
+            "name": "taf-clair3"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "variant-calling",
+            "categories": [
+              "variant-calling",
+              "long-read",
+              "deep-learning",
+              "vcf",
+              "bam",
+              "genomics"
+            ],
+            "keywords": [
+              "clair3",
+              "long-read variant calling",
+              "small variants",
+              "germline",
+              "ont",
+              "pacbio hifi",
+              "illumina",
+              "pytorch",
+              "pileup",
+              "full-alignment",
+              "dwell time",
+              "bam",
+              "vcf",
+              "gvcf"
+            ],
+            "summary": "Clair3 2.0.6 CPU runtime with bundled pre-trained PyTorch models for long-read germline small-variant calling.",
+            "description": "Clair3 2.0.6 CPU runtime with bundled pre-trained PyTorch models for long-read germline small-variant calling."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/clair3:2.0.6-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.0.6-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:8718d49e4c50413fd7c0626658396b70a24a25800c934a5f66ce910a2fd603e0",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:f67c97fa0a91df0c570ff7c120424e48ef1f5b427007bb50a6b9475facf8a317"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 900,
+            "exist": [
+              "run_clair3.sh",
+              "python3",
+              "pypy3",
+              "samtools",
+              "whatshap",
+              "longphase",
+              "parallel",
+              "pigz",
+              "bgzip",
+              "tabix",
+              "zstd",
+              "bash",
+              "awk",
+              "sed",
+              "sort",
+              "readlink",
+              "gzip",
+              "cut",
+              "tee",
+              "seq",
+              "clair3-models",
+              "curl"
+            ],
+            "test": [
+              "python3 /opt/clair3/share/testdata/clair3-check.py buildtime",
+              "python3 /opt/clair3/share/testdata/clair3-check.py models",
+              "python3 /opt/clair3/share/testdata/clair3-check.py call",
+              "python3 /opt/clair3/share/testdata/test-resources.py"
+            ],
+            "status": "passed",
+            "checked_at": "2026-11-30T10:02:53Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-11-30T10:02:57Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.5.5",
+                "runner_image": "ubuntu24/20261122.23.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "691e054c2c15edb099ce62d7ec91e9f021c74179",
+                "image_digest": "sha256:8718d49e4c50413fd7c0626658396b70a24a25800c934a5f66ce910a2fd603e0",
+                "smoke_sha256": "5efd3d54ea8307139ed00f4db2fb2a490e8fe87824fe358e8a940f28ed8fbcc3",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-11-30T10:02:53Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261122.23.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "691e054c2c15edb099ce62d7ec91e9f021c74179",
+                "image_digest": "sha256:8718d49e4c50413fd7c0626658396b70a24a25800c934a5f66ce910a2fd603e0",
+                "smoke_sha256": "5efd3d54ea8307139ed00f4db2fb2a490e8fe87824fe358e8a940f28ed8fbcc3",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-11-30T10:02:46Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261122.23.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "691e054c2c15edb099ce62d7ec91e9f021c74179",
+                "image_digest": "sha256:8718d49e4c50413fd7c0626658396b70a24a25800c934a5f66ce910a2fd603e0",
+                "smoke_sha256": "5efd3d54ea8307139ed00f4db2fb2a490e8fe87824fe358e8a940f28ed8fbcc3",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-11-30T09:57:17Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/clair3",
+            "ref": "v2.0.6-r1",
+            "commit": "691e054c2c15edb099ce62d7ec91e9f021c74179",
+            "html_url": "https://github.com/taffish/clair3/tree/v2.0.6-r1"
+          },
+          "upstream": {
+            "name": "Clair3",
+            "type": "github",
+            "homepage": "https://github.com/HKU-BAL/Clair3",
+            "repository": "HKU-BAL/Clair3",
+            "release_url": "https://github.com/HKU-BAL/Clair3/releases/tag/v2.0.6",
+            "version": "2.0.6",
             "license": "BSD-3-Clause",
             "citation": "Zheng et al., Symphonizing pileup and full-alignment for deep learning-based long-read variant calling; Clair3 v2 documentation also cites the 2026 GPU and signal-aware papers."
           }
@@ -108829,7 +109215,7 @@
     },
     "taf-bismark": {
       "package": "bismark",
-      "version": "3.5.0-r1"
+      "version": "3.5.1-r1"
     },
     "taf-blast": {
       "package": "blast",
@@ -108913,7 +109299,7 @@
     },
     "taf-clair3": {
       "package": "clair3",
-      "version": "2.0.2-r1"
+      "version": "2.0.6-r1"
     },
     "taf-clinker": {
       "package": "clinker",
