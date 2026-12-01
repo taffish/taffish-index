@@ -1,8 +1,8 @@
 {
   "name": "rdkit",
-  "latest": "2026.09.2-r1",
-  "recent_version": "2026.09.2-r1",
-  "recent_at": "2026-11-06T16:08:17Z",
+  "latest": "2026.09.3-r1",
+  "recent_version": "2026.09.3-r1",
+  "recent_at": "2026-11-30T16:14:44Z",
   "repository_url": "https://github.com/taffish/rdkit",
   "command": {
     "name": "taf-rdkit"
@@ -818,6 +818,169 @@
         "repository": "rdkit/rdkit",
         "release_url": "https://github.com/rdkit/rdkit/releases/tag/Release_2026_09_2",
         "version": "2026.09.2",
+        "license": "BSD-3-Clause",
+        "citation": "RDKit: Open-source cheminformatics. https://www.rdkit.org",
+        "doi": "10.5281/zenodo.591637"
+      }
+    },
+    "2026.09.3-r1": {
+      "name": "rdkit",
+      "kind": "tool",
+      "version": "2026.09.3",
+      "release": 1,
+      "version_id": "2026.09.3-r1",
+      "tag": "v2026.09.3-r1",
+      "published_at": "2026-11-30T16:14:44Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/rdkit",
+      "repository_slug": "taffish/rdkit",
+      "command": {
+        "name": "taf-rdkit"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "cheminformatics",
+        "categories": [
+          "cheminformatics",
+          "molecular-informatics",
+          "molecular-descriptors",
+          "machine-learning"
+        ],
+        "keywords": [
+          "rdkit",
+          "smiles",
+          "sdf",
+          "molecular fingerprints",
+          "molecular descriptors",
+          "substructure search",
+          "cheminformatics",
+          "molecule drawing"
+        ],
+        "summary": "RDKit 2026.09.3 Python cheminformatics runtime with native amd64/arm64 builds, core shared libraries, runtime data, upstream Contrib files, and scientific Python dependencies.",
+        "description": "RDKit 2026.09.3 Python cheminformatics runtime with native amd64/arm64 builds, core shared libraries, runtime data, upstream Contrib files, and scientific Python dependencies."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/rdkit:2026.09.3-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2026.09.3-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:6b0847375d4ea154be4f3f3e71dd9a2e3bafb3b3901efeb46e03bc92aae8ee81",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:97d37dbc348ac9890d4350fe993fb4816cfaf43afe1d8c54314a38b1d6fc00b5",
+          "linux/arm64": "sha256:539571bc0cab976f8564f705b2857255fe656e3035160f8c5fff0505d7790975"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "python",
+          "python3",
+          "rdkit-runtime-info"
+        ],
+        "test": [
+          "set -eu; info=$(rdkit-runtime-info --json); printf '%s\\n' \"$info\" | grep -F '\"rdkit\": \"2026.09.3\"' >/dev/null; printf '%s\\n' \"$info\" | grep -F '\"np-score\": \"available\"' >/dev/null; version=$(python -c 'import rdkit; from rdkit import Avalon, Chem, DataManip, Dbase, DistanceGeometry, ForceField, Geometry, ML, Numerics, SimDivFilters, VLib; from rdkit.Chem import AllChem, Draw, PandasTools, inchi, rdCoordGen, rdFreeSASA, rdMolDescriptors, rdSynthonSpaceSearch; assert rdkit.__version__ == \"2026.09.3\"; print(rdkit.__version__)'); test \"$version\" = '2026.09.3'",
+          "python --help 2>&1 | grep -F 'usage: python' >/dev/null && python -m rdkit.Chem.ChemUtils.SDFToCSV --help 2>&1 | grep -F 'Convert SDF file to CSV' >/dev/null && rdkit-runtime-info --help 2>&1 | grep -F 'runtime versions' >/dev/null",
+          "set -eu; tmp=$(mktemp -d /tmp/taf-rdkit-smoke.XXXXXX); trap 'rm -rf \"$tmp\"' EXIT HUP INT TERM; python /opt/rdkit/share/testdata/rdkit-smoke.py \"$tmp/results\"; test -s \"$tmp/results/molecules.sdf\"; test -s \"$tmp/results/molecule.svg\"; test -s \"$tmp/results/molecule.png\"; test -s \"$tmp/results/molecule.pdf\"; test -s \"$tmp/results/tiny-space.spc\"; grep -F 'rdkit_version' \"$tmp/results/summary.tsv\" | grep -F '2026.09.3' >/dev/null; python -m rdkit.Chem.ChemUtils.SDFToCSV \"$tmp/results/molecules.sdf\" \"$tmp/results/molecules.csv\"; test -s \"$tmp/results/molecules.csv\"; grep -F 'SMILES' \"$tmp/results/molecules.csv\" >/dev/null; grep -F 'aspirin' \"$tmp/results/molecules.csv\" >/dev/null"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-01T17:35:42Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:34:50Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "f9bdda9eb87cf7dcbc53762f2f3cc86e5cb000d6",
+            "image_digest": "sha256:6b0847375d4ea154be4f3f3e71dd9a2e3bafb3b3901efeb46e03bc92aae8ee81",
+            "smoke_sha256": "751197a23c3e0e647b378330929334fd4db254e8decacd22ba59855274e0b3c2",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "f9bdda9eb87cf7dcbc53762f2f3cc86e5cb000d6",
+            "image_digest": "sha256:6b0847375d4ea154be4f3f3e71dd9a2e3bafb3b3901efeb46e03bc92aae8ee81",
+            "smoke_sha256": "751197a23c3e0e647b378330929334fd4db254e8decacd22ba59855274e0b3c2",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:24Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "f9bdda9eb87cf7dcbc53762f2f3cc86e5cb000d6",
+            "image_digest": "sha256:6b0847375d4ea154be4f3f3e71dd9a2e3bafb3b3901efeb46e03bc92aae8ee81",
+            "smoke_sha256": "751197a23c3e0e647b378330929334fd4db254e8decacd22ba59855274e0b3c2",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-01T17:28:59Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/rdkit",
+        "ref": "v2026.09.3-r1",
+        "commit": "f9bdda9eb87cf7dcbc53762f2f3cc86e5cb000d6",
+        "html_url": "https://github.com/taffish/rdkit/tree/v2026.09.3-r1"
+      },
+      "upstream": {
+        "name": "RDKit",
+        "type": "github",
+        "homepage": "https://www.rdkit.org/",
+        "repository": "rdkit/rdkit",
+        "release_url": "https://github.com/rdkit/rdkit/releases/tag/Release_2026_09_3",
+        "version": "2026_09_3",
         "license": "BSD-3-Clause",
         "citation": "RDKit: Open-source cheminformatics. https://www.rdkit.org",
         "doi": "10.5281/zenodo.591637"

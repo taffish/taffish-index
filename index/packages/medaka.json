@@ -1,8 +1,8 @@
 {
   "name": "medaka",
-  "latest": "2.2.2-r1",
-  "recent_version": "2.2.2-r1",
-  "recent_at": "2026-06-10T01:00:19Z",
+  "latest": "2.3.0-r1",
+  "recent_version": "2.3.0-r1",
+  "recent_at": "2026-12-01T16:12:16Z",
   "repository_url": "https://github.com/taffish/medaka",
   "command": {
     "name": "taf-medaka"
@@ -187,6 +187,187 @@
         "release_url": "https://github.com/nanoporetech/medaka/releases/tag/v2.2.2",
         "version": "2.2.2",
         "license": "Oxford Nanopore Technologies PLC. Public License Version 1.0",
+        "citation": "Oxford Nanopore Technologies. medaka: Sequence correction provided by ONT Research."
+      }
+    },
+    "2.3.0-r1": {
+      "name": "medaka",
+      "kind": "tool",
+      "version": "2.3.0",
+      "release": 1,
+      "version_id": "2.3.0-r1",
+      "tag": "v2.3.0-r1",
+      "published_at": "2026-12-01T16:12:16Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/medaka",
+      "repository_slug": "taffish/medaka",
+      "command": {
+        "name": "taf-medaka"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "long-read",
+        "categories": [
+          "long-read",
+          "nanopore",
+          "polishing",
+          "variant-calling",
+          "deep-learning"
+        ],
+        "keywords": [
+          "medaka",
+          "oxford nanopore",
+          "ont",
+          "consensus",
+          "polishing",
+          "pytorch",
+          "cpu"
+        ],
+        "summary": "Medaka 2.3.0 CPU runtime for ONT research-data polishing and haploid variant calling, with four bundled models and explicit verified shared-model preparation.",
+        "description": "Medaka 2.3.0 CPU runtime for ONT research-data polishing and haploid variant calling, with four bundled models and explicit verified shared-model preparation."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/medaka:2.3.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.3.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:e3f273c7f8381fc575a47213f089dea320e89e1f4e631e4873e381e4f926b941",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:93eef1bd3d512eb60aaa1d648c2e4f2454d0e69ae618fe94df7186c73bfc8af3",
+          "linux/arm64": "sha256:356a77f4310fcde41e186085f9572c0d0f0dd0bb7013228e739405ffce79695a"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "medaka",
+          "medaka_consensus",
+          "medaka_consensus_joint",
+          "medaka_variant",
+          "medaka_counts",
+          "medaka_data_path",
+          "medaka_version_report",
+          "mini_align",
+          "python",
+          "python3",
+          "samtools",
+          "minimap2",
+          "bcftools",
+          "bgzip",
+          "tabix",
+          "bash",
+          "sh",
+          "medaka-models",
+          "taf-medaka-smoke"
+        ],
+        "test": [
+          "taf-medaka-smoke identity",
+          "taf-medaka-smoke help",
+          "taf-medaka-smoke models",
+          "taf-medaka-smoke align",
+          "taf-medaka-smoke consensus",
+          "taf-medaka-smoke resource-contract"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-01T17:35:42Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:34:50Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "bdb819e4b73a298f9256d297d95652740c31de67",
+            "image_digest": "sha256:e3f273c7f8381fc575a47213f089dea320e89e1f4e631e4873e381e4f926b941",
+            "smoke_sha256": "9449c5296f7ba744a7dd17a7efe73dc791a976f01a67a674659cb092b2dde9ca",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "bdb819e4b73a298f9256d297d95652740c31de67",
+            "image_digest": "sha256:e3f273c7f8381fc575a47213f089dea320e89e1f4e631e4873e381e4f926b941",
+            "smoke_sha256": "9449c5296f7ba744a7dd17a7efe73dc791a976f01a67a674659cb092b2dde9ca",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:24Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "bdb819e4b73a298f9256d297d95652740c31de67",
+            "image_digest": "sha256:e3f273c7f8381fc575a47213f089dea320e89e1f4e631e4873e381e4f926b941",
+            "smoke_sha256": "9449c5296f7ba744a7dd17a7efe73dc791a976f01a67a674659cb092b2dde9ca",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-01T17:28:59Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/medaka",
+        "ref": "v2.3.0-r1",
+        "commit": "bdb819e4b73a298f9256d297d95652740c31de67",
+        "html_url": "https://github.com/taffish/medaka/tree/v2.3.0-r1"
+      },
+      "upstream": {
+        "name": "medaka",
+        "type": "github",
+        "homepage": "https://github.com/nanoporetech/medaka",
+        "repository": "https://github.com/nanoporetech/medaka",
+        "release_url": "https://github.com/nanoporetech/medaka/releases/tag/v2.3.0",
+        "version": "2.3.0",
+        "license": "Oxford Nanopore Technologies PLC. Public License Version 2.0",
         "citation": "Oxford Nanopore Technologies. medaka: Sequence correction provided by ONT Research."
       }
     }

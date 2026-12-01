@@ -1,8 +1,8 @@
 {
   "name": "trimgalore",
-  "latest": "2.6.0-r1",
-  "recent_version": "2.6.0-r1",
-  "recent_at": "2026-11-22T16:20:01Z",
+  "latest": "2.7.0-r1",
+  "recent_version": "2.7.0-r1",
+  "recent_at": "2026-12-01T16:12:09Z",
   "repository_url": "https://github.com/taffish/trimgalore",
   "command": {
     "name": "taf-trimgalore"
@@ -886,6 +886,185 @@
         "repository": "FelixKrueger/TrimGalore",
         "release_url": "https://github.com/FelixKrueger/TrimGalore/releases/tag/v2.6.0",
         "version": "2.6.0",
+        "license": "GPL-3.0-only",
+        "citation": "Felix Krueger. Trim Galore. Concept DOI: 10.5281/zenodo.5127898.",
+        "doi": "10.5281/zenodo.5127898"
+      }
+    },
+    "2.7.0-r1": {
+      "name": "trimgalore",
+      "kind": "tool",
+      "version": "2.7.0",
+      "release": 1,
+      "version_id": "2.7.0-r1",
+      "tag": "v2.7.0-r1",
+      "published_at": "2026-12-01T16:12:09Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/trimgalore",
+      "repository_slug": "taffish/trimgalore",
+      "command": {
+        "name": "taf-trimgalore"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "fastq",
+        "categories": [
+          "fastq",
+          "adapter-trimming",
+          "quality-control",
+          "sequencing",
+          "rrbs"
+        ],
+        "keywords": [
+          "trim-galore",
+          "trimgalore",
+          "trim_galore",
+          "fastq",
+          "ubam",
+          "rrbs",
+          "fastqc",
+          "clumpify"
+        ],
+        "summary": "Trim and quality-check sequencing reads, or reorder FASTQ records without trimming. Generate offline FastQC reports from FASTQ or unaligned BAM.",
+        "description": "Trim and quality-check sequencing reads, or reorder FASTQ records without trimming. Generate offline FastQC reports from FASTQ or unaligned BAM."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/trimgalore:2.7.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.7.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:faa35f47327d19ed4bdac31347aee0f967ab0095429b66e40a49f38b98aa9c1d",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:f335886e6aa368876289ab402a3184298d54234835a46c2100fac67de3b46f7a",
+          "linux/arm64": "sha256:20193a7437d6d88c2e8a0efae2c8c6e57a6c52e62d29904ce58b2ac0d53a941b"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 240,
+        "exist": [
+          "trim_galore",
+          "bash",
+          "gzip",
+          "unzip",
+          "ldd",
+          "awk",
+          "cmp",
+          "paste",
+          "sort",
+          "tail"
+        ],
+        "test": [
+          "/usr/local/libexec/taf-trimgalore-smoke identity",
+          "/usr/local/libexec/taf-trimgalore-smoke help",
+          "/usr/local/libexec/taf-trimgalore-smoke single",
+          "/usr/local/libexec/taf-trimgalore-smoke paired",
+          "/usr/local/libexec/taf-trimgalore-smoke rrbs",
+          "/usr/local/libexec/taf-trimgalore-smoke fastqc",
+          "/usr/local/libexec/taf-trimgalore-smoke raw-fastqc",
+          "/usr/local/libexec/taf-trimgalore-smoke gzip",
+          "/usr/local/libexec/taf-trimgalore-smoke ubam",
+          "/usr/local/libexec/taf-trimgalore-smoke reorder",
+          "/usr/local/libexec/taf-trimgalore-smoke library"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-01T17:35:42Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:34:50Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "d5d9dfcf4244e6f881bd5b5a3e6ad67e6244cda2",
+            "image_digest": "sha256:faa35f47327d19ed4bdac31347aee0f967ab0095429b66e40a49f38b98aa9c1d",
+            "smoke_sha256": "92ee050535fd6798a1a7f383b7ce3d5693c746cf56372b6849eca7d527e26c96",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "d5d9dfcf4244e6f881bd5b5a3e6ad67e6244cda2",
+            "image_digest": "sha256:faa35f47327d19ed4bdac31347aee0f967ab0095429b66e40a49f38b98aa9c1d",
+            "smoke_sha256": "92ee050535fd6798a1a7f383b7ce3d5693c746cf56372b6849eca7d527e26c96",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:24Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "d5d9dfcf4244e6f881bd5b5a3e6ad67e6244cda2",
+            "image_digest": "sha256:faa35f47327d19ed4bdac31347aee0f967ab0095429b66e40a49f38b98aa9c1d",
+            "smoke_sha256": "92ee050535fd6798a1a7f383b7ce3d5693c746cf56372b6849eca7d527e26c96",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-01T17:28:59Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/trimgalore",
+        "ref": "v2.7.0-r1",
+        "commit": "d5d9dfcf4244e6f881bd5b5a3e6ad67e6244cda2",
+        "html_url": "https://github.com/taffish/trimgalore/tree/v2.7.0-r1"
+      },
+      "upstream": {
+        "name": "Trim Galore",
+        "type": "github",
+        "homepage": "https://www.trimgalore.com/",
+        "repository": "FelixKrueger/TrimGalore",
+        "release_url": "https://github.com/FelixKrueger/TrimGalore/releases/tag/v2.7.0",
+        "version": "2.7.0",
         "license": "GPL-3.0-only",
         "citation": "Felix Krueger. Trim Galore. Concept DOI: 10.5281/zenodo.5127898.",
         "doi": "10.5281/zenodo.5127898"

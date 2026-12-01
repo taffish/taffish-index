@@ -1,8 +1,8 @@
 {
   "name": "metaphlan",
-  "latest": "4.2.6-r1",
-  "recent_version": "4.2.6-r1",
-  "recent_at": "2026-07-29T01:30:20Z",
+  "latest": "4.3-r1",
+  "recent_version": "4.3-r1",
+  "recent_at": "2026-11-30T16:14:34Z",
   "repository_url": "https://github.com/taffish/metaphlan",
   "command": {
     "name": "taf-metaphlan"
@@ -602,6 +602,222 @@
         "repository": "biobakery/MetaPhlAn",
         "release_url": "https://github.com/biobakery/MetaPhlAn/releases/tag/4.2.6",
         "version": "4.2.6",
+        "license": "MIT",
+        "citation": "Blanco-Miguez et al. 2023, Nature Biotechnology; Truong et al. 2017, Genome Research; Segata et al. 2012, Nature Methods",
+        "doi": "10.1038/s41587-023-01688-w; 10.1101/gr.216242.116; 10.1038/nmeth.2066"
+      }
+    },
+    "4.3-r1": {
+      "name": "metaphlan",
+      "kind": "tool",
+      "version": "4.3",
+      "release": 1,
+      "version_id": "4.3-r1",
+      "tag": "v4.3-r1",
+      "published_at": "2026-11-30T16:14:34Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/metaphlan",
+      "repository_slug": "taffish/metaphlan",
+      "command": {
+        "name": "taf-metaphlan"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "taxonomy",
+          "profiling",
+          "microbiome",
+          "strain-profiling"
+        ],
+        "keywords": [
+          "metaphlan",
+          "strainphlan",
+          "metagenomic-profiling",
+          "taxonomic-profiling",
+          "sgb",
+          "marker-genes",
+          "bowtie2",
+          "minimap2",
+          "chocophlan"
+        ],
+        "summary": "Species-level metagenomic taxonomic profiling and strain-level population genomics.",
+        "description": "Species-level metagenomic taxonomic profiling and strain-level population genomics."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/metaphlan:4.3-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "4.3-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:42d73060d6a5792ab35bd807b5305dcd15c2632c546e682749deca013f979c92",
+        "platforms": [
+          "linux/amd64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:eba68f463e7c31551e78a7a25bc4b6d49c4547e013b8be867d6de0cce90c897e"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "bowtie2-inspect-l",
+          "curl",
+          "hclust2.py",
+          "perl",
+          "bash",
+          "sed",
+          "cut",
+          "sort",
+          "awk",
+          "metaphlan-db",
+          "metaphlan-upstream",
+          "metaphlan",
+          "strainphlan",
+          "add_metadata_tree.py",
+          "calculate_diversity.R",
+          "create_toy_database.py",
+          "extract_markers.py",
+          "fix_relab_mpa4.py",
+          "merge_metaphlan_tables.py",
+          "merge_vsc_tables.py",
+          "metaphlan2krona.py",
+          "plot_tree_graphlan.py",
+          "read_fastx.py",
+          "run_treeshrink.py",
+          "sample2markers.py",
+          "sgb_to_gtdb_profile.py",
+          "strain_transmission.py",
+          "treeshrink.py",
+          "graphlan.py",
+          "graphlan_annotate.py",
+          "bowtie2",
+          "bowtie2-build",
+          "bowtie2-inspect",
+          "minimap2",
+          "samtools",
+          "blastn",
+          "makeblastdb",
+          "phylophlan",
+          "phylophlan_write_config_file",
+          "diamond",
+          "fasttree",
+          "iqtree",
+          "mafft",
+          "mash",
+          "muscle",
+          "raxmlHPC",
+          "skani",
+          "trimal",
+          "Rscript",
+          "python",
+          "python3",
+          "sh",
+          "grep",
+          "gzip",
+          "bzip2"
+        ],
+        "test": [
+          "python /opt/metaphlan/share/testdata/metaphlan-check.py identity",
+          "python /opt/metaphlan/share/testdata/metaphlan-check.py analysis",
+          "python /opt/metaphlan/share/testdata/metaphlan-check.py plots",
+          "python /opt/metaphlan/share/testdata/test-resources.py"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-01T17:35:42Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:34:50Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "188638860bdd8c399676bc25d0942e195a17932b",
+            "image_digest": "sha256:42d73060d6a5792ab35bd807b5305dcd15c2632c546e682749deca013f979c92",
+            "smoke_sha256": "4bc2ce56dc82359ab161e18ff4b4092819dbf489362a5b019f50338a24edda01",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "188638860bdd8c399676bc25d0942e195a17932b",
+            "image_digest": "sha256:42d73060d6a5792ab35bd807b5305dcd15c2632c546e682749deca013f979c92",
+            "smoke_sha256": "4bc2ce56dc82359ab161e18ff4b4092819dbf489362a5b019f50338a24edda01",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-01T17:35:24Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "188638860bdd8c399676bc25d0942e195a17932b",
+            "image_digest": "sha256:42d73060d6a5792ab35bd807b5305dcd15c2632c546e682749deca013f979c92",
+            "smoke_sha256": "4bc2ce56dc82359ab161e18ff4b4092819dbf489362a5b019f50338a24edda01",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-01T17:28:59Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/metaphlan",
+        "ref": "v4.3-r1",
+        "commit": "188638860bdd8c399676bc25d0942e195a17932b",
+        "html_url": "https://github.com/taffish/metaphlan/tree/v4.3-r1"
+      },
+      "upstream": {
+        "name": "MetaPhlAn",
+        "type": "github",
+        "homepage": "https://github.com/biobakery/MetaPhlAn",
+        "repository": "biobakery/MetaPhlAn",
+        "release_url": "https://github.com/biobakery/MetaPhlAn/releases/tag/4.3",
+        "version": "4.3",
         "license": "MIT",
         "citation": "Blanco-Miguez et al. 2023, Nature Biotechnology; Truong et al. 2017, Genome Research; Segata et al. 2012, Nature Methods",
         "doi": "10.1038/s41587-023-01688-w; 10.1101/gr.216242.116; 10.1038/nmeth.2066"
