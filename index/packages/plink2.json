@@ -1,8 +1,8 @@
 {
   "name": "plink2",
-  "latest": "2.0.0-b.1.3-r1",
-  "recent_version": "2.0.0-b.1.3-r1",
-  "recent_at": "2026-11-04T16:22:33Z",
+  "latest": "2.0.0-b.1.5-r1",
+  "recent_version": "2.0.0-b.1.5-r1",
+  "recent_at": "2026-12-02T16:20:48Z",
   "repository_url": "https://github.com/taffish/plink2",
   "command": {
     "name": "taf-plink2"
@@ -1663,6 +1663,203 @@
         "repository": "chrchang/plink-ng",
         "release_url": "https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-b.1.3",
         "version": "2.0.0-b.1.3",
+        "license": "GPL-3.0-or-later for PLINK 2.0, ldsc and mtag; LGPL-3.0-or-later for include libraries and vcf_subset; bundled SIMDe/libdeflate/zstd/QD components retain their upstream licenses",
+        "citation": "Chang CC, Chow CC, Tellier LCAM, Vattikuti S, Purcell SM, Lee JJ. Second-generation PLINK: rising to the challenge of larger and richer datasets. GigaScience. 2015;4:7.",
+        "doi": "10.1186/s13742-015-0047-8",
+        "pmid": "25722852"
+      }
+    },
+    "2.0.0-b.1.5-r1": {
+      "name": "plink2",
+      "kind": "tool",
+      "version": "2.0.0-b.1.5",
+      "release": 1,
+      "version_id": "2.0.0-b.1.5-r1",
+      "tag": "v2.0.0-b.1.5-r1",
+      "published_at": "2026-12-02T16:20:48Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/plink2",
+      "repository_slug": "taffish/plink2",
+      "command": {
+        "name": "taf-plink2"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "genomics",
+        "categories": [
+          "genomics",
+          "gwas",
+          "population-genetics",
+          "variant",
+          "genotype"
+        ],
+        "keywords": [
+          "plink 2.0",
+          "plink2",
+          "gwas",
+          "pgen",
+          "vcf",
+          "bgen",
+          "genotype",
+          "association",
+          "population genetics"
+        ],
+        "summary": "PLINK 2.0 beta 1.5 command-line runtime for genotype data management, statistics, GWAS, PGEN workflows, VCF subsetting and bundled LD-score/MTAG utilities.",
+        "description": "PLINK 2.0 beta 1.5 command-line runtime for genotype data management, statistics, GWAS, PGEN workflows, VCF subsetting and bundled LD-score/MTAG utilities."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/plink2:2.0.0-b.1.5-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.0.0-b.1.5-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:664ecc3e9f18517803a7d7d4be09d5245b4b09ca87c5dcecd12158c3c49b9a49",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:2a44783d181a40625710070c94e02c032bcb3df4333dd660e209e3c82f1e43d1",
+          "linux/arm64": "sha256:bcf573e7c62a152e247a000a88f3b29b7732d4220762e03b5196fc25dc110524"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "plink2",
+          "vcf_subset",
+          "ldsc",
+          "mtag",
+          "pgen_compress",
+          "plink2-resources",
+          "plink2-smoke",
+          "python3",
+          "curl",
+          "gzip",
+          "awk",
+          "grep",
+          "sed",
+          "ldd",
+          "sh",
+          "bash",
+          "tail",
+          "cmp"
+        ],
+        "test": [
+          "plink2-smoke identity",
+          "plink2-smoke interface",
+          "plink2-smoke linkage",
+          "plink2-smoke core",
+          "plink2-smoke multiallelic",
+          "plink2-smoke subset",
+          "plink2-smoke errors",
+          "plink2-smoke adjust",
+          "plink2-smoke read-freq",
+          "plink2-smoke update-map",
+          "plink2-smoke mendel",
+          "plink2-smoke compress",
+          "plink2-smoke beta-merge",
+          "plink2-smoke ldsc",
+          "plink2-smoke mtag",
+          "plink2-smoke resources",
+          "plink2-smoke beta-missing",
+          "plink2-smoke beta-contigs",
+          "plink2-smoke beta-import"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-02T22:53:28Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:47Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "27fb69df0985b0bebd7d1e9da43066123c620c49",
+            "image_digest": "sha256:664ecc3e9f18517803a7d7d4be09d5245b4b09ca87c5dcecd12158c3c49b9a49",
+            "smoke_sha256": "16c1a3fb0c639d8c268c6e84e4c2b81a104e7ee1a9fb261d4a979784c5d18dce",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:28Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "27fb69df0985b0bebd7d1e9da43066123c620c49",
+            "image_digest": "sha256:664ecc3e9f18517803a7d7d4be09d5245b4b09ca87c5dcecd12158c3c49b9a49",
+            "smoke_sha256": "16c1a3fb0c639d8c268c6e84e4c2b81a104e7ee1a9fb261d4a979784c5d18dce",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:33Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "27fb69df0985b0bebd7d1e9da43066123c620c49",
+            "image_digest": "sha256:664ecc3e9f18517803a7d7d4be09d5245b4b09ca87c5dcecd12158c3c49b9a49",
+            "smoke_sha256": "16c1a3fb0c639d8c268c6e84e4c2b81a104e7ee1a9fb261d4a979784c5d18dce",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-02T22:48:45Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/plink2",
+        "ref": "v2.0.0-b.1.5-r1",
+        "commit": "27fb69df0985b0bebd7d1e9da43066123c620c49",
+        "html_url": "https://github.com/taffish/plink2/tree/v2.0.0-b.1.5-r1"
+      },
+      "upstream": {
+        "name": "PLINK 2.0",
+        "type": "github",
+        "homepage": "https://www.cog-genomics.org/plink/2.0/",
+        "repository": "chrchang/plink-ng",
+        "release_url": "https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-b.1.5",
+        "version": "2.0.0-b.1.5",
         "license": "GPL-3.0-or-later for PLINK 2.0, ldsc and mtag; LGPL-3.0-or-later for include libraries and vcf_subset; bundled SIMDe/libdeflate/zstd/QD components retain their upstream licenses",
         "citation": "Chang CC, Chow CC, Tellier LCAM, Vattikuti S, Purcell SM, Lee JJ. Second-generation PLINK: rising to the challenge of larger and richer datasets. GigaScience. 2015;4:7.",
         "doi": "10.1186/s13742-015-0047-8",

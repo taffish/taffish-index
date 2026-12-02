@@ -1,8 +1,8 @@
 {
   "name": "drep",
-  "latest": "4.0.3-r1",
-  "recent_version": "4.0.3-r1",
-  "recent_at": "2026-10-14T09:04:20Z",
+  "latest": "4.0.5-r1",
+  "recent_version": "4.0.5-r1",
+  "recent_at": "2026-12-02T04:13:00Z",
   "repository_url": "https://github.com/taffish/drep",
   "command": {
     "name": "taf-drep"
@@ -373,6 +373,200 @@
         "repository": "MrOlm/drep",
         "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.3",
         "version": "4.0.3",
+        "license": "MIT",
+        "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
+        "doi": "10.1038/ismej.2017.126",
+        "pmid": "28742071"
+      }
+    },
+    "4.0.5-r1": {
+      "name": "drep",
+      "kind": "tool",
+      "version": "4.0.5",
+      "release": 1,
+      "version_id": "4.0.5-r1",
+      "tag": "v4.0.5-r1",
+      "published_at": "2026-12-02T04:13:00Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/drep",
+      "repository_slug": "taffish/drep",
+      "command": {
+        "name": "taf-drep"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "mag",
+          "genome-dereplication",
+          "comparative-genomics",
+          "ani"
+        ],
+        "keywords": [
+          "drep",
+          "mag",
+          "dereplication",
+          "ani",
+          "skani",
+          "mash",
+          "mummer",
+          "fastani",
+          "prodigal",
+          "genome-quality",
+          "plasmid"
+        ],
+        "summary": "Unmodified dRep 4.0.5 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables.",
+        "description": "Unmodified dRep 4.0.5 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/drep:4.0.5-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "4.0.5-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:8f1e9b76d99b06a95bb0529c51ad5aa286dacf122d0b7598ee32eec8c640a13a",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:6604c01d322509e0f2f3357def5fc89a522c152acb6c36442374ff5ce41d802f",
+          "linux/arm64": "sha256:20c8a686f7eece9108a09f2e2b8e56fdd5da05c643c2e216f35fa3c0d437b0c1"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "dRep",
+          "parse_stb.py",
+          "ScaffoldLevel_dRep.py",
+          "drep-smoke",
+          "python",
+          "python3",
+          "skani",
+          "mash",
+          "nucmer",
+          "delta-filter",
+          "show-coords",
+          "fastANI",
+          "prodigal",
+          "sh",
+          "bash",
+          "perl"
+        ],
+        "test": [
+          "drep-smoke identity",
+          "drep-smoke interface",
+          "drep-smoke dependencies",
+          "drep-smoke default",
+          "drep-smoke animf",
+          "drep-smoke anin",
+          "drep-smoke fastani",
+          "drep-smoke quality-csv",
+          "drep-smoke checkm1-table",
+          "drep-smoke checkm2-table",
+          "drep-smoke bypass",
+          "drep-smoke helpers",
+          "drep-smoke plasmid",
+          "drep-smoke missing-quality",
+          "drep-smoke filename-safety",
+          "drep-smoke input-diagnostics"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-02T22:53:28Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:47Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "3175dd3d06aa70439a82f2635e6e274fa5e910d9",
+            "image_digest": "sha256:8f1e9b76d99b06a95bb0529c51ad5aa286dacf122d0b7598ee32eec8c640a13a",
+            "smoke_sha256": "7df3bce2a76cee05b5c98197ba61cd703e1119f5228f1238be1211dd7f67db66",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:28Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "3175dd3d06aa70439a82f2635e6e274fa5e910d9",
+            "image_digest": "sha256:8f1e9b76d99b06a95bb0529c51ad5aa286dacf122d0b7598ee32eec8c640a13a",
+            "smoke_sha256": "7df3bce2a76cee05b5c98197ba61cd703e1119f5228f1238be1211dd7f67db66",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:33Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "3175dd3d06aa70439a82f2635e6e274fa5e910d9",
+            "image_digest": "sha256:8f1e9b76d99b06a95bb0529c51ad5aa286dacf122d0b7598ee32eec8c640a13a",
+            "smoke_sha256": "7df3bce2a76cee05b5c98197ba61cd703e1119f5228f1238be1211dd7f67db66",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-02T22:48:45Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/drep",
+        "ref": "v4.0.5-r1",
+        "commit": "3175dd3d06aa70439a82f2635e6e274fa5e910d9",
+        "html_url": "https://github.com/taffish/drep/tree/v4.0.5-r1"
+      },
+      "upstream": {
+        "name": "dRep",
+        "type": "github",
+        "homepage": "https://drep.readthedocs.io/",
+        "repository": "MrOlm/drep",
+        "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.5",
+        "version": "4.0.5",
         "license": "MIT",
         "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
         "doi": "10.1038/ismej.2017.126",

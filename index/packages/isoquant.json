@@ -1,8 +1,8 @@
 {
   "name": "isoquant",
-  "latest": "4.1.0-r1",
-  "recent_version": "4.1.0-r1",
-  "recent_at": "2026-10-23T16:18:46Z",
+  "latest": "4.2.0-r1",
+  "recent_version": "4.2.0-r1",
+  "recent_at": "2026-12-02T16:20:42Z",
   "repository_url": "https://github.com/taffish/isoquant",
   "command": {
     "name": "taf-isoquant"
@@ -542,6 +542,187 @@
         "repository": "ablab/IsoQuant",
         "release_url": "https://github.com/ablab/IsoQuant/releases/tag/v4.1.0",
         "version": "4.1.0",
+        "license": "GPL-2.0-only",
+        "citation": "Prjibelski AD, Mikheenko A, Joglekar A, et al. Accurate isoform discovery with IsoQuant using long reads. Nature Biotechnology. 2023;41:915-918.",
+        "doi": "10.1038/s41587-022-01565-y",
+        "pmid": "36593406"
+      }
+    },
+    "4.2.0-r1": {
+      "name": "isoquant",
+      "kind": "tool",
+      "version": "4.2.0",
+      "release": 1,
+      "version_id": "4.2.0-r1",
+      "tag": "v4.2.0-r1",
+      "published_at": "2026-12-02T16:20:42Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/isoquant",
+      "repository_slug": "taffish/isoquant",
+      "command": {
+        "name": "taf-isoquant"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "transcriptomics",
+        "categories": [
+          "transcriptomics",
+          "long-read",
+          "isoform-discovery",
+          "quantification",
+          "single-cell"
+        ],
+        "keywords": [
+          "isoquant",
+          "long-read-rna-seq",
+          "nanopore",
+          "pacbio",
+          "isoform",
+          "transcript-discovery",
+          "transcript-quantification",
+          "single-cell",
+          "spatial-transcriptomics",
+          "fusion"
+        ],
+        "summary": "Transcript discovery, quantification, barcode processing, and visualization for long-read RNA sequencing.",
+        "description": "Transcript discovery, quantification, barcode processing, and visualization for long-read RNA sequencing."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/isoquant:4.2.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "4.2.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:3eef709b12e0f8ffdf4bc4726f108b0f81332914a4d03bcd0e0d6e7f70900a5e",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:afa1aa27b8b055d331edf5287687e001aee79a93a176e61c0fad76bbe7b68340",
+          "linux/arm64": "sha256:8656a340f31a069643ab1af7d1bf68017d314783fe04cbd50a38392e7e41b524"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "isoquant",
+          "isoquant-detect-barcodes",
+          "isoquant-visualize",
+          "python",
+          "python3",
+          "minimap2",
+          "samtools",
+          "STAR",
+          "STARlong",
+          "gzip",
+          "zcat",
+          "find",
+          "grep",
+          "sed",
+          "tail",
+          "sh"
+        ],
+        "test": [
+          "/opt/isoquant/share/testdata/isoquant-smoke.sh identity",
+          "/opt/isoquant/share/testdata/isoquant-smoke.sh modules",
+          "/opt/isoquant/share/testdata/isoquant-smoke.sh loom",
+          "/opt/isoquant/share/testdata/isoquant-smoke.sh pipeline"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-02T22:53:28Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:47Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.5.5",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "474917a3d707b444758e58999f221bd646076469",
+            "image_digest": "sha256:3eef709b12e0f8ffdf4bc4726f108b0f81332914a4d03bcd0e0d6e7f70900a5e",
+            "smoke_sha256": "c8458d7ac0805f19ae969198960dd7dfe73fc72acf9c68c5b2c3d16a319abb87",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:28Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "474917a3d707b444758e58999f221bd646076469",
+            "image_digest": "sha256:3eef709b12e0f8ffdf4bc4726f108b0f81332914a4d03bcd0e0d6e7f70900a5e",
+            "smoke_sha256": "c8458d7ac0805f19ae969198960dd7dfe73fc72acf9c68c5b2c3d16a319abb87",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-02T22:53:33Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261122.23.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "474917a3d707b444758e58999f221bd646076469",
+            "image_digest": "sha256:3eef709b12e0f8ffdf4bc4726f108b0f81332914a4d03bcd0e0d6e7f70900a5e",
+            "smoke_sha256": "c8458d7ac0805f19ae969198960dd7dfe73fc72acf9c68c5b2c3d16a319abb87",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-02T22:48:45Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/isoquant",
+        "ref": "v4.2.0-r1",
+        "commit": "474917a3d707b444758e58999f221bd646076469",
+        "html_url": "https://github.com/taffish/isoquant/tree/v4.2.0-r1"
+      },
+      "upstream": {
+        "name": "IsoQuant",
+        "type": "github",
+        "homepage": "https://ablab.github.io/IsoQuant/",
+        "repository": "ablab/IsoQuant",
+        "release_url": "https://github.com/ablab/IsoQuant/releases/tag/v4.2.0",
+        "version": "4.2.0",
         "license": "GPL-2.0-only",
         "citation": "Prjibelski AD, Mikheenko A, Joglekar A, et al. Accurate isoform discovery with IsoQuant using long reads. Nature Biotechnology. 2023;41:915-918.",
         "doi": "10.1038/s41587-022-01565-y",
