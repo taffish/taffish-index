@@ -1,8 +1,8 @@
 {
   "name": "vg",
-  "latest": "1.78.0-r1",
-  "recent_version": "1.78.0-r1",
-  "recent_at": "2026-10-22T16:28:54Z",
+  "latest": "1.79.0-r1",
+  "recent_version": "1.79.0-r1",
+  "recent_at": "2026-12-03T16:10:48Z",
   "repository_url": "https://github.com/taffish/vg",
   "command": {
     "name": "taf-vg"
@@ -1075,6 +1075,191 @@
         "repository": "vgteam/vg",
         "release_url": "https://github.com/vgteam/vg/releases/tag/v1.78.0",
         "version": "1.78.0",
+        "license": "MIT",
+        "citation": "Garrison et al. 2018, Variation graph toolkit improves read mapping by representing genetic variation in the reference, Nature Biotechnology",
+        "doi": "10.1038/nbt.4227"
+      }
+    },
+    "1.79.0-r1": {
+      "name": "vg",
+      "kind": "tool",
+      "version": "1.79.0",
+      "release": 1,
+      "version_id": "1.79.0-r1",
+      "tag": "v1.79.0-r1",
+      "published_at": "2026-12-03T16:10:48Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/vg",
+      "repository_slug": "taffish/vg",
+      "command": {
+        "name": "taf-vg"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "pangenome",
+        "categories": [
+          "pangenome",
+          "variation-graph",
+          "graph-alignment",
+          "genotyping",
+          "variant-calling"
+        ],
+        "keywords": [
+          "vg",
+          "variation graph",
+          "pangenome graph",
+          "gfa",
+          "gbz",
+          "xg",
+          "gcsa2",
+          "gam",
+          "giraffe",
+          "genotyping",
+          "variant calling",
+          "graph construction"
+        ],
+        "summary": "VG 1.79.0 variation-graph toolkit with fixed Sequence Tube Map browser GUI and explicit shared GFA resource management.",
+        "description": "VG 1.79.0 variation-graph toolkit with fixed Sequence Tube Map browser GUI and explicit shared GFA resource management."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/vg:1.79.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.79.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:b13ac3f1299d51246d973e2db1474c9ab67b2999a495fd726b38e57620918b56",
+          "linux/arm64": "sha256:4bab928113b678323837b4a580ed9afebc08fcc8ae96bf06e35432cbd4f11759"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "vg",
+          "samtools",
+          "bgzip",
+          "tabix",
+          "bash",
+          "sha256sum",
+          "python3",
+          "node",
+          "vg-tubemap",
+          "vg-resources",
+          "curl",
+          "gzip",
+          "cat"
+        ],
+        "test": [
+          "python3 /opt/vg/share/testdata/identity-probe.py && grep -Fx 'tag_commit=df30c430b40796af84176eed400fac4f481973e7' /opt/vg/share/doc/vg/source.txt && grep -Fx 'github_release_prerelease_at_packaging=false' /opt/vg/share/doc/vg/source.txt && grep -Fx 'tubemap_commit=33b7a7e5df9f8052974ef8e6c689a031dac6e2c9' /opt/vg/share/doc/vg/source.txt",
+          "{ vg help 2>&1 || true; } | grep -F 'usage: vg <command> [options]' && { vg convert --help 2>&1 || true; } | grep -F 'GFAZ format' && { vg giraffe --help 2>&1 || true; } | grep -F -- '--output-file'",
+          "vg-tubemap --help | grep -F -- '--data-dir' && vg-resources --help | grep -F 'verify' && samtools --version | grep -F 'samtools 1.22.1'",
+          "/opt/vg/share/testdata/vg-smoke.sh",
+          "python3 /opt/vg/share/testdata/resource-smoke.py",
+          "python3 /opt/vg/share/testdata/gui-smoke.py normal",
+          "python3 /opt/vg/share/testdata/gui-smoke.py interrupt",
+          "python3 /opt/vg/share/testdata/gui-smoke.py failure",
+          "python3 /opt/vg/share/testdata/gui-smoke.py hangup",
+          "python3 /opt/vg/share/testdata/licenses-smoke.py"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-04T02:09:14Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:39Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+            "image_digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+            "smoke_sha256": "318c3ab4dce465d9cdd9454cc57ddb457692da6fed429313856838ba1c684532",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:14Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+            "image_digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+            "smoke_sha256": "318c3ab4dce465d9cdd9454cc57ddb457692da6fed429313856838ba1c684532",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:17Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+            "image_digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+            "smoke_sha256": "318c3ab4dce465d9cdd9454cc57ddb457692da6fed429313856838ba1c684532",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-04T02:03:30Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/vg",
+        "ref": "v1.79.0-r1",
+        "commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+        "html_url": "https://github.com/taffish/vg/tree/v1.79.0-r1"
+      },
+      "upstream": {
+        "name": "vg",
+        "type": "github",
+        "homepage": "https://github.com/vgteam/vg",
+        "repository": "vgteam/vg",
+        "release_url": "https://github.com/vgteam/vg/releases/tag/v1.79.0",
+        "version": "1.79.0",
         "license": "MIT",
         "citation": "Garrison et al. 2018, Variation graph toolkit improves read mapping by representing genetic variation in the reference, Nature Biotechnology",
         "doi": "10.1038/nbt.4227"

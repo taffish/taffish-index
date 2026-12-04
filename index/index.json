@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-02T22:48:45Z",
+  "generated_at": "2026-12-04T02:03:30Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 622,
+    "versions": 627,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -4270,9 +4270,9 @@
     },
     "bandage-ng": {
       "name": "bandage-ng",
-      "latest": "2026.11.1-r1",
-      "recent_version": "2026.11.1-r1",
-      "recent_at": "2026-11-05T11:12:45Z",
+      "latest": "2026.12.1-r1",
+      "recent_version": "2026.12.1-r1",
+      "recent_at": "2026-12-03T16:10:36Z",
       "repository_url": "https://github.com/taffish/bandage-ng",
       "command": {
         "name": "taf-bandage-ng"
@@ -4661,6 +4661,205 @@
             "repository": "asl/BandageNG",
             "release_url": "https://github.com/asl/BandageNG/releases/tag/v2026.11.1",
             "version": "2026.11.1",
+            "license": "GPL-3.0-or-later",
+            "citation": "BandageNG is a modern fork of Bandage for interactive visualization of de novo assembly graphs. BandageNG upstream currently lists citation as TBD; for the original Bandage publication see Wick et al. 2015, Bioinformatics.",
+            "doi": "10.1093/bioinformatics/btv383",
+            "pmid": "26099265"
+          }
+        },
+        "2026.12.1-r1": {
+          "name": "bandage-ng",
+          "kind": "tool",
+          "version": "2026.12.1",
+          "release": 1,
+          "version_id": "2026.12.1-r1",
+          "tag": "v2026.12.1-r1",
+          "published_at": "2026-12-03T16:10:36Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/bandage-ng",
+          "repository_slug": "taffish/bandage-ng",
+          "command": {
+            "name": "taf-bandage-ng"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genomics",
+            "categories": [
+              "genomics",
+              "assembly",
+              "assembly-graph",
+              "visualization",
+              "viewer"
+            ],
+            "keywords": [
+              "bandage-ng",
+              "bandageng",
+              "bandage",
+              "gfa",
+              "fastg",
+              "assembly-graph",
+              "connected-component",
+              "spades",
+              "megahit",
+              "novnc",
+              "vnc"
+            ],
+            "summary": "BandageNG 2026.12.1 for interactive assembly-graph visualization through a supervised browser-accessible noVNC session, with reproducible headless graph commands included.",
+            "description": "BandageNG 2026.12.1 for interactive assembly-graph visualization through a supervised browser-accessible noVNC session, with reproducible headless graph commands included."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/bandage-ng:2026.12.1-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2026.12.1-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:aa8924ea9f22553ed2d29cd2226673c2744801e32ae76575e44df2f143cf62ae",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:6cd100d2290e6df9be85765b29046dc2ad06a2e335a3193613fb211e91966601"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "BandageNG",
+              "bandage-ng",
+              "bandage-ng-gui",
+              "bandage-ng-smoke",
+              "Xvfb",
+              "x11vnc",
+              "websockify",
+              "twm",
+              "xdotool",
+              "makeblastdb",
+              "blastn",
+              "tblastn",
+              "minimap2",
+              "nhmmer",
+              "hmmsearch",
+              "hmmbuild",
+              "curl",
+              "sh",
+              "python3",
+              "xdpyinfo",
+              "xwininfo",
+              "dbus-run-session",
+              "which"
+            ],
+            "test": [
+              "bandage-ng-smoke identity",
+              "bandage-ng-smoke connected-component",
+              "python3 /usr/local/libexec/bandage-ng/search-contract.py blast",
+              "python3 /usr/local/libexec/bandage-ng/search-contract.py minimap2",
+              "python3 /usr/local/libexec/bandage-ng/search-contract.py hmmer",
+              "bandage-ng-smoke numeric-depth",
+              "python3 /usr/local/libexec/bandage-ng/layout-contract.py",
+              "bandage-ng-smoke gui-session-term",
+              "bandage-ng-smoke gui-startup-interrupt",
+              "bandage-ng-smoke gui-errors",
+              "bandage-ng-smoke wm-startup-failure",
+              "bandage-ng-smoke wm-runtime-failure",
+              "python3 /usr/local/libexec/bandage-ng/session-contract.py privacy",
+              "python3 /usr/local/libexec/bandage-ng/session-contract.py protocol",
+              "python3 /usr/local/libexec/bandage-ng/session-contract.py early",
+              "python3 /usr/local/libexec/bandage-ng/session-contract.py supervision"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:14Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "99a144b6d88757eb4214fd000f04a31bb9a89120",
+                "image_digest": "sha256:aa8924ea9f22553ed2d29cd2226673c2744801e32ae76575e44df2f143cf62ae",
+                "smoke_sha256": "8a84d6cf9f4f178b650eeb74f4dda66f67a7c5d949bdc88eb83ca9e207266eb5",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:14Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "99a144b6d88757eb4214fd000f04a31bb9a89120",
+                "image_digest": "sha256:aa8924ea9f22553ed2d29cd2226673c2744801e32ae76575e44df2f143cf62ae",
+                "smoke_sha256": "8a84d6cf9f4f178b650eeb74f4dda66f67a7c5d949bdc88eb83ca9e207266eb5",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:17Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "99a144b6d88757eb4214fd000f04a31bb9a89120",
+                "image_digest": "sha256:aa8924ea9f22553ed2d29cd2226673c2744801e32ae76575e44df2f143cf62ae",
+                "smoke_sha256": "8a84d6cf9f4f178b650eeb74f4dda66f67a7c5d949bdc88eb83ca9e207266eb5",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:03:30Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/bandage-ng",
+            "ref": "v2026.12.1-r1",
+            "commit": "99a144b6d88757eb4214fd000f04a31bb9a89120",
+            "html_url": "https://github.com/taffish/bandage-ng/tree/v2026.12.1-r1"
+          },
+          "upstream": {
+            "name": "BandageNG",
+            "type": "github",
+            "homepage": "https://github.com/asl/BandageNG/wiki",
+            "repository": "asl/BandageNG",
+            "release_url": "https://github.com/asl/BandageNG/releases/tag/v2026.12.1",
+            "version": "2026.12.1",
             "license": "GPL-3.0-or-later",
             "citation": "BandageNG is a modern fork of Bandage for interactive visualization of de novo assembly graphs. BandageNG upstream currently lists citation as TBD; for the original Bandage publication see Wick et al. 2015, Bioinformatics.",
             "doi": "10.1093/bioinformatics/btv383",
@@ -14912,9 +15111,9 @@
     },
     "clipkit": {
       "name": "clipkit",
-      "latest": "2.16.2-r1",
-      "recent_version": "2.16.2-r1",
-      "recent_at": "2026-12-01T16:12:20Z",
+      "latest": "2.16.3-r1",
+      "recent_version": "2.16.3-r1",
+      "recent_at": "2026-12-03T06:39:50Z",
       "repository_url": "https://github.com/taffish/clipkit",
       "command": {
         "name": "taf-clipkit"
@@ -16315,6 +16514,188 @@
             "repository": "JLSteenwyk/ClipKIT",
             "release_url": "https://github.com/JLSteenwyk/ClipKIT/releases/tag/v2.16.2",
             "version": "2.16.2",
+            "license": "MIT",
+            "citation": "Steenwyk et al. 2020, ClipKIT: a multiple sequence alignment trimming software for accurate phylogenomic inference",
+            "doi": "10.1371/journal.pbio.3001007"
+          }
+        },
+        "2.16.3-r1": {
+          "name": "clipkit",
+          "kind": "tool",
+          "version": "2.16.3",
+          "release": 1,
+          "version_id": "2.16.3-r1",
+          "tag": "v2.16.3-r1",
+          "published_at": "2026-12-03T06:39:50Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/clipkit",
+          "repository_slug": "taffish/clipkit",
+          "command": {
+            "name": "taf-clipkit"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "multiple-sequence-alignment",
+            "categories": [
+              "multiple-sequence-alignment",
+              "alignment-trimming",
+              "phylogenetics",
+              "sequence-analysis"
+            ],
+            "keywords": [
+              "clipkit",
+              "msa",
+              "alignment trimming",
+              "smart-gap",
+              "gappy",
+              "kpic",
+              "phylogenomics",
+              "ecomp",
+              "stop-codon masking",
+              "codon-aware"
+            ],
+            "summary": "Alignment trimming software for phylogenetics and phylogenomics.",
+            "description": "Alignment trimming software for phylogenetics and phylogenomics."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/clipkit:2.16.3-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.16.3-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:b097904f8ce88a46bc2ee03a69e49a5dbf110a78769f90379ba386171219374e",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:49809f7cfa953279a157bcb70fd468c6c6e718632213e2435d51a1ba7fabed94",
+              "linux/arm64": "sha256:b949b6e0442fdb9fa7428ddf8e56afade09a1c5af47d67bf8017acefe40125cd"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "clipkit",
+              "python",
+              "python3",
+              "bash",
+              "grep",
+              "sed",
+              "gzip",
+              "ldd",
+              "find",
+              "xargs",
+              "mktemp"
+            ],
+            "test": [
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; version=$(clipkit --version) && test \"$version\" = 'clipkit 2.16.3' && clipkit --help > help.log 2>&1 && grep -F 'Usage: clipkit <input>' help.log >/dev/null && grep -F 'smart-gap' help.log >/dev/null && grep -F 'remove_stop_codons' help.log >/dev/null && grep -F 'ambiguity_handling' help.log >/dev/null && python -c 'import sys, Bio, clipkit, numpy, zstandard; assert sys.version_info[:2] == (3, 12); from clipkit.modes import AmbiguityHandling; from clipkit.version import __version__; assert __version__ == \"2.16.3\"; assert AmbiguityHandling.missing.value == \"missing\"' && python -c 'assert open(\"/opt/clipkit/share/doc/clipkit/python-packages.txt\").read().splitlines() == [\"biopython==1.87\", \"clipkit==2.16.3\", \"numpy==1.26.4\", \"zstandard==0.25.0\"]' && grep -F 'commit=a668f50a937589f95700a8d72565c9e18eeaaa85' /opt/clipkit/share/doc/clipkit/source.txt >/dev/null && grep -F 'wheel_sha256=489e2b28135185c2fc862eb9d162c683d95fac2755620ce708619505f47f842b' /opt/clipkit/share/doc/clipkit/source.txt >/dev/null && grep -F 'source_sha256=0ebeda3139d3a1351baef0d842dfc4b39576811e4308237a0a76627329c33f89' /opt/clipkit/share/doc/clipkit/source.txt >/dev/null && grep -F 'ecomp_sha256=f9f9b2a1084757586a797708a5198156347164516393462a04a5cd624d568065' /opt/clipkit/share/doc/clipkit/source.txt >/dev/null && find /opt/clipkit/venv -type f -name '*.so' -print0 | xargs -0 -r ldd > \"$tmp/ldd.log\" && ! grep -F 'not found' \"$tmp/ldd.log\" >/dev/null",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; printf '>one\nA\n>two\nA\n>three\nR\n>four\nR\n' > in.fa && clipkit in.fa -m kpi -s nt -o missing.fa -of fasta --report_json missing.json --plot_trim_report missing.html > missing.log 2>&1 && clipkit in.fa -m kpi -s nt --ambiguity_handling fractional -o fractional.fa -of fasta --report_json fractional.json > fractional.log 2>&1 && clipkit in.fa -m kpi -s nt --ambiguity_handling literal -o literal.fa -of fasta --report_json literal.json > literal.log 2>&1 && test -s missing.fa && test -s fractional.fa && test -s literal.fa && test -s missing.html && grep -F 'Ambiguity handling: missing' missing.log >/dev/null && grep -F '\"ambiguity_handling\": \"missing\"' missing.html >/dev/null && grep -F '\"site_ambiguity\"' missing.html >/dev/null && grep -F 'R' literal.fa >/dev/null && python -c 'import json; missing=json.load(open(\"missing.json\")); fractional=json.load(open(\"fractional.json\")); literal=json.load(open(\"literal.json\")); assert missing[\"ambiguity_handling\"] == \"missing\"; assert fractional[\"ambiguity_handling\"] == \"fractional\"; assert literal[\"ambiguity_handling\"] == \"literal\"; assert missing[\"stats\"][\"output_length\"] == fractional[\"stats\"][\"output_length\"] == 0; assert literal[\"stats\"][\"output_length\"] == 1' && python -c 'from clipkit import clipkit; from clipkit.modes import AmbiguityHandling, TrimmingMode; alignment=\">one\\nA\\n>two\\nA\\n>three\\nR\\n>four\\nR\\n\"; missing, _=clipkit(raw_alignment=alignment, mode=TrimmingMode.kpi, sequence_type=\"nt\"); literal, _=clipkit(raw_alignment=alignment, mode=TrimmingMode.kpi, sequence_type=\"nt\", ambiguity_handling=AmbiguityHandling.literal); assert missing.ambiguity_handling is AmbiguityHandling.missing; assert missing.msa.length == 0; assert literal.msa.length == 1'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; printf '>stop\nATGTAATGA\n>control\nATGCAACAA\n' > in.fa && clipkit in.fa --mode gappy --gaps 0.9 --sequence_type nt --codon --remove_stop_codons all --output out.fa --output_file_format fasta --log --report_json report.json > run.log 2>&1 && test -s out.fa && test -s out.fa.log && test -s report.json && grep -F 'ATG------' out.fa >/dev/null && grep -F 'Stop codon masking mode: all' run.log >/dev/null && python -c 'import json; data=json.load(open(\"report.json\")); assert data[\"stop_codon_masking\"] == {\"mode\": \"all\", \"terminal_masked\": 1, \"internal_masked\": 1, \"total_masked\": 2}'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; printf '>s1\nACGTACGT\n>s2\nACGTA-GT\n>s3\nACGTA-GT\n>s4\nACGTA-GT\n' > in.fa && clipkit in.fa -m gappy -g 0.5 -o out.fa -of fasta -l -c --report_json report.json --plot_trim_report report.html > run.log 2>&1 && test -s out.fa && test -s out.fa.log && test -s out.fa.complement && test -s report.json && test -s report.html && grep -F '>s1' out.fa >/dev/null && grep -F 'Trimmed alignment: out.fa' run.log >/dev/null && python -c 'import json; data=json.load(open(\"report.json\")); assert data[\"status\"] == \"completed\"; assert data[\"mode\"] == \"gappy\"'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; printf '>s1\nACGTACGTACGT\n>s2\nACGTACGTACGT\n>s3\nACGTA-GTACGT\n' > in.fa && clipkit in.fa --validate_only --report_json validate.json > validate.log 2>&1 && test -s validate.json && grep -F 'Validation successful' validate.log >/dev/null && python -c 'import json; data=json.load(open(\"validate.json\")); assert data[\"status\"] == \"validated\"; assert data[\"validate_only\"] is True'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; cp /opt/clipkit/share/doc/clipkit/test.ecomp in.ecomp && clipkit in.ecomp -o out.fa -of fasta --report_json ecomp.json -q && test -s out.fa && test -s ecomp.json && python -c 'import json; data=json.load(open(\"ecomp.json\")); assert data[\"status\"] == \"completed\"; assert data[\"output_file_format\"] == \"fasta\"'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; python -c 'import numpy as np; from clipkit.msa import MSA; n=1024; records=np.full((n,n), \"A\", dtype=\"U1\"); records[:512,0]=\"-\"; records[512:768,0]=\"C\"; msa=MSA([{\"id\":str(i)} for i in range(n)], records, gap_chars=[\"-\"]); assert records.size > 1000000; assert msa.site_gappyness[0] == 0.5; assert msa.site_entropy[0] == 1.0; assert msa.site_composition_bias[0] == 0.0; assert msa.column_character_frequencies[0] == {\"A\":256, \"C\":256}'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; python -c 'import numpy as np; from clipkit.modes import TrimmingMode; from clipkit.msa import MSA; headers=[{\"id\":str(i)} for i in range(4)]; upper=np.array([list(s) for s in [\"AA-CGT\", \"AC-CGT\", \"CAAC-T\", \"CCAG-T\"]], dtype=\"U1\"); mixed=upper.copy(); mixed[0,1]=\"a\"; upper_msa=MSA(headers, upper, gap_chars=[\"-\"], ambiguity_handling=\"literal\"); mixed_msa=MSA(headers, mixed, gap_chars=[\"-\"], requires_uppercase_normalization=True, ambiguity_handling=\"literal\"); upper_msa.trim(mode=TrimmingMode.kpic_gappy, gap_threshold=0.5); mixed_msa.trim(mode=TrimmingMode.kpic_gappy, gap_threshold=0.5); assert [\"\".join(row) for row in upper_msa.sites_kept.tolist()] == [\"AAT\", \"ACT\", \"CAT\", \"CCT\"]; assert [\"\".join(row) for row in mixed_msa.sites_kept.tolist()] == [\"AaT\", \"ACT\", \"CAT\", \"CCT\"]; assert upper_msa.site_gappyness.tolist() == mixed_msa.site_gappyness.tolist() == [0.0, 0.0, 0.5, 0.0, 0.5, 0.0]'",
+              "set -eu; tmp=$(mktemp -d /tmp/taf-clipkit-XXXXXX); trap 'rc=$?; if [ \"$rc\" -eq 0 ]; then rm -rf -- \"$tmp\"; else printf \"Smoke failed; diagnostics: %s\\n\" \"$tmp\" >&2; for f in \"$tmp\"/*.log; do if [ -f \"$f\" ]; then cat \"$f\" >&2; fi; done; fi; exit \"$rc\"' EXIT; cd \"$tmp\"; python -c 'from clipkit import clipkit; run, stats = clipkit(raw_alignment=\">stop\\nATGTAAACCTGA\\n>control\\nATGCAAACCCAA\\n\", mode=\"gappy\", gaps=0.9, sequence_type=\"nt\", codon=True, remove_stop_codons=\"all\"); assert str(run.trimmed[0].seq) == \"ATG---ACC---\"; assert run.stop_codon_masking.summary == {\"mode\": \"all\", \"terminal_masked\": 1, \"internal_masked\": 1, \"total_masked\": 2}; assert stats.output_length == 12'",
+              "python /opt/clipkit/share/doc/clipkit/report-regression.py",
+              "python /opt/clipkit/share/doc/clipkit/phylip-regression.py",
+              "python /opt/clipkit/share/doc/clipkit/fasta-comment-regression.py"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:14Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "8868abaa88ecf61d7bbba9613caa08fe8fdfd161",
+                "image_digest": "sha256:b097904f8ce88a46bc2ee03a69e49a5dbf110a78769f90379ba386171219374e",
+                "smoke_sha256": "13d3d34bc46896d665a24f8b755a1d5ac78bec89f1e87cc5a00fc0ac726cb638",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:14Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "8868abaa88ecf61d7bbba9613caa08fe8fdfd161",
+                "image_digest": "sha256:b097904f8ce88a46bc2ee03a69e49a5dbf110a78769f90379ba386171219374e",
+                "smoke_sha256": "13d3d34bc46896d665a24f8b755a1d5ac78bec89f1e87cc5a00fc0ac726cb638",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:17Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "8868abaa88ecf61d7bbba9613caa08fe8fdfd161",
+                "image_digest": "sha256:b097904f8ce88a46bc2ee03a69e49a5dbf110a78769f90379ba386171219374e",
+                "smoke_sha256": "13d3d34bc46896d665a24f8b755a1d5ac78bec89f1e87cc5a00fc0ac726cb638",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:03:30Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/clipkit",
+            "ref": "v2.16.3-r1",
+            "commit": "8868abaa88ecf61d7bbba9613caa08fe8fdfd161",
+            "html_url": "https://github.com/taffish/clipkit/tree/v2.16.3-r1"
+          },
+          "upstream": {
+            "name": "ClipKIT",
+            "type": "github",
+            "homepage": "https://jlsteenwyk.com/ClipKIT/",
+            "repository": "JLSteenwyk/ClipKIT",
+            "release_url": "https://github.com/JLSteenwyk/ClipKIT/releases/tag/v2.16.3",
+            "version": "2.16.3",
             "license": "MIT",
             "citation": "Steenwyk et al. 2020, ClipKIT: a multiple sequence alignment trimming software for accurate phylogenomic inference",
             "doi": "10.1371/journal.pbio.3001007"
@@ -26063,9 +26444,9 @@
     },
     "drep": {
       "name": "drep",
-      "latest": "4.0.5-r1",
-      "recent_version": "4.0.5-r1",
-      "recent_at": "2026-12-02T04:13:00Z",
+      "latest": "4.0.6-r1",
+      "recent_version": "4.0.6-r1",
+      "recent_at": "2026-12-03T16:10:36Z",
       "repository_url": "https://github.com/taffish/drep",
       "command": {
         "name": "taf-drep"
@@ -26630,6 +27011,201 @@
             "repository": "MrOlm/drep",
             "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.5",
             "version": "4.0.5",
+            "license": "MIT",
+            "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
+            "doi": "10.1038/ismej.2017.126",
+            "pmid": "28742071"
+          }
+        },
+        "4.0.6-r1": {
+          "name": "drep",
+          "kind": "tool",
+          "version": "4.0.6",
+          "release": 1,
+          "version_id": "4.0.6-r1",
+          "tag": "v4.0.6-r1",
+          "published_at": "2026-12-03T16:10:36Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/drep",
+          "repository_slug": "taffish/drep",
+          "command": {
+            "name": "taf-drep"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "mag",
+              "genome-dereplication",
+              "comparative-genomics",
+              "ani"
+            ],
+            "keywords": [
+              "drep",
+              "mag",
+              "dereplication",
+              "ani",
+              "skani",
+              "mash",
+              "mummer",
+              "fastani",
+              "prodigal",
+              "genome-quality",
+              "plasmid"
+            ],
+            "summary": "Unmodified dRep 4.0.6 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables.",
+            "description": "Unmodified dRep 4.0.6 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/drep:4.0.6-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "4.0.6-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:929102379b3dc5c3519e11b591081cb6a287d9937faa1670ac7cc7b236a6e5fd",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:d9335683c208a18e7286bdbc1123a6356292a21b4ce5fa2ad7d61f2235a6d9fa",
+              "linux/arm64": "sha256:b764f31b5d643387484d7b32300bfdc5ad36d992e3a2bb16f7d0ac1812ec930d"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "dRep",
+              "parse_stb.py",
+              "ScaffoldLevel_dRep.py",
+              "drep-smoke",
+              "python",
+              "python3",
+              "skani",
+              "mash",
+              "nucmer",
+              "delta-filter",
+              "show-coords",
+              "fastANI",
+              "prodigal",
+              "sh",
+              "bash",
+              "perl"
+            ],
+            "test": [
+              "drep-smoke identity",
+              "drep-smoke interface",
+              "drep-smoke dependencies",
+              "drep-smoke default",
+              "drep-smoke animf",
+              "drep-smoke anin",
+              "drep-smoke fastani",
+              "drep-smoke quality-csv",
+              "drep-smoke checkm1-table",
+              "drep-smoke checkm2-table",
+              "drep-smoke bypass",
+              "drep-smoke helpers",
+              "drep-smoke plasmid",
+              "drep-smoke missing-quality",
+              "drep-smoke filename-safety",
+              "drep-smoke input-diagnostics",
+              "drep-smoke zero-thresholds"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:14Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "92396dd2191a739fd772da78c538a4a128ded80f",
+                "image_digest": "sha256:929102379b3dc5c3519e11b591081cb6a287d9937faa1670ac7cc7b236a6e5fd",
+                "smoke_sha256": "6cee575e7ce7b8eaa0b531cea80e2d41236af5ce41e2a770f3e20423f99fe5db",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:14Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "92396dd2191a739fd772da78c538a4a128ded80f",
+                "image_digest": "sha256:929102379b3dc5c3519e11b591081cb6a287d9937faa1670ac7cc7b236a6e5fd",
+                "smoke_sha256": "6cee575e7ce7b8eaa0b531cea80e2d41236af5ce41e2a770f3e20423f99fe5db",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:17Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "92396dd2191a739fd772da78c538a4a128ded80f",
+                "image_digest": "sha256:929102379b3dc5c3519e11b591081cb6a287d9937faa1670ac7cc7b236a6e5fd",
+                "smoke_sha256": "6cee575e7ce7b8eaa0b531cea80e2d41236af5ce41e2a770f3e20423f99fe5db",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:03:30Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/drep",
+            "ref": "v4.0.6-r1",
+            "commit": "92396dd2191a739fd772da78c538a4a128ded80f",
+            "html_url": "https://github.com/taffish/drep/tree/v4.0.6-r1"
+          },
+          "upstream": {
+            "name": "dRep",
+            "type": "github",
+            "homepage": "https://drep.readthedocs.io/",
+            "repository": "MrOlm/drep",
+            "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.6",
+            "version": "4.0.6",
             "license": "MIT",
             "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
             "doi": "10.1038/ismej.2017.126",
@@ -59656,9 +60232,9 @@
     },
     "ncbi-datasets": {
       "name": "ncbi-datasets",
-      "latest": "18.41.1-r1",
-      "recent_version": "18.41.1-r1",
-      "recent_at": "2026-11-15T04:20:24Z",
+      "latest": "18.42.0-r1",
+      "recent_version": "18.42.0-r1",
+      "recent_at": "2026-12-03T16:10:47Z",
       "repository_url": "https://github.com/taffish/ncbi-datasets",
       "command": {
         "name": "taf-ncbi-datasets"
@@ -61444,6 +62020,191 @@
             "repository": "ncbi/datasets",
             "release_url": "https://github.com/ncbi/datasets/releases/tag/v18.41.1",
             "version": "18.41.1",
+            "license": "Public Domain / United States Government Work",
+            "citation": "O'Leary NA et al. Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. Scientific Data. 2024;11:732.",
+            "doi": "10.1038/s41597-024-03571-y"
+          }
+        },
+        "18.42.0-r1": {
+          "name": "ncbi-datasets",
+          "kind": "tool",
+          "version": "18.42.0",
+          "release": 1,
+          "version_id": "18.42.0-r1",
+          "tag": "v18.42.0-r1",
+          "published_at": "2026-12-03T16:10:47Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/ncbi-datasets",
+          "repository_slug": "taffish/ncbi-datasets",
+          "command": {
+            "name": "taf-ncbi-datasets"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genomics",
+            "categories": [
+              "genomics",
+              "data-retrieval",
+              "database-query",
+              "metadata"
+            ],
+            "keywords": [
+              "ncbi datasets",
+              "datasets",
+              "dataformat",
+              "ncbi",
+              "genome",
+              "gene",
+              "taxonomy",
+              "virus",
+              "metadata",
+              "data package"
+            ],
+            "summary": "NCBI Datasets 18.42.0 CLI runtime for querying and downloading NCBI biological data packages and formatting their metadata.",
+            "description": "NCBI Datasets 18.42.0 CLI runtime for querying and downloading NCBI biological data packages and formatting their metadata."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/ncbi-datasets:18.42.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "18.42.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:bac01c969c40f179202d28353a5201cbb9f4f02fbc715e1638055322887216aa",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:e3a7f4899e7238c561e9c02db9cfffea73cdd281029ae478e9554a0f0442f787",
+              "linux/arm64": "sha256:0431fa876a4ac6603167ae986f603e4ca667d23a2d15ea409ba596117ba4bd79"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 120,
+            "exist": [
+              "datasets",
+              "dataformat",
+              "sh",
+              "grep",
+              "sed",
+              "wc",
+              "tr",
+              "head",
+              "cut",
+              "mkdir",
+              "rm",
+              "mktemp",
+              "unzip",
+              "tail",
+              "sha256sum",
+              "find",
+              "busybox"
+            ],
+            "test": [
+              "/opt/ncbi-datasets/share/testdata/check-runtime.sh && grep -Fx 'upstream_version=18.42.0' /opt/ncbi-datasets/share/doc/ncbi-datasets/source.txt >/dev/null && test -s /etc/ssl/certs/ca-certificates.crt",
+              "datasets --help 2>&1 | grep -F 'Data Retrieval Commands' >/dev/null && datasets summary genome accession --help 2>&1 | grep -F -- '--as-json-lines' >/dev/null && datasets summary genome accession --help 2>&1 | grep -F -- '--pretty' >/dev/null && datasets summary taxonomy taxon --help 2>&1 | grep -F -- '--as-json-lines' >/dev/null && datasets download genome accession --help 2>&1 | grep -F -- '--dehydrated' >/dev/null && datasets download gene gene-id --help 2>&1 | grep -F 'include all file types' >/dev/null && datasets download virus genome taxon --help 2>&1 | grep -F 'include all reports and sequence data' >/dev/null && datasets rehydrate --help 2>&1 | grep -F -- '--directory' >/dev/null && dataformat --help 2>&1 | grep -F 'Formatting Commands' >/dev/null && dataformat tsv genome --help 2>&1 | grep -F -- '--fields' >/dev/null && dataformat tsv sequence --help 2>&1 | grep -F -- '--list-templates' >/dev/null && dataformat tsv sequence --list-templates 2>&1 | grep -F 'summary-no-query' >/dev/null && dataformat excel genome --help 2>&1 | grep -F -- '--outputfile' >/dev/null",
+              "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh tsv",
+              "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh sequence",
+              "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh taxonomy",
+              "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh excel",
+              "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh invalid",
+              "/opt/ncbi-datasets/share/testdata/ncbi-datasets-pretty-smoke.sh",
+              "datasets download taxonomy taxon --help 2>&1 | grep -F -- '--include' >/dev/null && dataformat --version > /dev/null"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:14Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "56eea047a32b87daad7427938699b2164be9e6a2",
+                "image_digest": "sha256:bac01c969c40f179202d28353a5201cbb9f4f02fbc715e1638055322887216aa",
+                "smoke_sha256": "2eb84f294ebadb64ac340087114af02b5a600de9ca16067f47d33b2d9f4fab39",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:14Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "56eea047a32b87daad7427938699b2164be9e6a2",
+                "image_digest": "sha256:bac01c969c40f179202d28353a5201cbb9f4f02fbc715e1638055322887216aa",
+                "smoke_sha256": "2eb84f294ebadb64ac340087114af02b5a600de9ca16067f47d33b2d9f4fab39",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:17Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "56eea047a32b87daad7427938699b2164be9e6a2",
+                "image_digest": "sha256:bac01c969c40f179202d28353a5201cbb9f4f02fbc715e1638055322887216aa",
+                "smoke_sha256": "2eb84f294ebadb64ac340087114af02b5a600de9ca16067f47d33b2d9f4fab39",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:03:30Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/ncbi-datasets",
+            "ref": "v18.42.0-r1",
+            "commit": "56eea047a32b87daad7427938699b2164be9e6a2",
+            "html_url": "https://github.com/taffish/ncbi-datasets/tree/v18.42.0-r1"
+          },
+          "upstream": {
+            "name": "NCBI Datasets",
+            "type": "github",
+            "homepage": "https://www.ncbi.nlm.nih.gov/datasets/",
+            "repository": "ncbi/datasets",
+            "release_url": "https://github.com/ncbi/datasets/releases/tag/v18.42.0",
+            "version": "18.42.0",
             "license": "Public Domain / United States Government Work",
             "citation": "O'Leary NA et al. Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. Scientific Data. 2024;11:732.",
             "doi": "10.1038/s41597-024-03571-y"
@@ -108594,9 +109355,9 @@
     },
     "vg": {
       "name": "vg",
-      "latest": "1.78.0-r1",
-      "recent_version": "1.78.0-r1",
-      "recent_at": "2026-10-22T16:28:54Z",
+      "latest": "1.79.0-r1",
+      "recent_version": "1.79.0-r1",
+      "recent_at": "2026-12-03T16:10:48Z",
       "repository_url": "https://github.com/taffish/vg",
       "command": {
         "name": "taf-vg"
@@ -109669,6 +110430,191 @@
             "repository": "vgteam/vg",
             "release_url": "https://github.com/vgteam/vg/releases/tag/v1.78.0",
             "version": "1.78.0",
+            "license": "MIT",
+            "citation": "Garrison et al. 2018, Variation graph toolkit improves read mapping by representing genetic variation in the reference, Nature Biotechnology",
+            "doi": "10.1038/nbt.4227"
+          }
+        },
+        "1.79.0-r1": {
+          "name": "vg",
+          "kind": "tool",
+          "version": "1.79.0",
+          "release": 1,
+          "version_id": "1.79.0-r1",
+          "tag": "v1.79.0-r1",
+          "published_at": "2026-12-03T16:10:48Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/vg",
+          "repository_slug": "taffish/vg",
+          "command": {
+            "name": "taf-vg"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "pangenome",
+            "categories": [
+              "pangenome",
+              "variation-graph",
+              "graph-alignment",
+              "genotyping",
+              "variant-calling"
+            ],
+            "keywords": [
+              "vg",
+              "variation graph",
+              "pangenome graph",
+              "gfa",
+              "gbz",
+              "xg",
+              "gcsa2",
+              "gam",
+              "giraffe",
+              "genotyping",
+              "variant calling",
+              "graph construction"
+            ],
+            "summary": "VG 1.79.0 variation-graph toolkit with fixed Sequence Tube Map browser GUI and explicit shared GFA resource management.",
+            "description": "VG 1.79.0 variation-graph toolkit with fixed Sequence Tube Map browser GUI and explicit shared GFA resource management."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/vg:1.79.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.79.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:b13ac3f1299d51246d973e2db1474c9ab67b2999a495fd726b38e57620918b56",
+              "linux/arm64": "sha256:4bab928113b678323837b4a580ed9afebc08fcc8ae96bf06e35432cbd4f11759"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "vg",
+              "samtools",
+              "bgzip",
+              "tabix",
+              "bash",
+              "sha256sum",
+              "python3",
+              "node",
+              "vg-tubemap",
+              "vg-resources",
+              "curl",
+              "gzip",
+              "cat"
+            ],
+            "test": [
+              "python3 /opt/vg/share/testdata/identity-probe.py && grep -Fx 'tag_commit=df30c430b40796af84176eed400fac4f481973e7' /opt/vg/share/doc/vg/source.txt && grep -Fx 'github_release_prerelease_at_packaging=false' /opt/vg/share/doc/vg/source.txt && grep -Fx 'tubemap_commit=33b7a7e5df9f8052974ef8e6c689a031dac6e2c9' /opt/vg/share/doc/vg/source.txt",
+              "{ vg help 2>&1 || true; } | grep -F 'usage: vg <command> [options]' && { vg convert --help 2>&1 || true; } | grep -F 'GFAZ format' && { vg giraffe --help 2>&1 || true; } | grep -F -- '--output-file'",
+              "vg-tubemap --help | grep -F -- '--data-dir' && vg-resources --help | grep -F 'verify' && samtools --version | grep -F 'samtools 1.22.1'",
+              "/opt/vg/share/testdata/vg-smoke.sh",
+              "python3 /opt/vg/share/testdata/resource-smoke.py",
+              "python3 /opt/vg/share/testdata/gui-smoke.py normal",
+              "python3 /opt/vg/share/testdata/gui-smoke.py interrupt",
+              "python3 /opt/vg/share/testdata/gui-smoke.py failure",
+              "python3 /opt/vg/share/testdata/gui-smoke.py hangup",
+              "python3 /opt/vg/share/testdata/licenses-smoke.py"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-04T02:09:14Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+                "image_digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+                "smoke_sha256": "318c3ab4dce465d9cdd9454cc57ddb457692da6fed429313856838ba1c684532",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:14Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+                "image_digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+                "smoke_sha256": "318c3ab4dce465d9cdd9454cc57ddb457692da6fed429313856838ba1c684532",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-04T02:09:17Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+                "image_digest": "sha256:ec613ecdfb01e4d2d1b9a6e371df3edf80c2120a8077b5a5067df45a022ea473",
+                "smoke_sha256": "318c3ab4dce465d9cdd9454cc57ddb457692da6fed429313856838ba1c684532",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-04T02:03:30Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/vg",
+            "ref": "v1.79.0-r1",
+            "commit": "969e8efbfd678e2a64d4816fef0fe2b5d3d639b5",
+            "html_url": "https://github.com/taffish/vg/tree/v1.79.0-r1"
+          },
+          "upstream": {
+            "name": "vg",
+            "type": "github",
+            "homepage": "https://github.com/vgteam/vg",
+            "repository": "vgteam/vg",
+            "release_url": "https://github.com/vgteam/vg/releases/tag/v1.79.0",
+            "version": "1.79.0",
             "license": "MIT",
             "citation": "Garrison et al. 2018, Variation graph toolkit improves read mapping by representing genetic variation in the reference, Nature Biotechnology",
             "doi": "10.1038/nbt.4227"
@@ -111242,7 +112188,7 @@
     },
     "taf-bandage-ng": {
       "package": "bandage-ng",
-      "version": "2026.11.1-r1"
+      "version": "2026.12.1-r1"
     },
     "taf-barrnap": {
       "package": "barrnap",
@@ -111374,7 +112320,7 @@
     },
     "taf-clipkit": {
       "package": "clipkit",
-      "version": "2.16.2-r1"
+      "version": "2.16.3-r1"
     },
     "taf-clustal-omega": {
       "package": "clustal-omega",
@@ -111466,7 +112412,7 @@
     },
     "taf-drep": {
       "package": "drep",
-      "version": "4.0.5-r1"
+      "version": "4.0.6-r1"
     },
     "taf-dssp": {
       "package": "dssp",
@@ -111802,7 +112748,7 @@
     },
     "taf-ncbi-datasets": {
       "package": "ncbi-datasets",
-      "version": "18.41.1-r1"
+      "version": "18.42.0-r1"
     },
     "taf-nextclade": {
       "package": "nextclade",
@@ -112266,7 +113212,7 @@
     },
     "taf-vg": {
       "package": "vg",
-      "version": "1.78.0-r1"
+      "version": "1.79.0-r1"
     },
     "taf-virsorter2": {
       "package": "virsorter2",
