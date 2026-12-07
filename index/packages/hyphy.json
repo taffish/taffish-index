@@ -1,8 +1,8 @@
 {
   "name": "hyphy",
-  "latest": "2.5.103-r1",
-  "recent_version": "2.5.103-r1",
-  "recent_at": "2026-10-14T09:07:55Z",
+  "latest": "2.5.104-r1",
+  "recent_version": "2.5.104-r1",
+  "recent_at": "2026-12-06T16:09:08Z",
   "repository_url": "https://github.com/taffish/hyphy",
   "command": {
     "name": "taf-hyphy"
@@ -345,6 +345,179 @@
         "repository": "veg/hyphy",
         "release_url": "https://github.com/veg/hyphy/releases/tag/2.5.103",
         "version": "2.5.103",
+        "license": "MIT",
+        "citation": "Kosakovsky Pond SL, Poon AFY, Velazquez R, Weaver S, Hepler NL, Murrell B, Shank SD, Magalis BR, Bouvier D, Nekrutenko A, Wisotsky S, Spielman SJ, Frost SDW, Muse SV. HyPhy 2.5-A Customizable Platform for Evolutionary Hypothesis Testing Using Phylogenies. Mol Biol Evol. 2020;37(1):295-299.",
+        "doi": "10.1093/molbev/msz197",
+        "pmid": "31504749"
+      }
+    },
+    "2.5.104-r1": {
+      "name": "hyphy",
+      "kind": "tool",
+      "version": "2.5.104",
+      "release": 1,
+      "version_id": "2.5.104-r1",
+      "tag": "v2.5.104-r1",
+      "published_at": "2026-12-06T16:09:08Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/hyphy",
+      "repository_slug": "taffish/hyphy",
+      "command": {
+        "name": "taf-hyphy"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "phylogenetics",
+        "categories": [
+          "phylogenetics",
+          "molecular-evolution",
+          "selection-analysis",
+          "recombination"
+        ],
+        "keywords": [
+          "hyphy",
+          "hbl",
+          "phylogeny",
+          "molecular evolution",
+          "natural selection",
+          "dn/ds",
+          "codon models",
+          "recombination",
+          "mpi",
+          "openmp"
+        ],
+        "summary": null,
+        "description": null
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/hyphy:2.5.104-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.5.104-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:3d9b5543d3ff1faee28ea7d5157d2e1551b4467cd9196e4a26354e27ccc17d72",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:27ea01b1553ce6ea4154ea1cbc2a4572f2cdb5ad77baf0fc17e6c00c51c98020",
+          "linux/arm64": "sha256:bcc70bb0ab14d297ce92fa3628ed481907cd3ecd90e465d2a9c5f51ea962de32"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "hyphy",
+          "HYPHYMP",
+          "HYPHYMPI",
+          "mpirun",
+          "hyphy-smoke"
+        ],
+        "test": [
+          "hyphy-smoke identity",
+          "hyphy-smoke help",
+          "hyphy-smoke hbl",
+          "hyphy-smoke slac",
+          "hyphy-smoke compressed",
+          "hyphy-smoke mpi",
+          "hyphy-smoke aicc",
+          "hyphy-smoke fubar"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-07T10:00:59Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-07T10:01:33Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "93857fd30f1a9f0d2fa472bd4a8f1621c27be87d",
+            "image_digest": "sha256:3d9b5543d3ff1faee28ea7d5157d2e1551b4467cd9196e4a26354e27ccc17d72",
+            "smoke_sha256": "0761985060f732b8ce0c9bdc72059e294d6ccf65767535639d6cc0a01089f751",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-07T10:00:59Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "93857fd30f1a9f0d2fa472bd4a8f1621c27be87d",
+            "image_digest": "sha256:3d9b5543d3ff1faee28ea7d5157d2e1551b4467cd9196e4a26354e27ccc17d72",
+            "smoke_sha256": "0761985060f732b8ce0c9bdc72059e294d6ccf65767535639d6cc0a01089f751",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-07T10:01:00Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "93857fd30f1a9f0d2fa472bd4a8f1621c27be87d",
+            "image_digest": "sha256:3d9b5543d3ff1faee28ea7d5157d2e1551b4467cd9196e4a26354e27ccc17d72",
+            "smoke_sha256": "0761985060f732b8ce0c9bdc72059e294d6ccf65767535639d6cc0a01089f751",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-07T09:55:22Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/hyphy",
+        "ref": "v2.5.104-r1",
+        "commit": "93857fd30f1a9f0d2fa472bd4a8f1621c27be87d",
+        "html_url": "https://github.com/taffish/hyphy/tree/v2.5.104-r1"
+      },
+      "upstream": {
+        "name": "HyPhy",
+        "type": "github",
+        "homepage": "https://www.hyphy.org/",
+        "repository": "veg/hyphy",
+        "release_url": "https://github.com/veg/hyphy/tree/2.5.104",
+        "version": "2.5.104",
         "license": "MIT",
         "citation": "Kosakovsky Pond SL, Poon AFY, Velazquez R, Weaver S, Hepler NL, Murrell B, Shank SD, Magalis BR, Bouvier D, Nekrutenko A, Wisotsky S, Spielman SJ, Frost SDW, Muse SV. HyPhy 2.5-A Customizable Platform for Evolutionary Hypothesis Testing Using Phylogenies. Mol Biol Evol. 2020;37(1):295-299.",
         "doi": "10.1093/molbev/msz197",
