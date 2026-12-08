@@ -1,8 +1,8 @@
 {
   "name": "gtdbtk",
-  "latest": "2.8.0-r1",
-  "recent_version": "2.8.0-r1",
-  "recent_at": "2026-10-14T09:08:06Z",
+  "latest": "2.9.0-r1",
+  "recent_version": "2.9.0-r1",
+  "recent_at": "2026-12-08T04:44:54Z",
   "repository_url": "https://github.com/taffish/gtdbtk",
   "command": {
     "name": "taf-gtdbtk"
@@ -397,6 +397,204 @@
         "repository": "Ecogenomics/GTDBTk",
         "release_url": "https://github.com/Ecogenomics/GTDBTk/releases/tag/2.8.0",
         "version": "2.8.0",
+        "license": "GPL-3.0-or-later",
+        "citation": "Chaumeil et al. 2022; Chaumeil et al. 2019",
+        "doi": "10.1093/bioinformatics/btac672; 10.1093/bioinformatics/btz848",
+        "pmid": "36287221; 31730192"
+      }
+    },
+    "2.9.0-r1": {
+      "name": "gtdbtk",
+      "kind": "tool",
+      "version": "2.9.0",
+      "release": 1,
+      "version_id": "2.9.0-r1",
+      "tag": "v2.9.0-r1",
+      "published_at": "2026-12-08T04:44:54Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/gtdbtk",
+      "repository_slug": "taffish/gtdbtk",
+      "command": {
+        "name": "taf-gtdbtk"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "taxonomy",
+          "mag",
+          "sag",
+          "microbial-genomics",
+          "phylogenomics"
+        ],
+        "keywords": [
+          "gtdb-tk",
+          "gtdbtk",
+          "gtdb",
+          "taxonomy",
+          "mag",
+          "sag",
+          "bacterial-genomics",
+          "archaeal-genomics",
+          "skani",
+          "gplace",
+          "prodigal",
+          "hmmer"
+        ],
+        "summary": "GTDB-Tk 2.9.0 runtime for assigning bacterial and archaeal genomes to GTDB, with gPlace placement. R232 reference data stays external; an explicit verified installer and read-only sharing are provided.",
+        "description": "GTDB-Tk 2.9.0 runtime for assigning bacterial and archaeal genomes to GTDB, with gPlace placement. R232 reference data stays external; an explicit verified installer and read-only sharing are provided."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/gtdbtk:2.9.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.9.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:05954997c665907705199eb4395b798ff1f0d58f562cf0e58c1687fc78378e8e",
+        "platforms": [
+          "linux/amd64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:0208c2040126168610ddca88b9960f7d2ef403b5906152b45cbfaad99e40222d"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "gtdbtk-smoke",
+          "hmmbuild",
+          "gtdbtk",
+          "gtdbtk-download-r232-db",
+          "gtdb_to_ncbi_majority_vote",
+          "gtdb_to_ncbi_majority_vote.py",
+          "prodigal",
+          "hmmsearch",
+          "hmmalign",
+          "hmmpress",
+          "hmmstat",
+          "hmmscan",
+          "phmmer",
+          "gplace",
+          "FastTree",
+          "FastTreeMP",
+          "skani",
+          "python3",
+          "bash",
+          "sh",
+          "curl",
+          "wget",
+          "md5sum",
+          "gzip",
+          "tar",
+          "find",
+          "ln",
+          "awk",
+          "sed",
+          "grep"
+        ],
+        "test": [
+          "gtdbtk-smoke identity",
+          "gtdbtk-smoke help",
+          "gtdbtk-smoke dependencies",
+          "gtdbtk-smoke tiny",
+          "gtdbtk-smoke placement",
+          "gtdbtk-smoke missing"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-08T12:00:34Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-08T12:01:03Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "30807b95fde87d8b2f7ef7e104149beeaaf0dcf9",
+            "image_digest": "sha256:05954997c665907705199eb4395b798ff1f0d58f562cf0e58c1687fc78378e8e",
+            "smoke_sha256": "b8e3af81ac0aba50b1ada0eabe68dda1c17a3079b873ba737c05d05d5a5d8649",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-08T12:00:34Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "30807b95fde87d8b2f7ef7e104149beeaaf0dcf9",
+            "image_digest": "sha256:05954997c665907705199eb4395b798ff1f0d58f562cf0e58c1687fc78378e8e",
+            "smoke_sha256": "b8e3af81ac0aba50b1ada0eabe68dda1c17a3079b873ba737c05d05d5a5d8649",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-08T12:00:36Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "30807b95fde87d8b2f7ef7e104149beeaaf0dcf9",
+            "image_digest": "sha256:05954997c665907705199eb4395b798ff1f0d58f562cf0e58c1687fc78378e8e",
+            "smoke_sha256": "b8e3af81ac0aba50b1ada0eabe68dda1c17a3079b873ba737c05d05d5a5d8649",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-08T11:55:25Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/gtdbtk",
+        "ref": "v2.9.0-r1",
+        "commit": "30807b95fde87d8b2f7ef7e104149beeaaf0dcf9",
+        "html_url": "https://github.com/taffish/gtdbtk/tree/v2.9.0-r1"
+      },
+      "upstream": {
+        "name": "GTDB-Tk",
+        "type": "github",
+        "homepage": "https://ecogenomics.github.io/GTDBTk/",
+        "repository": "Ecogenomics/GTDBTk",
+        "release_url": "https://github.com/Ecogenomics/GTDBTk/releases/tag/2.9.0",
+        "version": "2.9.0",
         "license": "GPL-3.0-or-later",
         "citation": "Chaumeil et al. 2022; Chaumeil et al. 2019",
         "doi": "10.1093/bioinformatics/btac672; 10.1093/bioinformatics/btz848",
