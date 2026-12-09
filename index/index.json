@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-08T11:55:25Z",
+  "generated_at": "2026-12-09T12:54:45Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 631,
+    "versions": 632,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -32901,9 +32901,9 @@
     },
     "fpocket": {
       "name": "fpocket",
-      "latest": "4.2.3-r1",
-      "recent_version": "4.2.3-r1",
-      "recent_at": "2026-06-17T13:53:02Z",
+      "latest": "4.2.4-r1",
+      "recent_version": "4.2.4-r1",
+      "recent_at": "2026-12-08T16:02:18Z",
       "repository_url": "https://github.com/taffish/fpocket",
       "command": {
         "name": "taf-fpocket"
@@ -33081,6 +33081,192 @@
             "repository": "Discngine/fpocket",
             "release_url": "https://github.com/Discngine/fpocket/releases/tag/4.2.3",
             "version": "4.2.3",
+            "license": "MIT",
+            "citation": "Le Guilloux V, Schmidtke P, Tuffery P. Fpocket: an open source platform for ligand pocket detection. BMC Bioinformatics. 2009;10:168.",
+            "doi": "10.1186/1471-2105-10-168",
+            "pmid": "19486540"
+          }
+        },
+        "4.2.4-r1": {
+          "name": "fpocket",
+          "kind": "tool",
+          "version": "4.2.4",
+          "release": 1,
+          "version_id": "4.2.4-r1",
+          "tag": "v4.2.4-r1",
+          "published_at": "2026-12-08T16:02:18Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/fpocket",
+          "repository_slug": "taffish/fpocket",
+          "command": {
+            "name": "taf-fpocket"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "structural-biology",
+            "categories": [
+              "structural-biology",
+              "protein-structure",
+              "pocket-detection",
+              "drug-discovery",
+              "molecular-dynamics"
+            ],
+            "keywords": [
+              "fpocket",
+              "mdpocket",
+              "dpocket",
+              "tpocket",
+              "protein pocket",
+              "binding site",
+              "cavity detection",
+              "druggability",
+              "voronoi",
+              "qhull",
+              "pdb",
+              "mmcif"
+            ],
+            "summary": "fpocket 4.2.4 protein pocket detection suite with fpocket, mdpocket, dpocket, and tpocket.",
+            "description": "fpocket 4.2.4 protein pocket detection suite with fpocket, mdpocket, dpocket, and tpocket."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/fpocket:4.2.4-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "4.2.4-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:cc5704c6c57a7d27ef5d569a355b121a5c07c2be288b7b51f6eae64c8d98c6c9",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:d6a6e16a778d26c8ec2c99bedbdc3c941a100082f47b02ac9de16c55286b8b74"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 240,
+            "exist": [
+              "fpocket",
+              "mdpocket",
+              "dpocket",
+              "tpocket",
+              "createMDPocketInputFile.py",
+              "extractISOPdb.py",
+              "fpocket-smoke",
+              "python3",
+              "bash",
+              "sh",
+              "grep",
+              "sed",
+              "ldd"
+            ],
+            "test": [
+              "fpocket-smoke identity",
+              "fpocket-smoke help",
+              "fpocket-smoke dependencies",
+              "fpocket-smoke pdb",
+              "fpocket-smoke cif",
+              "fpocket-smoke chain",
+              "fpocket-smoke dpocket",
+              "fpocket-smoke tpocket",
+              "fpocket-smoke mdpocket",
+              "fpocket-smoke trajectory",
+              "fpocket-smoke helpers",
+              "fpocket-smoke io"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-09T13:00:19Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-09T13:04:43Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "d25136c074ca2f47d9bcd6130908b2639acd7a47",
+                "image_digest": "sha256:cc5704c6c57a7d27ef5d569a355b121a5c07c2be288b7b51f6eae64c8d98c6c9",
+                "smoke_sha256": "6992ea613bdb9891b410505e88c7da17486e3b98fa581b6c308a51ccbc846c54",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-09T13:00:19Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "d25136c074ca2f47d9bcd6130908b2639acd7a47",
+                "image_digest": "sha256:cc5704c6c57a7d27ef5d569a355b121a5c07c2be288b7b51f6eae64c8d98c6c9",
+                "smoke_sha256": "6992ea613bdb9891b410505e88c7da17486e3b98fa581b6c308a51ccbc846c54",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-09T13:00:32Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "d25136c074ca2f47d9bcd6130908b2639acd7a47",
+                "image_digest": "sha256:cc5704c6c57a7d27ef5d569a355b121a5c07c2be288b7b51f6eae64c8d98c6c9",
+                "smoke_sha256": "6992ea613bdb9891b410505e88c7da17486e3b98fa581b6c308a51ccbc846c54",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-09T12:54:45Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/fpocket",
+            "ref": "v4.2.4-r1",
+            "commit": "d25136c074ca2f47d9bcd6130908b2639acd7a47",
+            "html_url": "https://github.com/taffish/fpocket/tree/v4.2.4-r1"
+          },
+          "upstream": {
+            "name": "fpocket",
+            "type": "github",
+            "homepage": "https://github.com/Discngine/fpocket",
+            "repository": "Discngine/fpocket",
+            "release_url": "https://github.com/Discngine/fpocket/releases/tag/4.2.4",
+            "version": "4.2.4",
             "license": "MIT",
             "citation": "Le Guilloux V, Schmidtke P, Tuffery P. Fpocket: an open source platform for ligand pocket detection. BMC Bioinformatics. 2009;10:168.",
             "doi": "10.1186/1471-2105-10-168",
@@ -113200,7 +113386,7 @@
     },
     "taf-fpocket": {
       "package": "fpocket",
-      "version": "4.2.3-r1"
+      "version": "4.2.4-r1"
     },
     "taf-freebayes": {
       "package": "freebayes",
