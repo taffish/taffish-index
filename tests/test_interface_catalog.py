@@ -16,6 +16,10 @@ DIR = BASE + "a" * 40 + "/releases/2026-12-10.3/"
 URL = DIR + "snapshot.json"
 ZIP = DIR + "interface-catalog.zip"
 ANCHORS = DIR + "app-source-anchors.json"
+ASSET_COMMIT = "b" * 40
+ASSET_DIR = "releases/2026-12-10.2/"
+ARCHIVE = BASE + ASSET_COMMIT + "/" + ASSET_DIR + "interface-catalog.zip"
+SOURCE = BASE + ASSET_COMMIT + "/" + ASSET_DIR + "app-source-anchors.json"
 
 
 def encode(obj):
@@ -58,7 +62,7 @@ class Fixture:
         self.files = {}
         self.fetched = []
 
-    def prepare(self, *, change_snapshot=None, change_pointer=None, extras=None, link=None):
+    def prepare(self, *, change_snapshot=None, change_pointer=None, extras=None, link=None, locations=False):
         self.files[ANCHORS] = encode(self.anchors)
         catalog = encode(self.catalog)
         members = {**self.members, "catalog.json": catalog, **(extras or {})}
@@ -67,6 +71,12 @@ class Fixture:
                 "archive": {"filename": "interface-catalog.zip", "bytes": len(self.files[ZIP]),
                             "sha256": digest(self.files[ZIP]), "members": len(members)},
                 "app_source_anchors": {"filename": "app-source-anchors.json", "sha256": digest(self.files[ANCHORS])}}
+        if locations:
+            snap["locations_version"] = 1
+            for key in ("archive", "app_source_anchors"):
+                snap[key]["source"] = {"commit": ASSET_COMMIT, "path": ASSET_DIR + snap[key]["filename"]}
+            self.files[SOURCE] = self.files.pop(ANCHORS)
+            self.files[ARCHIVE] = self.files.pop(ZIP)
         if change_snapshot:
             change_snapshot(snap)
         self.files[URL] = encode(snap)
@@ -83,7 +93,7 @@ class Fixture:
 
     @staticmethod
     def assert_allowed_url(url):
-        if url not in (LATEST, URL, ANCHORS, ZIP):
+        if url not in (LATEST, URL, ANCHORS, ZIP, SOURCE, ARCHIVE):
             raise AssertionError("attempted an unpinned request: " + url)
 
 
@@ -95,6 +105,50 @@ class TestObservation(unittest.TestCase):
             check["run"](out, f.fetch)
             self.assertEqual(json.loads(out.read_text()), {"manifest_url": URL})
         self.assertEqual(f.fetched, [LATEST, URL, ANCHORS, ZIP])
+
+    def test_pinned_assets_and_only_the_canonical_repository(self):
+        # No transport metadata is required for a full ZIP check. Opaque or
+        # unavailable optional transport information must not add a request.
+        for mutate in (None, lambda m: m["archive"].update(parts={"url": "https://unreachable.invalid/chunks"})):
+            f = Fixture().prepare(locations=True, change_snapshot=mutate)
+            self.assertEqual(check["observe"](f.fetch), {"manifest_url": URL})
+            self.assertEqual(f.fetched, [LATEST, URL, SOURCE, ARCHIVE])
+        for file in (SOURCE, ARCHIVE):
+            f = Fixture().prepare(locations=True)
+            f.files[file] = bytes([f.files[file][0] ^ 1]) + f.files[file][1:]
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                check["observe"](f.fetch)
+
+    def test_undeclared_or_unsupported_locations_never_fall_back(self):
+        for locations, mutate in (
+                (True, lambda m: m.pop("locations_version")),
+                (True, lambda m: m.update(locations_version=True)),
+                (True, lambda m: m.update(locations_version=2)),
+                (True, lambda m: m["archive"].pop("source")),
+                (True, lambda m: m["app_source_anchors"].pop("source")),
+                (False, lambda m: m["archive"].update(parts={})),
+                (False, lambda m: m["archive"].update(source=None)),
+                (False, lambda m: m.update(other_version=1))):
+            f = Fixture().prepare(locations=locations, change_snapshot=mutate)
+            with self.subTest(change=mutate), self.assertRaises(ValueError):
+                check["observe"](f.fetch)
+            self.assertEqual(f.fetched, [LATEST, URL])
+
+    def test_invalid_asset_source_rejected_before_fetch(self):
+        for field, change in (
+                ("archive", {"commit": "main"}), ("archive", {"commit": ASSET_COMMIT.upper()}),
+                ("archive", {"url": ARCHIVE}), ("archive", {"path": ARCHIVE}),
+                ("archive", {"path": ASSET_DIR + "../interface-catalog.zip"}),
+                ("archive", {"path": ASSET_DIR + "interface-catalog.zip?x=1"}),
+                ("archive", {"path": ASSET_DIR + "other.zip"}),
+                ("archive", {"path": "releases/2026-02-31.1/interface-catalog.zip"}),
+                ("app_source_anchors", {"path": "releases/2026-12-10.1/app-source-anchors.json"}),
+                ("app_source_anchors", {"commit": "c" * 40})):
+            with self.subTest(field=field, change=change):
+                f = Fixture().prepare(locations=True, change_snapshot=lambda m: m[field]["source"].update(change))
+                with self.assertRaises(ValueError):
+                    check["observe"](f.fetch)
+                self.assertEqual(f.fetched, [LATEST, URL])
 
     def test_bad_pointers_never_trigger_a_fetch(self):
         for url in (URL.replace("a" * 40, "main"), URL.replace("a" * 40, "b" * 7), URL.replace("https:", "http:"),

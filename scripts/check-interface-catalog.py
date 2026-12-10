@@ -79,6 +79,35 @@ def download(url, limit):
         return data
 
 
+def canonical_assets(snapshot, manifest_url):
+    fields = {"generation", "apps", "app_versions", "catalog_sha256", "archive", "app_source_anchors"}
+    archive, anchors = snapshot["archive"], snapshot["app_source_anchors"]
+    if "locations_version" not in snapshot:
+        require(set(snapshot) == fields and set(archive) == {"filename", "bytes", "sha256", "members"} and
+                set(anchors) == {"filename", "sha256"}, "undeclared snapshot format")
+        directory = manifest_url.rsplit("/", 1)[0] + "/"
+        return directory + archive["filename"], directory + anchors["filename"]
+
+    require(type(snapshot["locations_version"]) is int and snapshot["locations_version"] == 1 and
+            set(snapshot) == fields | {"locations_version"}, "unsupported snapshot format")
+
+    def asset_url(asset):
+        source = asset.get("source")
+        require(isinstance(source, dict) and set(source) == {"commit", "path"}, "invalid asset source")
+        commit, path = source["commit"], source["path"]
+        require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "invalid asset commit")
+        match = (re.fullmatch("releases/" + GENERATION + "/" + re.escape(asset["filename"]), path)
+                 if isinstance(path, str) else None)
+        require(match, "invalid release asset path")
+        date.fromisoformat(match[1].split(".")[0])
+        return BASE + commit + "/" + path
+
+    archive_url, anchors_url = asset_url(archive), asset_url(anchors)
+    require(archive_url.rsplit("/", 1)[0] == anchors_url.rsplit("/", 1)[0],
+            "ZIP and anchors must share a pinned release directory")
+    return archive_url, anchors_url
+
+
 def observe(fetch=download):
     """fetch(url, byte_limit) returns bytes. Injectable only in-process for offline tests."""
     def get(url, limit):
@@ -110,12 +139,12 @@ def observe(fetch=download):
     catalog_sha = sha(snapshot["catalog_sha256"])
     anchors = snapshot["app_source_anchors"]
     require(anchors["filename"] == "app-source-anchors.json", "invalid anchor filename")
-    directory = url.rsplit("/", 1)[0] + "/"
-    anchor_bytes = get(directory + "app-source-anchors.json", MAX_CATALOG)
+    archive_url, anchors_url = canonical_assets(snapshot, url)
+    anchor_bytes = get(anchors_url, MAX_CATALOG)
     require(digest(anchor_bytes) == sha(anchors["sha256"]), "source anchor digest mismatch")
     anchor_rows = decode(anchor_bytes)
     require(isinstance(anchor_rows, list) and len(anchor_rows) == entries, "source anchor count mismatch")
-    archive = get(directory + "interface-catalog.zip", size)
+    archive = get(archive_url, size)
     require(len(archive) == size and digest(archive) == zip_sha, "ZIP length or digest mismatch")
     check_members(archive, info["members"], snapshot["apps"], catalog_sha, anchor_rows)
     return {"manifest_url": url}

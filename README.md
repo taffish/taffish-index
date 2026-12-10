@@ -535,15 +535,15 @@ The workflow is configured as a four-stage pipeline driven by
    validation, transactionally replaces `index/`, and is the only job allowed to
    commit and push.
 
-An independent, read-only daily check reads the parameter catalog's
-`main/latest.json` and verifies the pinned GitHub manifest and its files.
-On success it records only the fixed manifest URL in a workflow artifact.
-The [observer](scripts/check-interface-catalog.py) rejects unsupported or oversized
-snapshots instead of publishing a partial result. This is an observation, not a publication: the App jobs do not consume that
-artifact or depend on the check. Until anonymous Gitee reassembly is verified
-against the GitHub ZIP, the builder preserves an existing approved pointer
-and does not introduce one into an older index. No App smoke runs for a
-catalog change.
+An independent, read-only daily check follows the catalog's `main/latest.json` to a pinned release manifest.
+With `locations_version: 1`, it reads the whole ZIP and App source anchors from the official repository
+using the declared commit and relative paths. Both must share one commit and release directory, which may
+belong to an earlier generation. For legacy manifests, the files remain in the manifest's pinned directory.
+The [observer](scripts/check-interface-catalog.py) checks sizes, hashes and ZIP members; it does not access mirrors or parts.
+
+On success it records only the fixed manifest URL in a workflow artifact; it does not publish a production pointer.
+The App builder preserves an already approved pointer and leaves it absent in older indexes.
+A catalog change does not trigger App smoke.
 
 The configured bounded concurrency is:
 

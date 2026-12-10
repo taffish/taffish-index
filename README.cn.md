@@ -472,11 +472,13 @@ workflow 被配置为由 `scripts/index-phase.lisp` 驱动的四阶段 pipeline�
 4. `aggregate` 下载 App 流程的 artifact，严格检查 identity 和覆盖度，以事务方式替换
    `index/`，而且它是唯一允许 commit/push 的 job。
 
-每日另有一个独立的只读检查，从参数库的 `main/latest.json` 找到固定的
-GitHub 发布清单并验证其文件。成功时，仅把固定清单地址写入这次 Action 的
-artifact。[检查脚本](scripts/check-interface-catalog.py)遇到不支持或超过大小上限的快照会报错，不输出部分结果。这不是生产发布：App 流程既不读取该记录，也不依赖这项检查。
-在 Gitee 分片匿名下载、重组并与 GitHub 整包比对通过之前，构建器仅保留
-已有的获准指针，不为旧索引新增字段。参数库变化不会触发 App smoke。
+独立的每日只读检查从参数库的 `main/latest.json` 找到固定发布清单。
+对 `locations_version: 1`，它按清单声明的提交和相对路径，从官方仓库读取整包和 App 来源锚点；
+两者须在同一提交、同一发布目录，可以来自较早一代。旧清单仍从清单所在的固定目录取件。
+[检查脚本](scripts/check-interface-catalog.py)核对大小、摘要及包内成员，不访问镜像或分片。
+
+成功时，检查只把固定清单地址写入本次 Action 的 artifact，不发布生产指针。
+App 构建只保留已获准的指针；旧索引没有该字段时仍省略。参数库变化不会触发 App smoke。
 
 配置的有界并发如下：
 
