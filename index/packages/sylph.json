@@ -1,8 +1,8 @@
 {
   "name": "sylph",
-  "latest": "1.0.0-r1",
-  "recent_version": "1.0.0-r1",
-  "recent_at": "2026-09-17T16:02:11Z",
+  "latest": "1.1.0-r1",
+  "recent_version": "1.1.0-r1",
+  "recent_at": "2026-12-09T16:24:52Z",
   "repository_url": "https://github.com/taffish/sylph",
   "command": {
     "name": "taf-sylph"
@@ -364,6 +364,194 @@
         "repository": "bluenote-1577/sylph",
         "release_url": "https://github.com/bluenote-1577/sylph/releases/tag/v1.0.0",
         "version": "1.0.0",
+        "license": "MIT OR Apache-2.0",
+        "citation": "Shaw and Yu 2025, Rapid species-level metagenome profiling and containment estimation with sylph, Nature Biotechnology 43:1348-1359",
+        "doi": "10.1038/s41587-024-02412-y",
+        "pmid": "39379646"
+      }
+    },
+    "1.1.0-r1": {
+      "name": "sylph",
+      "kind": "tool",
+      "version": "1.1.0",
+      "release": 1,
+      "version_id": "1.1.0-r1",
+      "tag": "v1.1.0-r1",
+      "published_at": "2026-12-09T16:24:52Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/sylph",
+      "repository_slug": "taffish/sylph",
+      "command": {
+        "name": "taf-sylph"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "taxonomic-profiling",
+          "microbiome",
+          "ani",
+          "sketching"
+        ],
+        "keywords": [
+          "syl2db",
+          "sylph",
+          "metagenomics",
+          "taxonomic profiling",
+          "containment ani",
+          "average nucleotide identity",
+          "minhash",
+          "k-mer",
+          "syldb",
+          "sylsp",
+          "gtdb"
+        ],
+        "summary": "Sylph 1.1.0 runtime for species-level metagenomic profiling and containment ANI querying.",
+        "description": "Sylph 1.1.0 runtime for species-level metagenomic profiling and containment ANI querying."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/sylph:1.1.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.1.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:9d2b3e5031a942df16ba54374e72e56039b28f4020e12ad1185069fca57cbafe",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:897a866747d7bf4c88ef2ec0f4bc7c104a6e82df5b242e3439c9e45ff429caee",
+          "linux/arm64": "sha256:289304d26e90c7fc5fd2264162accfa8f550e658e0b6704214c03b012fd62ed5"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "sylph",
+          "sylph-db",
+          "python3",
+          "curl",
+          "sh",
+          "awk",
+          "gzip",
+          "grep",
+          "head",
+          "tail",
+          "mkdir",
+          "rm",
+          "mv",
+          "mktemp",
+          "cmp",
+          "cut",
+          "ldd"
+        ],
+        "test": [
+          "grep -Fx 'source_sha256=41216e57324f299910b0ed2999960f80ca4016d33a0c7b3be4c57069dd31715e' /opt/sylph/share/doc/sylph/source.txt >/dev/null && grep -Fx 'upstream_commit=fe372600e6b1e5b1c8fe5be5d03f5a5948b4869c' /opt/sylph/share/doc/sylph/source.txt >/dev/null",
+          "/opt/sylph/share/testdata/sylph-smoke.sh interfaces",
+          "/opt/sylph/share/testdata/sylph-smoke.sh buildtime",
+          "/opt/sylph/share/testdata/sylph-smoke.sh profile",
+          "/opt/sylph/share/testdata/sylph-smoke.sh paired",
+          "/opt/sylph/share/testdata/sylph-smoke.sh two-stage",
+          "/opt/sylph/share/testdata/sylph-smoke.sh parallel",
+          "/opt/sylph/share/testdata/sylph-smoke.sh resources",
+          "/opt/sylph/share/testdata/sylph-smoke.sh delta"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-10T15:31:58Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-10T15:32:22Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "06b1af7b96f3a1312e9e74e37bd91946b2ed32d1",
+            "image_digest": "sha256:9d2b3e5031a942df16ba54374e72e56039b28f4020e12ad1185069fca57cbafe",
+            "smoke_sha256": "12c0b84b0d33e7b567b0aaa62afeb1ba6815834f22143c62ceddd77768d4fc6a",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-10T15:31:58Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "06b1af7b96f3a1312e9e74e37bd91946b2ed32d1",
+            "image_digest": "sha256:9d2b3e5031a942df16ba54374e72e56039b28f4020e12ad1185069fca57cbafe",
+            "smoke_sha256": "12c0b84b0d33e7b567b0aaa62afeb1ba6815834f22143c62ceddd77768d4fc6a",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-10T15:32:21Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "06b1af7b96f3a1312e9e74e37bd91946b2ed32d1",
+            "image_digest": "sha256:9d2b3e5031a942df16ba54374e72e56039b28f4020e12ad1185069fca57cbafe",
+            "smoke_sha256": "12c0b84b0d33e7b567b0aaa62afeb1ba6815834f22143c62ceddd77768d4fc6a",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-10T15:26:45Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/sylph",
+        "ref": "v1.1.0-r1",
+        "commit": "06b1af7b96f3a1312e9e74e37bd91946b2ed32d1",
+        "html_url": "https://github.com/taffish/sylph/tree/v1.1.0-r1"
+      },
+      "upstream": {
+        "name": "sylph",
+        "type": "github",
+        "homepage": "https://sylph-docs.github.io/",
+        "repository": "bluenote-1577/sylph",
+        "release_url": "https://github.com/bluenote-1577/sylph/releases/tag/v1.1.0",
+        "version": "1.1.0",
         "license": "MIT OR Apache-2.0",
         "citation": "Shaw and Yu 2025, Rapid species-level metagenome profiling and containment estimation with sylph, Nature Biotechnology 43:1348-1359",
         "doi": "10.1038/s41587-024-02412-y",
