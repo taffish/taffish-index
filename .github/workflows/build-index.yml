@@ -3,6 +3,11 @@ name: Build TAFFISH index
 on:
   workflow_dispatch:
     inputs:
+      catalog_only:
+        description: "Only verify the interface catalog (no App scan or publication)"
+        required: false
+        type: boolean
+        default: false
       backfill_limit:
         description: "Optional backfill batch size (1-50); leave blank for a normal run"
         required: false
@@ -21,18 +26,24 @@ permissions:
   packages: read
 
 concurrency:
-  group: taffish-index
-  cancel-in-progress: true
+  group: ${{ inputs.catalog_only && 'taffish-index-catalog-only' || 'taffish-index' }}
+  cancel-in-progress: ${{ !inputs.catalog_only }}
 
 jobs:
   interface-catalog:
     name: Observe interface catalog (GitHub only)
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || inputs.catalog_only || (!inputs.retry_failed && inputs.backfill_limit == '')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
+      - name: Reject App options in catalog-only mode
+        if: inputs.catalog_only && (inputs.retry_failed || inputs.backfill_limit != '')
+        run: |
+          echo "::error::catalog_only cannot be combined with retry_failed or backfill_limit."
+          exit 1
+
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -44,7 +55,7 @@ jobs:
 
       - name: Verify the GitHub snapshot
         id: verify
-        continue-on-error: true
+        continue-on-error: ${{ !inputs.catalog_only }}
         run: python3 -B scripts/check-interface-catalog.py --output "$RUNNER_TEMP/interface-catalog-observation.json"
 
       - name: Record the verified manifest URL
@@ -63,13 +74,16 @@ jobs:
           retention-days: 7
 
       - name: Report an unavailable or invalid snapshot
-        if: steps.verify.outcome == 'failure'
+        if: ${{ !cancelled() && steps.verify.outcome == 'failure' }}
+        env:
+          LEVEL: ${{ inputs.catalog_only && 'error' || 'warning' }}
         run: |
-          echo "::warning::Interface catalog check failed; no verified observation was recorded."
-          echo "Interface catalog check failed. The App pipeline is independent; no production pointer is advanced." >> "$GITHUB_STEP_SUMMARY"
+          echo "::$LEVEL::Interface catalog check failed; no verified observation was recorded."
+          echo "Interface catalog check failed. No production pointer was advanced." >> "$GITHUB_STEP_SUMMARY"
 
   plan:
     name: Plan index update
+    if: ${{ !inputs.catalog_only }}
     runs-on: ubuntu-24.04
     env:
       TAFFISH_BOT_TOKEN: ${{ secrets.TAFFISH_BOT_TOKEN || github.token }}

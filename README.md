@@ -504,26 +504,21 @@ Smoke:
 
 ## GitHub Automation
 
-`.github/workflows/build-index.yml` runs on:
+[Build TAFFISH index](.github/workflows/build-index.yml) is scheduled daily at
+01:17 UTC. Choosing **Run workflow** with the default inputs runs the same checks.
 
-- Manual dispatch.
-- Daily schedule.
+| Run | App index | Interface catalog |
+| --- | --- | --- |
+| Schedule or manual defaults | Routine update | Verify; a failed verification warns but does not block the App update. |
+| Manual: `catalog_only=true` | Skip all App jobs; do not write the index or cancel a running index update. | Run the same check; a failed verification **fails the run**. |
+| Manual: `backfill_limit` from 1 to 50 | Backfill a bounded batch of legacy releases. | Skip. |
+| Manual: `retry_failed=true` | Retry exact current failed/not-checked evidence across latest and historical releases. | Skip. |
 
-The scheduled run uses:
+The three manual options are mutually exclusive. To check only the catalog,
+select `catalog_only` (off by default), leave `backfill_limit` blank and `retry_failed` off.
+Routine App updates do not repeatedly retry matching advisory smoke failures on superseded releases.
 
-```text
-17 1 * * *  # UTC
-```
-
-Scheduled runs always use routine mode. Manual dispatch exposes two mutually
-exclusive controls: `backfill_limit` accepts `1-50` for a bounded legacy
-backfill, while `retry_failed` selects only exact current failed/not-checked
-evidence across latest and historical releases. Leave both at their defaults for
-routine mode, which does not repeatedly execute exact advisory failures on
-superseded releases when their `failure_kind` is `smoke`.
-
-The workflow is configured as a four-stage pipeline driven by
-`scripts/index-phase.lisp`:
+The App index pipeline has four stages driven by `scripts/index-phase.lisp`:
 
 1. `plan` scans repositories, applies overrides/rejections/history rules, and
    uploads an immutable plan artifact.
@@ -535,13 +530,15 @@ The workflow is configured as a four-stage pipeline driven by
    validation, transactionally replaces `index/`, and is the only job allowed to
    commit and push.
 
-An independent, read-only daily check follows the catalog's `main/latest.json` to a pinned release manifest.
+The independent, read-only catalog check follows `main/latest.json` to a pinned release manifest.
 With `locations_version: 1`, it reads the whole ZIP and App source anchors from the official repository
 using the declared commit and relative paths. Both must share one commit and release directory, which may
 belong to an earlier generation. For legacy manifests, the files remain in the manifest's pinned directory.
 The [observer](scripts/check-interface-catalog.py) checks sizes, hashes and ZIP members; it does not access mirrors or parts.
 
-On success it records only the fixed manifest URL in a workflow artifact; it does not publish a production pointer.
+To see which snapshot passed, open the **Observe interface catalog (GitHub only)**
+job summary or read `manifest_url` in the `interface-catalog-observation-…` artifact.
+Only successful checks upload that artifact. The check never advances the production pointer.
 The App builder preserves an already approved pointer and leaves it absent in older indexes.
 A catalog change does not trigger App smoke.
 

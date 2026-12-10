@@ -446,24 +446,21 @@ Smoke：
 
 ## GitHub 自动化
 
-`.github/workflows/build-index.yml` 会在以下场景运行：
+[Build TAFFISH index](.github/workflows/build-index.yml) 定于每天 01:17 UTC（北京时间 09:17）运行。
+在 **Run workflow** 中保留默认选项，执行的检查与定时运行相同。
 
-- 手动触发。
-- 每日定时运行。
+| 运行方式 | App 索引 | 参数库 |
+| --- | --- | --- |
+| 定时或手动默认 | 日常更新 | 校验；校验失败时给出警告，不阻塞 App 更新。 |
+| 手动：`catalog_only=true` | 跳过全部 App 任务，不写索引，也不取消正在运行的索引更新。 | 执行同一套校验；校验失败时，**本次运行失败**。 |
+| 手动：`backfill_limit` 填 1–50 | 按上限分批回填旧版本证据。 | 跳过。 |
+| 手动：`retry_failed=true` | 只重试最新及历史版本中与当前身份精确匹配的 failed/not-checked 记录。 | 跳过。 |
 
-定时任务使用：
+三个手动选项互斥。要单独验参数库，勾选 `catalog_only`（默认不勾选），
+让 `backfill_limit` 保持空白、`retry_failed` 保持不勾选。
+日常 App 更新不会反复重试已被取代版本上身份未变的建议性 smoke 失败。
 
-```text
-17 1 * * *  # UTC
-```
-
-定时任务始终使用日常模式。手动触发提供两个互斥控制：`backfill_limit` 接受 `1-50`
-以分批回填 legacy 证据；`retry_failed` 只选择当前精确 failed/not-checked 证据。两者
-都保持默认值时仍是日常模式，不会反复执行 superseded release 上 identity 精确匹配的
-`failure_kind = "smoke"` advisory failure；显式 retry 则会覆盖 latest 与 historical
-release。
-
-workflow 被配置为由 `scripts/index-phase.lisp` 驱动的四阶段 pipeline：
+App 索引由 `scripts/index-phase.lisp` 分四个阶段构建：
 
 1. `plan` 扫描仓库，应用 override、rejection 和历史保留规则，并上传不可变 plan artifact。
 2. `inspect` 验证 plan，检查镜像 digest/platform manifest，并上传 manifest artifact。
@@ -472,12 +469,14 @@ workflow 被配置为由 `scripts/index-phase.lisp` 驱动的四阶段 pipeline�
 4. `aggregate` 下载 App 流程的 artifact，严格检查 identity 和覆盖度，以事务方式替换
    `index/`，而且它是唯一允许 commit/push 的 job。
 
-独立的每日只读检查从参数库的 `main/latest.json` 找到固定发布清单。
+独立的参数库检查以只读方式从 `main/latest.json` 找到固定发布清单。
 对 `locations_version: 1`，它按清单声明的提交和相对路径，从官方仓库读取整包和 App 来源锚点；
 两者须在同一提交、同一发布目录，可以来自较早一代。旧清单仍从清单所在的固定目录取件。
 [检查脚本](scripts/check-interface-catalog.py)核对大小、摘要及包内成员，不访问镜像或分片。
 
-成功时，检查只把固定清单地址写入本次 Action 的 artifact，不发布生产指针。
+要确认哪份快照通过了校验，可查看 **Observe interface catalog (GitHub only)** 的任务摘要，
+或读取 `interface-catalog-observation-…` 产物中的 `manifest_url`。
+只有校验成功才上传这个产物；校验本身不推进生产指针。
 App 构建只保留已获准的指针；旧索引没有该字段时仍省略。参数库变化不会触发 App smoke。
 
 配置的有界并发如下：
