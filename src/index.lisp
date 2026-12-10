@@ -496,23 +496,7 @@
           (push (json-record-plist (cdr version-pair)) records))))
     (nreverse records)))
 
-(defun read-previous-index (output-dir)
-  (let ((path (merge-pathnames "index.json" (uiop:ensure-directory-pathname output-dir))))
-    (when (file-exists-p path)
-      (handler-case
-          (previous-index-records (parse-json (read-string-file path)))
-        (error (c)
-          (format *error-output*
-                  "[taffish-index] warning: failed to read previous index cache: ~A~%"
-                  c)
-          nil)))))
-
-;;;; Default-install selection is mutable registry policy, not version identity.
-;;;; Keep it outside public records and freeze it in the staged plan.
-
-(defparameter *default-selection-schema* "taffish.index/default-selection-v1")
-
-(defun read-default-selection-file (output-dir filename)
+(defun read-optional-index-object (output-dir filename)
   (let ((path (merge-pathnames filename
                               (uiop:ensure-directory-pathname output-dir))))
     (when (file-exists-p path)
@@ -524,6 +508,60 @@
                   "[taffish-index] warning: cannot read ~A: ~A~%" filename c)
           nil)))))
 
+(defun read-previous-index (output-dir &optional
+                              (document (read-optional-index-object output-dir "index.json")))
+  (handler-case (previous-index-records document)
+    (error (c)
+      (format *error-output*
+              "[taffish-index] warning: failed to read previous index cache: ~A~%" c)
+      nil)))
+
+(defun interface-generation-p (s)
+  ;; YYYY-MM-DD.N, real calendar date and a positive, unpadded release number.
+  (labels ((digits (start end)
+             (every (lambda (c) (char<= #\0 c #\9)) (subseq s start end))))
+    (and (>= (length s) 12)
+         (char= (char s 4) #\-) (char= (char s 7) #\-)
+         (char= (char s 10) #\.) (char/= (char s 11) #\0)
+         (digits 0 4) (digits 5 7) (digits 8 10) (digits 11 (length s))
+         (let* ((year (parse-integer s :end 4))
+                (month (parse-integer s :start 5 :end 7))
+                (day (parse-integer s :start 8 :end 10))
+                (leap (and (zerop (mod year 4))
+                           (or (not (zerop (mod year 100))) (zerop (mod year 400))))))
+           (and (plusp year) (<= 1 month 12)
+                (<= 1 day (case month
+                            (2 (if leap 29 28))
+                            ((4 6 9 11) 30)
+                            (otherwise 31))))))))
+
+(defun fixed-interface-manifest-url-p (url)
+  (let ((prefix "https://raw.githubusercontent.com/taffish/interface-catalog/"))
+    (and (string-prefix-p prefix url)
+         (let ((parts (split-string (subseq url (length prefix)) #\/)))
+           (and (= (length parts) 4)
+                (= (length (first parts)) 40)
+                (every (lambda (c) (find c "0123456789abcdef")) (first parts))
+                (string= (second parts) "releases")
+                (interface-generation-p (third parts))
+                (string= (fourth parts) "snapshot.json"))))))
+
+(defun retain-published-interface-catalog (index previous)
+  ;; Only the prior PUBLIC index is authoritative. The observer's result is
+  ;; intentionally not an input: GitHub-only verification cannot enable a URL.
+  (let ((pointer (json-ref previous "interface_catalog")))
+    (if (and (equal *schema-version* (json-ref previous "schema_version"))
+             (= (count "interface_catalog" (cdr previous) :key #'car :test #'equal) 1)
+             (json-object-p pointer) (= (length (cdr pointer)) 1)
+             (fixed-interface-manifest-url-p (json-ref pointer "manifest_url")))
+        (append index (list (cons "interface_catalog" pointer)))
+        index)))
+
+;;;; Default-install selection is mutable registry policy, not version identity.
+;;;; Keep it outside public records and freeze it in the staged plan.
+
+(defparameter *default-selection-schema* "taffish.index/default-selection-v1")
+
 (defun default-selection-pointer (version record)
   (when (and (stringp version) record)
     (let ((source (json-ref record "source")))
@@ -532,9 +570,10 @@
        (cons "repository" (json-ref source "repository"))
        (cons "commit" (json-ref source "commit"))))))
 
-(defun make-default-selection-context (output-dir policies &key github-scan)
-  (let* ((index (read-default-selection-file output-dir "index.json"))
-         (state (read-default-selection-file output-dir "default-selection.json"))
+(defun make-default-selection-context (output-dir policies &key github-scan
+                              (previous-index (read-optional-index-object output-dir "index.json")))
+  (let* ((index previous-index)
+         (state (read-optional-index-object output-dir "default-selection.json"))
          (previous nil)
          (previous-commands nil))
     (dolist (pair (json-object-alist (json-ref index "packages")))
@@ -1402,7 +1441,8 @@
                       metadata-overrides-file meta-overrides-file
                       rejected-releases-file)
   (let* ((output (uiop:ensure-directory-pathname output-dir))
-         (previous-records (read-previous-index output))
+         (previous-index (read-optional-index-object output "index.json"))
+         (previous-records (read-previous-index output previous-index))
          (previous-map (previous-record-map previous-records))
          (metadata-overrides-file (or metadata-overrides-file
                                       meta-overrides-file))
@@ -1448,12 +1488,14 @@
                             :default-selection-failures failures
                             :default-selection
                             (make-default-selection-context
-                             output release-policies :github-scan org))
+                             output release-policies :github-scan org
+                             :previous-index previous-index))
         (let ((report (build-report-json failures
                                         final-warnings
                                         :rejected rejected
                                         :organization org
                                         :generated-at generated-at)))
+          (setf index (retain-published-interface-catalog index previous-index))
           (delete-directory-contents output)
           (write-split-index-files output index)
           (write-report-files output report generated-at)

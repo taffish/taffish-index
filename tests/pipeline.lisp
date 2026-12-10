@@ -3289,6 +3289,71 @@ test = [\"sh -c 'exit 0'\"]
 (defun test-index-default (index package)
   (json-ref (json-ref (json-ref index "packages") package) "latest"))
 
+;;; Temporary App output is the only source allowed to carry a released pointer
+;;; forward. No observer result is a production input, even on a successful run.
+(with-test-directory (output "interface-catalog-preservation")
+  (let* ((url "https://raw.githubusercontent.com/taffish/interface-catalog/0123456789abcdef0123456789abcdef01234567/releases/2026-12-10.3/snapshot.json")
+         (pointer (json-object (cons "manifest_url" url)))
+         (path (merge-pathnames "index.json" output))
+         (record (make-complete-pipeline-record
+                  (make-package-version-record 70 "pointer-fixture" "1.0.0" 1)))
+         (plan (make-classified-test-plan (list record) nil nil nil))
+         (manifest (make-test-manifest plan))
+         (documents (mapcar (lambda (backend)
+                              (make-backend-result-document manifest backend "passed"))
+                            *test-backends*)))
+    (flet ((rebuild ()
+             (aggregate-pipeline plan manifest documents output
+                                 :current-head "test-source-head")))
+      (write-json-file (merge-pathnames "interface-catalog-observation.json" output)
+                       pointer)
+      (let* ((baseline (rebuild))
+             (released (replace-json-field baseline "interface_catalog" pointer))
+             (split (merge-pathnames "packages/pointer-fixture.json" output))
+             (split-bytes (read-string-file split)))
+        (check (null (assoc "interface_catalog" (cdr baseline) :test #'equal))
+               "first aggregate does not promote the GitHub-only observation")
+        (check-equal baseline (json-file path) "old v1 index still omits the optional field")
+        (write-json-file path released)
+        (check-equal released (rebuild) "aggregate preserves exactly the previously released fixed URL")
+        (check-equal released (json-file path) "production pointer survives the on-disk transaction")
+        (check-equal split-bytes (read-string-file split) "pointer retention leaves split App bytes alone")
+        (dolist (invalid (list :null url
+                               (json-object (cons "manifest_url" "https://example.org/snapshot.json"))
+                               (json-object (cons "manifest_url" url) (cons "zip_url" url))
+                               (json-object (cons "manifest_url" url) (cons "manifest_url" url))))
+          (write-json-file path (replace-json-field baseline "interface_catalog" invalid))
+          (check-equal baseline (rebuild) "an invalid prior field never becomes a production URL"))
+        (write-json-file path (append released (list (cons "interface_catalog" pointer))))
+        (check-equal baseline (rebuild) "an ambiguous pair of prior pointers is not published")))))
+
+(let ((prefix "https://raw.githubusercontent.com/taffish/interface-catalog/")
+      (rev "0123456789abcdef0123456789abcdef01234567"))
+  (flet ((url (revision generation)
+           (format nil "~A~A/releases/~A/snapshot.json" prefix revision generation)))
+    (check (fixed-interface-manifest-url-p (url rev "2028-02-29.101"))
+           "an immutable future generation is not tied to current counts")
+    (dolist (bad-rev (list "main" "refs/tags/v1" "abc123" (string-upcase rev)))
+      (check (not (fixed-interface-manifest-url-p (url bad-rev "2026-12-10.3")))
+             "must not carry floating, shortened or noncanonical revisions"))
+    (dolist (bad-date '("0000-01-01.1" "2026-02-29.2" "2026-12-10.0" "2026-12-10.01"
+                        "2026-12-10.3/.." "2026-12-10.3?url=other"))
+      (check (not (fixed-interface-manifest-url-p (url rev bad-date)))
+             "only canonical, unambiguous release paths are carryable"))))
+
+(with-test-directory (output "interface-catalog-legacy")
+  (let* ((path (merge-pathnames "index.json" output))
+         (old (build-index :output-dir output))
+         (pointer (json-object
+                   (cons "manifest_url"
+                         "https://raw.githubusercontent.com/taffish/interface-catalog/0123456789abcdef0123456789abcdef01234567/releases/2026-12-10.3/snapshot.json"))))
+    (check (null (assoc "interface_catalog" (cdr old) :test #'equal))
+           "old CLI needs no catalog config")
+    (write-json-file path (replace-json-field old "interface_catalog" pointer))
+    (build-index :output-dir output)
+    (check-equal pointer (json-ref (json-file path) "interface_catalog")
+                 "compatibility CLI retains the previously published URL")))
+
 (with-test-directory (output "default-selection-roundtrip")
   (let* ((low (make-complete-pipeline-record
                (make-package-version-record 31 "selection-tool" "2.0.0-a.7.3" 1)))
@@ -3316,11 +3381,12 @@ test = [\"sh -c 'exit 0'\"]
                "plan_id" "tampered selection plan")))
            "changing a frozen default selection invalidates the plan hash")
     ;; Disk state deliberately disagrees with the plan.  Aggregate may read
-    ;; report history, but cannot reopen policy files or query GitHub.
+    ;; report history and carry forward a public catalog URL, but cannot
+    ;; reopen default-selection policy files or query GitHub.
     (write-json-file (merge-pathnames "default-selection.json" output)
                      (json-object (cons "poison" t)))
     (let ((old-api (symbol-function 'github-api-json))
-          (old-reader (symbol-function 'read-default-selection-file))
+          (old-reader (symbol-function 'read-optional-index-object))
           (index nil))
       (unwind-protect
            (progn
@@ -3328,14 +3394,15 @@ test = [\"sh -c 'exit 0'\"]
                    (lambda (&rest _args)
                      (declare (ignore _args))
                      (error "aggregate must not query GitHub"))
-                   (symbol-function 'read-default-selection-file)
-                   (lambda (&rest _args)
-                     (declare (ignore _args))
-                     (error "aggregate must not reopen policy files")))
+                   (symbol-function 'read-optional-index-object)
+                   (lambda (dir name)
+                     (unless (string= name "index.json")
+                       (error "aggregate must not reopen policy files"))
+                     (funcall old-reader dir name)))
              (setf index (aggregate-pipeline
                           plan manifest documents output :current-head "test-source-head")))
         (setf (symbol-function 'github-api-json) old-api
-              (symbol-function 'read-default-selection-file) old-reader))
+              (symbol-function 'read-optional-index-object) old-reader))
       (check-equal (plist-ref low :version-id)
                    (test-index-default index "selection-tool")
                    "aggregate honors an explicit lower Latest and excludes the high prerelease")

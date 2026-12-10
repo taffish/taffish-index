@@ -124,6 +124,10 @@ trust-gate 失败分开报告。
 | `commands` | 以基础 command name 为 key 的 command 查询记录。 |
 | `repositories` | 以 `owner/repo` 为 key 的 repository 查询记录。 |
 | `warnings` | 非致命扫描或校验 warning。 |
+| `interface_catalog`（可选） | 只有 `manifest_url`，指向上一次获准采用的参数库发布清单，按完整提交固定。缺少该字段表示本索引没有参数库指针。 |
+
+App 索引仍是 `taffish.index/v1`。ZIP 和 SHA-256 由发布清单说明，不在各 App
+条目中重复。缺少参数库字段不改变 App 发现、默认版本或安装。
 
 每个 package 记录中包含一个 `versions` object，以 version id 为 key，例如
 `0.1.0-r1`。`latest` 字段表示按下述 Release 策略选择的默认安装推荐版本。
@@ -465,8 +469,14 @@ workflow 被配置为由 `scripts/index-phase.lisp` 驱动的四阶段 pipeline�
 2. `inspect` 验证 plan，检查镜像 digest/platform manifest，并上传 manifest artifact。
 3. `smoke` 以三个 matrix job 分别运行 Docker、Podman 和 Apptainer。每个 backend
    使用独立的标准 `ubuntu-24.04` runner，并上传一个 result artifact。
-4. `aggregate` 下载全部 artifact，严格检查 identity 和覆盖度，以事务方式替换
+4. `aggregate` 下载 App 流程的 artifact，严格检查 identity 和覆盖度，以事务方式替换
    `index/`，而且它是唯一允许 commit/push 的 job。
+
+每日另有一个独立的只读检查，从参数库的 `main/latest.json` 找到固定的
+GitHub 发布清单并验证其文件。成功时，仅把固定清单地址写入这次 Action 的
+artifact。[检查脚本](scripts/check-interface-catalog.py)遇到不支持或超过大小上限的快照会报错，不输出部分结果。这不是生产发布：App 流程既不读取该记录，也不依赖这项检查。
+在 Gitee 分片匿名下载、重组并与 GitHub 整包比对通过之前，构建器仅保留
+已有的获准指针，不为旧索引新增字段。参数库变化不会触发 App smoke。
 
 配置的有界并发如下：
 
@@ -501,6 +511,8 @@ schema、source head、policy、platform、task 覆盖、重复/缺失 backend�
 从本仓库根目录运行：
 
 ```sh
+python3 -B tests/test_interface_catalog.py
+ruby tests/catalog-workflow.rb
 bash tests/action-plan.sh
 sbcl --script tests/project.lisp
 sbcl --script tests/version-order.lisp

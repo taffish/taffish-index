@@ -25,6 +25,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  interface-catalog:
+    name: Observe interface catalog (GitHub only)
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test the catalog observer
+        run: |
+          ruby tests/catalog-workflow.rb
+          python3 -B tests/test_interface_catalog.py
+
+      - name: Verify the GitHub snapshot
+        id: verify
+        continue-on-error: true
+        run: python3 -B scripts/check-interface-catalog.py --output "$RUNNER_TEMP/interface-catalog-observation.json"
+
+      - name: Record the verified manifest URL
+        if: steps.verify.outcome == 'success'
+        run: |
+          url="$(jq -er '.manifest_url' "$RUNNER_TEMP/interface-catalog-observation.json")"
+          printf 'GitHub snapshot verified: %s\n\nObservation only; no production pointer is advanced.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the observation (not a production input)
+        if: steps.verify.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: interface-catalog-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/interface-catalog-observation.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Report an unavailable or invalid snapshot
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "::warning::Interface catalog check failed; no verified observation was recorded."
+          echo "Interface catalog check failed. The App pipeline is independent; no production pointer is advanced." >> "$GITHUB_STEP_SUMMARY"
+
   plan:
     name: Plan index update
     runs-on: ubuntu-24.04

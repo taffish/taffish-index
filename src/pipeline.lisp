@@ -2586,7 +2586,9 @@
                      :generated-at generated-at
                      :default-selection (json-ref plan "default_selection")
                      :default-selection-failures failures)))
-                  (index (first built-index))
+                  (index (retain-published-interface-catalog
+                          (first built-index)
+                          (read-optional-index-object index-dir "index.json")))
                   (warnings (second built-index))
                   (selection-state (third built-index))
                   (report

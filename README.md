@@ -131,6 +131,11 @@ Top-level fields include:
 | `commands` | Command lookup records keyed by base command name. |
 | `repositories` | Repository lookup records keyed by `owner/repo`. |
 | `warnings` | Non-fatal scan or validation warnings. |
+| `interface_catalog` (optional) | Only `manifest_url`: the commit-pinned release manifest of the last approved interface catalog. If absent, there is no catalog pointer in this index. |
+
+The App index remains `taffish.index/v1`. The manifest, not each App record,
+describes the ZIP and its SHA-256. Missing catalog metadata does not change
+App discovery, default versions or installation.
 
 Each package record contains a `versions` object keyed by version id, such as
 `0.1.0-r1`. The `latest` field is the default install recommendation, selected
@@ -526,9 +531,19 @@ The workflow is configured as a four-stage pipeline driven by
    then uploads a manifest artifact.
 3. `smoke` runs Docker, Podman, and Apptainer as three matrix jobs. Each backend
    receives its own standard `ubuntu-24.04` runner and uploads one result artifact.
-4. `aggregate` downloads every artifact, performs strict identity and coverage
+4. `aggregate` downloads the App pipeline artifacts, performs strict identity and coverage
    validation, transactionally replaces `index/`, and is the only job allowed to
    commit and push.
+
+An independent, read-only daily check reads the parameter catalog's
+`main/latest.json` and verifies the pinned GitHub manifest and its files.
+On success it records only the fixed manifest URL in a workflow artifact.
+The [observer](scripts/check-interface-catalog.py) rejects unsupported or oversized
+snapshots instead of publishing a partial result. This is an observation, not a publication: the App jobs do not consume that
+artifact or depend on the check. Until anonymous Gitee reassembly is verified
+against the GitHub ZIP, the builder preserves an existing approved pointer
+and does not introduce one into an older index. No App smoke runs for a
+catalog change.
 
 The configured bounded concurrency is:
 
@@ -570,6 +585,8 @@ pipeline.
 From this repository root:
 
 ```sh
+python3 -B tests/test_interface_catalog.py
+ruby tests/catalog-workflow.rb
 bash tests/action-plan.sh
 sbcl --script tests/project.lisp
 sbcl --script tests/version-order.lisp
