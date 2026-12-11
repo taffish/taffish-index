@@ -19,7 +19,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "17 1 * * *"
+    - cron: "17 1,5,9,13,17,21 * * *"
 
 permissions:
   contents: read
@@ -27,12 +27,67 @@ permissions:
 
 concurrency:
   group: ${{ inputs.catalog_only && 'taffish-index-catalog-only' || 'taffish-index' }}
-  cancel-in-progress: ${{ !inputs.catalog_only }}
+  # A scheduled check must not cancel a publisher before checking its result.
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && !inputs.catalog_only }}
 
 jobs:
+  interval:
+    name: Check index update interval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.interval.outputs.due }}
+    steps:
+      - name: Check last publication on main
+        id: interval
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch: bypassing the update interval." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # A green workflow may be a skip or a catalog-only check. Only the
+          # published report counts, including reports from manual updates.
+          if ! last=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&path=index/reports/latest.json&per_page=1" |
+            jq -er 'if . == [] then "none" else
+              .[0].commit.committer.date as $stamp |
+              ($stamp | fromdateiso8601) | select(todateiso8601 == $stamp)
+            end'); then
+            echo "::error::Cannot determine the last index publication on main."
+            exit 1
+          fi
+
+          due=true
+          message="Run update: no previous index report on main."
+          if [[ "$last" != none ]]; then
+            now=$(date -u +%s)
+            if [[ ! "$last" =~ ^[0-9]+$ ]] || (( last > now )); then
+              echo "::error::Invalid or future index publication time on main."
+              exit 1
+            fi
+            age=$((now - last))
+            if (( age < 20 * 60 * 60 )); then
+              due=false
+              message="Skip update: last publication was less than 20 hours ago."
+            else
+              message="Run update: last publication was at least 20 hours ago."
+            fi
+            message="$message Elapsed: $((age / 3600))h $((age / 60 % 60))m $((age % 60))s."
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+
   interface-catalog:
     name: Observe interface catalog (GitHub only)
-    if: github.event_name == 'schedule' || inputs.catalog_only || (!inputs.retry_failed && inputs.backfill_limit == '')
+    needs: interval
+    if: needs.interval.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.catalog_only || (!inputs.retry_failed && inputs.backfill_limit == ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -83,7 +138,8 @@ jobs:
 
   plan:
     name: Plan index update
-    if: ${{ !inputs.catalog_only }}
+    needs: interval
+    if: needs.interval.outputs.due == 'true' && !inputs.catalog_only
     runs-on: ubuntu-24.04
     env:
       TAFFISH_BOT_TOKEN: ${{ secrets.TAFFISH_BOT_TOKEN || github.token }}

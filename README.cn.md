@@ -446,12 +446,22 @@ Smoke：
 
 ## GitHub 自动化
 
-[Build TAFFISH index](.github/workflows/build-index.yml) 定于每天 01:17 UTC（北京时间 09:17）运行。
-在 **Run workflow** 中保留默认选项，执行的检查与定时运行相同。
+[Build TAFFISH index](.github/workflows/build-index.yml) 每 **4 小时**检查一次
+（北京时间 01:17、05:17、09:17、13:17、17:17、21:17）。距上次索引发布不足 **20 小时**，
+跳过 App 流程和参数库校验；满 20 小时后，在下一次定时检查时更新。
+实际启动时间可能延迟。定时检查不会取消正在运行的更新。
+
+以 `main` 上最近一次修改 `index/reports/latest.json` 的提交时间为准。
+跳过、发布前失败或仅校验参数库都不重置计时。没有报告历史时直接进行首次更新；
+若查询失败或时间戳无效，本次检查报错，下次定时检查再试。
+
+通过 **Run workflow** 手动启动的所有模式都不受间隔限制。手动更新若发布了新报告，
+从此次发布重新计时。
 
 | 运行方式 | App 索引 | 参数库 |
 | --- | --- | --- |
-| 定时或手动默认 | 日常更新 | 校验；校验失败时给出警告，不阻塞 App 更新。 |
+| 定时，距上次发布不足 20 小时 | 跳过 | 跳过 |
+| 定时已到期，或手动默认 | 日常更新 | 校验；校验失败时给出警告，不阻塞 App 更新。 |
 | 手动：`catalog_only=true` | 跳过全部 App 任务，不写索引，也不取消正在运行的索引更新。 | 执行同一套校验；校验失败时，**本次运行失败**。 |
 | 手动：`backfill_limit` 填 1–50 | 按上限分批回填旧版本证据。 | 跳过。 |
 | 手动：`retry_failed=true` | 只重试最新及历史版本中与当前身份精确匹配的 failed/not-checked 记录。 | 跳过。 |
@@ -509,7 +519,8 @@ schema、source head、policy、platform、task 覆盖、重复/缺失 backend�
 
 ## 本地测试
 
-从本仓库根目录运行：
+从本仓库根目录运行。定时检查测试使用 Bash 和 `jq`，模拟 GitHub 响应并固定当前时间，
+无需 GitHub 凭据。
 
 ```sh
 python3 -B tests/test_interface_catalog.py

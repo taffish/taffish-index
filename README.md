@@ -504,12 +504,24 @@ Smoke:
 
 ## GitHub Automation
 
-[Build TAFFISH index](.github/workflows/build-index.yml) is scheduled daily at
-01:17 UTC. Choosing **Run workflow** with the default inputs runs the same checks.
+[Build TAFFISH index](.github/workflows/build-index.yml) checks every **4 hours**
+(01:17, 05:17, 09:17, 13:17, 17:17 and 21:17 UTC). If the last index publication
+was less than **20 hours** ago, it skips both the App pipeline and the catalog check.
+At 20 hours or more, the next scheduled check runs the update. Actual start times
+can vary. Scheduled checks do not cancel an update in progress.
+
+The clock starts at the latest commit on `main` that changed `index/reports/latest.json`.
+Skips, failures before publication and catalog-only checks do not reset it.
+With no report history, the first update runs. If the history lookup fails or the
+timestamp is invalid, the check fails and the next schedule tries again.
+
+**Run workflow** bypasses the interval in every manual mode. A manual update that
+publishes a new report restarts the clock.
 
 | Run | App index | Interface catalog |
 | --- | --- | --- |
-| Schedule or manual defaults | Routine update | Verify; a failed verification warns but does not block the App update. |
+| Scheduled, less than 20 hours since publication | Skip | Skip |
+| Scheduled when due, or manual defaults | Routine update | Verify; a failed verification warns but does not block the App update. |
 | Manual: `catalog_only=true` | Skip all App jobs; do not write the index or cancel a running index update. | Run the same check; a failed verification **fails the run**. |
 | Manual: `backfill_limit` from 1 to 50 | Backfill a bounded batch of legacy releases. | Skip. |
 | Manual: `retry_failed=true` | Retry exact current failed/not-checked evidence across latest and historical releases. | Skip. |
@@ -579,7 +591,8 @@ pipeline.
 
 ## Local Test
 
-From this repository root:
+Run from the repository root. The scheduling tests use Bash and `jq` with
+simulated GitHub responses and a fixed clock; no GitHub credentials are needed.
 
 ```sh
 python3 -B tests/test_interface_catalog.py
