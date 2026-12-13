@@ -74,32 +74,12 @@
 
 (defun github-api-json-status (path)
   "Return JSON and HTTP status, distinguishing missing Latest from API failure."
-  (let ((url (github-api-url path)))
-    (multiple-value-bind (out _err code)
-        (call-with-github-api-lock
-         (lambda ()
-           (run-program-string
-            "curl"
-            (append
-             (remove "--fail"
-                     (curl-args url :token (github-token) :github-json t)
-                     :test #'string=)
-             (list "--write-out" (format nil "~%%{http_code}")))
-            :ignore-error-status t)))
-      (declare (ignore _err))
-      ;; Do not include the command or authentication headers in diagnostics.
-      (unless (and (integerp code) (zerop code))
-        (error "GitHub API transport failed (curl exit ~A): ~A" code url))
-      (let* ((separator (position #\Newline (or out "") :from-end t))
-             (status-text (and separator (subseq out (1+ separator))))
-             (status (and status-text (= (length status-text) 3)
-                          (every #'digit-char-p status-text)
-                          (parse-integer status-text))))
-        (unless (and status (<= 100 status 599))
-          (error "GitHub API returned no valid HTTP status: ~A" url))
-        (values (when (= status 200)
-                  (parse-json (subseq out 0 separator)))
-                status)))))
+  (multiple-value-bind (body status)
+      (call-with-github-api-lock
+       (lambda ()
+         (curl-text-status (github-api-url path) :token (github-token)
+                           :github-json t :fail-on-http nil)))
+    (values (when (= status 200) (parse-json body)) status)))
 
 (defun github-release-channel (release)
   "Only explicit JSON booleans establish a stable release."
@@ -250,7 +230,7 @@
 (defun github-raw-text (full-name ref path)
   (curl-text (github-raw-url full-name ref path)
              :token (github-token)
-             :allow-fail t))
+             :allow-fail 404))
 
 (defun github-file-exists-p (full-name ref path)
   (not (null (github-raw-text full-name ref path))))
@@ -278,21 +258,24 @@
   (eq (json-ref repo-json "fork") t))
 
 (defun scan-github-ref (full-name ref &key commit enforce-repository
-                                  published-at published-at-source)
-  ;; Release tags are discovered together with their commit SHA.  Fetch every
-  ;; validated file through that immutable SHA so a moved tag cannot bind the
-  ;; recorded commit from one snapshot to metadata from another snapshot.
-  (when (and (release-tag-name-p ref)
-             (not (github-commit-sha-p commit)))
-    (error "release tag ~A has no valid 40-character commit SHA" ref))
-  (let* ((content-ref (or commit ref))
-         (toml (github-raw-text full-name content-ref "taffish.toml")))
-    (when toml
+                                  published-at published-at-source verified-paths)
+  ;; A moved tag must never bind the recorded commit to another snapshot's
+  ;; metadata. Network reads and existence checks both use the immutable SHA.
+  (let ((release-p (release-tag-name-p ref))
+        (content-ref (or commit ref)))
+    (when (and release-p (not (github-commit-sha-p commit)))
+      (error "release tag ~A has no valid 40-character commit SHA" ref))
+    (let ((toml (github-raw-text full-name content-ref "taffish.toml")))
+      (unless toml (return-from scan-github-ref nil))
       (let ((record
               (validate-project-from-toml
                toml
                (lambda (path)
-                 (github-file-exists-p full-name content-ref path))
+                 ;; Only reuse a prior existence check at this exact commit.
+                 ;; Always refetch and validate the manifest itself.
+                 (or (and release-p verified-paths
+                          (gethash (list full-name commit path) verified-paths))
+                     (github-file-exists-p full-name content-ref path)))
                :source-repository full-name
                :ref ref
                :commit commit
@@ -306,17 +289,26 @@
 (defun warning-record (repository ref message)
   (list :repository repository :ref ref :message message))
 
-(defun scan-github-repository (repo-json &key include-default-branch)
+(defun scan-github-repository (repo-json &key include-default-branch verified-paths)
   (let* ((full-name (repo-full-name repo-json))
          (default-branch (repo-default-branch repo-json))
-         (default-toml (github-raw-text full-name default-branch "taffish.toml"))
+         (default-toml
+           (handler-case (github-raw-text full-name default-branch "taffish.toml")
+             (error (c)
+               (return-from scan-github-repository
+                 (values nil
+                         (list (warning-record full-name default-branch
+                                               (format nil "default branch probe failed: ~A" c)))
+                         (github-unavailable-release-policy) nil)))))
          (records nil)
          (warnings nil)
+         (unreadable-tags nil)
          (release-tags nil)
+         (tag-list-failed-p nil)
          (release-time-map nil)
          (release-policy nil))
     (unless default-toml
-      (return-from scan-github-repository (values nil nil)))
+      (return-from scan-github-repository (values nil nil nil nil)))
     (handler-case
         (setf release-tags
               (remove-if-not
@@ -324,6 +316,7 @@
                  (release-tag-name-p (json-ref tag-json "name")))
                (github-list-tags full-name)))
       (error (c)
+        (setf tag-list-failed-p t)
         (push (warning-record full-name nil
                               (format nil "failed to list tags: ~A" c))
               warnings)))
@@ -339,6 +332,13 @@
         (push (warning-record full-name nil
                               (format nil "failed to list releases: ~A" c))
               warnings)))
+    ;; Without tag identities, neither Latest nor a 404 can authorize a new
+    ;; default. Keep release metadata for validating the previous choice.
+    (when (and tag-list-failed-p release-policy)
+      (setf release-policy
+            (github-release-policy "unavailable" nil
+                                   (json-ref release-policy "release_status")
+                                   (json-ref release-policy "releases"))))
     (dolist (tag-json release-tags)
       (let* ((tag-name (json-ref tag-json "name"))
              (commit-json (json-ref tag-json "commit"))
@@ -350,17 +350,26 @@
                        tag-name))
               (multiple-value-bind (published-at published-at-source)
                   (github-tag-time full-name tag-name commit release-time-map)
-                (let ((record (scan-github-ref full-name tag-name
-                                               :commit commit
-                                               :published-at published-at
-                                               :published-at-source published-at-source
-                                               :enforce-repository t)))
-                  (when record
-                    (unless (string= tag-name (plist-ref record :tag))
-                      (error "release tag ~A does not match taffish.toml version ~A"
-                             tag-name (plist-ref record :tag)))
-                    (push record records)))))
+                (let ((record (apply #'scan-github-ref full-name tag-name
+                                     :commit commit
+                                     :published-at published-at
+                                     :published-at-source published-at-source
+                                     :enforce-repository t
+                                     (when verified-paths
+                                       (list :verified-paths verified-paths)))))
+                  (unless record
+                    (error "taffish.toml not found at release commit ~A (HTTP 404)" commit))
+                  (unless (string= tag-name (plist-ref record :tag))
+                    (error "release tag ~A does not match taffish.toml version ~A"
+                           tag-name (plist-ref record :tag)))
+                  (push record records))))
           (error (c)
+            ;; A bad or unreadable manifest cannot erase the SHA observed
+            ;; by the tags API. Keep it separate from validated records.
+            (when (github-commit-sha-p commit)
+              (push (list :repository full-name :ref tag-name :commit commit
+                          :version-id (subseq tag-name 1))
+                    unreadable-tags))
             (push (warning-record full-name tag-name (format nil "~A" c))
                   warnings)))))
     (when include-default-branch
@@ -380,15 +389,17 @@
         (error (c)
           (push (warning-record full-name default-branch (format nil "~A" c))
                 warnings))))
-    (values (nreverse records) (nreverse warnings) release-policy)))
+    (values (nreverse records) (nreverse warnings) release-policy
+            (nreverse unreadable-tags))))
 
 (defun scan-github-organization
     (org &key include-default-branch include-archived include-forks
-              (jobs *default-index-jobs*))
+              (jobs *default-index-jobs*) verified-paths)
   (let* ((jobs (normalize-index-jobs jobs))
          (records nil)
          (warnings nil)
          (release-policies nil)
+         (unreadable-tags nil)
          (repos
            (remove-if
             (lambda (repo)
@@ -412,19 +423,23 @@
                 (format t "[taffish-index] scan ~A~%" full-name)
                 (finish-output)))
              (multiple-value-list
-              (scan-github-repository
-               repo :include-default-branch include-default-branch))))
+              (apply #'scan-github-repository
+                     repo :include-default-branch include-default-branch
+                     (when verified-paths (list :verified-paths verified-paths))))))
          repos jobs)
       (declare (ignore _worker-count))
       ;; Preserve the historical append + nreverse aggregation exactly.  The
       ;; build and report layers depend on this stable ordering.
       (loop for repo-result in repo-results
             for repo in repos do
-        (destructuring-bind (repo-records repo-warnings &optional policy) repo-result
+        (destructuring-bind (repo-records repo-warnings &optional policy unreadable) repo-result
           (setf records (append repo-records records)
                 warnings (append repo-warnings warnings))
+          (dolist (identity unreadable)
+            (push identity unreadable-tags))
           (when policy
             (push (cons (normalize-slug (repo-full-name repo)) policy)
                   release-policies)))))
     (values (nreverse records) (nreverse warnings)
-            (cons :object (nreverse release-policies)))))
+            (cons :object (nreverse release-policies))
+            (nreverse unreadable-tags))))

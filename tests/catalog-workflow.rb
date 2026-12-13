@@ -5,6 +5,9 @@ require 'open3'
 require 'tempfile'
 require 'json'
 require 'time'
+require 'tmpdir'
+require 'fileutils'
+require 'shellwords'
 
 workflow = YAML.safe_load(File.read(File.join(__dir__, '../.github/workflows/build-index.yml')))
 # Psych using YAML 1.1 parses the unquoted trigger key "on" as true.
@@ -18,10 +21,10 @@ raise 'check every four hours at minute 17' unless events.fetch('schedule') == [
 end
 
 app_mode = '${{ !inputs.catalog_only }}'
-raise 'only manual App updates may cancel a running App update' unless
+raise 'no request may cancel a running publisher' unless
   workflow.fetch('concurrency') == {
     'group' => "${{ inputs.catalog_only && 'taffish-index-catalog-only' || 'taffish-index' }}",
-    'cancel-in-progress' => "${{ github.event_name == 'workflow_dispatch' && !inputs.catalog_only }}"
+    'cancel-in-progress' => false
   }
 
 jobs = workflow.fetch('jobs')
@@ -60,14 +63,16 @@ end
   ['one second early', publication.call(71_999), false],
   ['exactly twenty hours', publication.call(72_000), true],
   ['one second later', publication.call(72_001), true],
-  ['missed schedules', publication.call(172_800), true],
+  ['normal scheduling jitter', publication.call(107_999), true],
+  ['delay warning boundary', publication.call(108_000), true, true],
+  ['missed schedules', publication.call(172_800), true, true],
   ['future commit', publication.call(-1), nil],
   ['unavailable history', 'error', nil],
   ['empty response', '', nil],
   ['missing date', '[{"commit":{}}]', nil],
   ['invalid date', '[{"commit":{"committer":{"date":"bad"}}}]', nil],
   ['impossible date', '[{"commit":{"committer":{"date":"2026-02-31T01:01:01Z"}}}]', nil]
-].each do |label, response, due|
+].each do |label, response, due, delayed|
   manual = label == 'manual'
   Tempfile.create('interval-output') do |result|
     Tempfile.create('interval-summary') do |summary|
@@ -80,8 +85,11 @@ end
         raise "#{label}: must fail without a decision" unless !status.success? && result.read.empty? && log.include?('::error::')
       else
         reason = manual ? 'Manual dispatch' : (due ? 'Run update' : 'Skip update')
+        text = summary.read
         raise "#{label}: wrong decision or summary: #{log}" unless
-          status.success? && result.read == "due=#{due}\n" && summary.read.include?(reason)
+          status.success? && result.read == "due=#{due}\n" && text.include?(reason)
+        raise "#{label}: wrong publication delay warning" unless
+          log.include?('::warning::') == !!delayed && text.include?('30 hours') == !!delayed
       end
     end
   end
@@ -128,16 +136,166 @@ raise 'report a rejected catalog even after a hard step failure' unless
 end
 app_jobs = jobs.reject { |name, _| %w[interface-catalog interval].include?(name) }
 needs = { 'plan' => %w[interval], 'inspect' => %w[plan], 'smoke' => %w[inspect], 'aggregate' => %w[plan inspect smoke] }
-plan_mode = "needs.interval.outputs.due == 'true' && !inputs.catalog_only"
+aggregate_mode = "${{ !cancelled() && needs.plan.result == 'success' && " \
+                 "((needs.plan.outputs.route == 'empty' && needs.inspect.result == 'skipped' && needs.smoke.result == 'skipped') || " \
+                 "(needs.plan.outputs.route == 'matrix' && needs.inspect.result == 'success' && needs.smoke.result == 'success')) }}"
+conditions = {
+  'plan' => "needs.interval.outputs.due == 'true' && !inputs.catalog_only",
+  'inspect' => "needs.plan.outputs.route == 'matrix'",
+  'aggregate' => aggregate_mode
+}
 raise 'unaccounted-for job could run during a catalog-only check' unless app_jobs.keys.sort == needs.keys.sort
 app_jobs.each do |name, job|
   raise "#{name} may only run through the App plan" unless
-    Array(job['needs']).sort == needs.fetch(name).sort && job['if'] == (name == 'plan' ? plan_mode : nil)
+    Array(job['needs']).sort == needs.fetch(name).sort && job['if'].to_s.split.join(' ') == conditions[name].to_s
   raise 'only aggregate can publish' unless (job.dig('permissions', 'contents') == 'write') == (name == 'aggregate')
   job.fetch('steps').each do |step|
     next unless step['uses'].to_s.start_with?('actions/download-artifact@')
     artifact = step.fetch('with').fetch('name')
-    raise "#{name} may only download explicit App artifacts" unless artifact.start_with?('index-')
+    raise "#{name} may only download explicit App artifacts" unless
+      artifact.start_with?('index-') && (step['with'].keys - %w[name path]).empty?
   end
 end
-puts 'OK: 4h schedule, 20h interval, manual bypass, isolated catalog-only dispatch, App-only backfill/retry'
+
+# The receiving job's run_attempt is not necessarily the producer's. Keep
+# distinct outputs for the matrix cells and explicit names for every input.
+%w[plan inspect].each do |producer|
+  raise "missing #{producer} attempt" unless jobs[producer].dig('outputs', 'attempt') == '${{ github.run_attempt }}'
+end
+backends = %w[docker podman apptainer]
+raise 'incorrect smoke matrix' unless
+  jobs['smoke'].dig('strategy', 'matrix', 'include').map { |item| item.fetch('backend') } == backends
+backend_step = jobs['smoke']['steps'].find { |s| s['id'] == 'backend_tasks' }
+backends.each do |backend|
+  raise "missing #{backend} producer attempt" unless
+    jobs['smoke'].dig('outputs', backend) == "${{ steps.backend_tasks.outputs.#{backend} }}" &&
+    backend_step['run'].include?('echo "${{ matrix.backend }}=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"')
+end
+plan_name = 'index-plan-${{ github.run_id }}-${{ needs.plan.outputs.attempt }}'
+manifest_name = 'index-manifest-${{ github.run_id }}-${{ needs.inspect.outputs.attempt }}'
+downloads = lambda do |job|
+  jobs[job]['steps'].select { |s| s['uses'].to_s.start_with?('actions/download-artifact@') }
+end
+raise 'reader jobs must use their own producers' unless
+  downloads.call('inspect').map { |s| s['with']['name'] } == [plan_name] &&
+  downloads.call('smoke').map { |s| s['with']['name'] } == [manifest_name]
+matrix = "needs.plan.outputs.route == 'matrix'"
+empty = "needs.plan.outputs.route == 'empty'"
+expected = [[plan_name, 'work', nil], [plan_name.sub('index-plan', 'index-empty'), 'work', empty],
+            [manifest_name, 'work', matrix]]
+backends.each do |backend|
+  expected << ["index-smoke-#{backend}-${{ github.run_id }}-${{ needs.smoke.outputs.#{backend} }}", 'work/results', matrix]
+end
+raise 'aggregate must retrieve the exact producer attempts for the selected route' unless
+  downloads.call('aggregate').map { |s| [s['with']['name'], s['with']['path'], s['if']] } == expected
+
+plan = jobs.fetch('plan')
+preflight = plan['steps'].find_index { |s| s['run'].to_s.include?('scripts/check-index-bundle.py index --require-staged') }
+raise 'check the previous publication before scanning' unless
+  preflight && preflight < plan['steps'].find_index { |s| s['run'] == 'bash scripts/action-plan.sh' } &&
+  !plan['steps'][preflight].key?('continue-on-error') && plan['steps'][preflight]['run'].include?('--preflight')
+route = plan['steps'].find { |s| s['id'] == 'route' }
+empty_steps = plan['steps'].select { |s| s['if'] == "steps.route.outputs.route == 'empty'" }
+raise 'empty stages must be produced on the reader only for a validated empty plan' unless
+  plan.dig('outputs', 'route') == '${{ steps.route.outputs.route }}' &&
+  empty_steps.size == 2 && empty_steps[1]['uses'].start_with?('actions/upload-artifact@') &&
+  empty_steps[1].dig('with', 'path') == 'work/empty' &&
+  empty_steps[1].dig('with', 'name') == 'index-empty-${{ github.run_id }}-${{ github.run_attempt }}'
+aggregate = jobs['aggregate']['steps']
+producers = aggregate.first
+raise 'verify upstream attempt numbers before downloading' unless
+  producers['id'] == 'producers' && producers['env'] == {
+    'ROUTE' => '${{ needs.plan.outputs.route }}',
+    'PLAN' => '${{ needs.plan.outputs.attempt }}',
+    'INSPECT' => '${{ needs.inspect.outputs.attempt }}',
+    'DOCKER' => '${{ needs.smoke.outputs.docker }}',
+    'PODMAN' => '${{ needs.smoke.outputs.podman }}',
+    'APPTAINER' => '${{ needs.smoke.outputs.apptainer }}'
+  }
+snapshot, build, validate, commit = aggregate.last(4)
+raise 'the same publication checks must guard both routes' unless
+  [producers, snapshot, build, validate, commit].none? { |s| s.key?('if') || s.key?('continue-on-error') } &&
+  snapshot['run'].include?('cp -R index/.') && build['run'].include?('index-phase.lisp aggregate') &&
+  validate['run'].include?('scripts/check-index-bundle.py index --require-staged') && validate['run'].include?('--previous') &&
+  !validate['run'].include?('--preflight') &&
+  commit['run'].include?('if [[ "$remote_head" != "$GITHUB_SHA" ]]') && commit['run'].include?('git push origin HEAD:main')
+
+Dir.mktmpdir('index-routes') do |root|
+  output = File.join(root, 'output')
+  summary = File.join(root, 'summary')
+  env = { 'GITHUB_OUTPUT' => output, 'GITHUB_STEP_SUMMARY' => summary, 'RUNNER_TEMP' => root }
+  scripts = Shellwords.escape(File.expand_path('../scripts', __dir__))
+  run = lambda do |script, ok = true|
+    log, status = Open3.capture2e(env, 'bash', '-e', '-o', 'pipefail', '-c',
+                                script.gsub('scripts/', "#{scripts}/"), chdir: root)
+    raise "workflow step #{script} unexpected exit #{status}: #{log}" unless status.success? == ok
+  end
+  work = File.join(root, 'work')
+  FileUtils.mkdir(work)
+  counts = { docker: 0, podman: 1, apptainer: 2 }
+  File.write(File.join(work, 'manifest.json'), JSON.generate({ counts: { tasks_by_backend: counts } }))
+  backends.each_with_index do |backend, index|
+    env['GITHUB_RUN_ATTEMPT'] = (index + 1).to_s
+    File.write(output, '')
+    run.call(backend_step['run'].gsub('${{ matrix.backend }}', backend))
+    raise 'each matrix cell must report only its own attempt' unless
+      File.read(output) == "count=#{index}\n#{backend}=#{index + 1}\n"
+  end
+  run.call(backend_step['run'].gsub('${{ matrix.backend }}', 'missing'), false)
+  [
+    ['matrix', '1', '1', '1', '2', '3', true],  # partial backend reruns
+    ['matrix', '3', '3', '3', '3', '3', true],  # complete rerun
+    ['empty', '1', '', '', '', '', true],        # aggregate alone
+    ['matrix', '1', '1', '', '2', '3', false],
+    ['matrix', '1', '1', '1', '4', '3', false],
+    ['matrix', '1', '2', '1', '2', '3', false],
+    ['matrix', '2', '1', '2', '2', '3', false],
+    ['empty', '', '', '', '', '', false]
+  ].each do |*attempts, ok|
+    env.merge!(%w[ROUTE PLAN INSPECT DOCKER PODMAN APPTAINER].zip(attempts).to_h)
+    run.call(producers['run'], ok)
+  end
+  raise 'missing retry instructions' unless File.read(summary).include?('one-day retention')
+  planfile = File.join(work, 'plan.json')
+  [[[], 'empty'], [[{}], 'matrix'], [nil, nil], [{}, nil]].each do |tasks, choice|
+    File.write(planfile, JSON.generate({ tasks: tasks }))
+    File.write(output, '')
+    run.call(route['run'], !choice.nil?)
+    raise "wrong route: #{tasks}" unless File.read(output) == (choice ? "route=#{choice}\n" : '')
+    run.call(empty_steps[0]['run'], false) unless choice == 'empty'
+  end
+  puts 'OK: schedule/interval/delay, manual bypass, isolated catalog observer, App routes and producer attempts'
+
+  # The observer job has no Lisp runtime. Run the real, offline zero-task
+  # pipeline only from the plan job or a maintainer's SBCL checkout.
+  if ARGV == ['--empty-plan']
+    run.call('sbcl --script scripts/index-phase.lisp plan --no-org --index-dir index --output work/plan.json')
+    run.call(route['run'])
+    raise 'an empty plan unexpectedly required engines' unless File.read(output) == "route=empty\n"
+    run.call(empty_steps[0]['run'])
+    FileUtils.cp_r(File.join(work, 'empty', '.'), work)
+    backends.each do |backend|
+      doc = JSON.parse(File.read(File.join(work, 'results', "#{backend}.json")))
+      raise "invalid empty #{backend} result" unless
+        doc['backend'] == backend && doc['results'] == [] && doc['workers_used'] == 0 && doc['runtime_version'] == 'not-run'
+    end
+    run.call(snapshot['run'])
+    run.call(build['run'])
+    run.call(validate['run'])
+    gate_path = File.join(root, 'index', 'gate-state.json')
+    gate = JSON.parse(File.read(gate_path))
+    File.write(gate_path, JSON.generate(gate.merge('results' => 'broken-cache')))
+    run.call(plan['steps'][preflight]['run'])
+    run.call(validate['run'], false)
+    run.call(snapshot['run'])
+    File.write(gate_path, JSON.generate(gate.merge('observations' => 'broken-ledger')))
+    run.call(plan['steps'][preflight]['run'], false)
+    File.write(gate_path, JSON.generate(gate))
+    run.call(validate['run'])
+    File.write(File.join(root, 'index-before', 'index.json'), '{}')
+    run.call(validate['run'], false)
+    File.write(File.join(work, 'results', 'docker.json'), '{}')
+    run.call(build['run'], false)
+    puts 'OK: real empty plan, inspect, three no-engine results, aggregate, bundle comparison and corrupt-input rejection'
+  end
+end

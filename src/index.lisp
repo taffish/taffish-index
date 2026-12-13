@@ -238,8 +238,14 @@
                                   :recent-version version-id
                                   :recent-at (plist-ref record :published-at)
                                   :repository-url (plist-ref record :repository-url)
+                                  :source-repository source-repo
                                   :command-name command-name
                                   :versions (make-hash-table :test #'equal))))))
+    (unless (equalp source-repo (getf package :source-repository))
+      (error "package ~A claimed by multiple repositories: ~A and ~A"
+             name (getf package :source-repository) source-repo))
+    (when (gethash version-id (getf package :versions))
+      (error "duplicate package version: ~A ~A" name version-id))
     (setf (gethash version-id (getf package :versions)) record)
     (let ((latest (gethash (getf package :latest) (getf package :versions))))
       (when (or (null latest)
@@ -251,6 +257,9 @@
         (setf (getf package :recent-version) version-id
               (getf package :recent-at) (plist-ref record :published-at))))
     (let ((command-entry (gethash command-name commands)))
+      (when (and command-entry (not (equal name (getf command-entry :package))))
+        (error "command ~A claimed by multiple packages: ~A and ~A"
+               command-name (getf command-entry :package) name))
       (when (or (null command-entry)
                 (> (compare-version-release
                     record
@@ -279,7 +288,8 @@
 
 (define-condition index-gate-error (error)
   ((stage :initarg :stage :reader gate-error-stage)
-   (message :initarg :message :reader gate-error-message)))
+   (message :initarg :message :reader gate-error-message)
+   (digest :initarg :digest :initform nil :reader gate-error-digest)))
 
 (defmethod print-object ((condition index-gate-error) stream)
   (format stream "~A" (gate-error-message condition)))
@@ -502,19 +512,41 @@
     (when (file-exists-p path)
       (handler-case
           (let ((value (parse-json (read-string-file path))))
-            (when (json-object-p value) value))
+            (unless (json-object-p value) (error "expected a JSON object"))
+            value)
         (error (c)
-          (format *error-output*
-                  "[taffish-index] warning: cannot read ~A: ~A~%" filename c)
-          nil)))))
+          (error "cannot read ~A: ~A" path c))))))
 
 (defun read-previous-index (output-dir &optional
                               (document (read-optional-index-object output-dir "index.json")))
-  (handler-case (previous-index-records document)
-    (error (c)
-      (format *error-output*
-              "[taffish-index] warning: failed to read previous index cache: ~A~%" c)
-      nil)))
+  ;; Bootstrap is allowed only when there is no previous publication.
+  (unless document
+    (when (some (lambda (name)
+                  (probe-file (merge-pathnames name (uiop:ensure-directory-pathname output-dir))))
+                '("index.json" "gate-state.json" "default-selection.json" "reports/latest.json"))
+      (error "missing index.json in existing output ~A" output-dir))
+    (return-from read-previous-index nil))
+  (let ((packages (json-ref document "packages"))
+        (commands (json-ref document "commands"))
+        (counts (json-ref document "counts")))
+    (unless (and (equal *schema-version* (json-ref document "schema_version"))
+                 (json-object-p packages) (json-object-p commands)
+                 (every (lambda (pair)
+                          (let ((versions (json-ref (cdr pair) "versions")))
+                            (and (json-object-p versions) (cdr versions)
+                                 (every (lambda (entry)
+                                          (and (equal (car pair) (json-ref (cdr entry) "name"))
+                                               (equal (car entry) (json-ref (cdr entry) "version_id"))))
+                                        (cdr versions)))))
+                        (cdr packages)))
+      (error "invalid index.json schema or version map in ~A" output-dir))
+    (let ((records (previous-index-records document)))
+      (when (and counts
+                 (not (and (eql (length records) (json-ref counts "versions"))
+                           (eql (length (cdr packages)) (json-ref counts "packages"))
+                           (eql (length (cdr commands)) (json-ref counts "commands")))))
+        (error "index.json counts disagree with records in ~A" output-dir))
+      records)))
 
 (defun interface-generation-p (s)
   ;; YYYY-MM-DD.N, real calendar date and a positive, unpadded release number.
@@ -576,6 +608,18 @@
          (state (read-optional-index-object output-dir "default-selection.json"))
          (previous nil)
          (previous-commands nil))
+    (when (and state
+               (not (and (equal (json-ref state "schema_version") *default-selection-schema*)
+                         (json-object-p (json-ref state "repositories"))
+                         (every (lambda (pair)
+                                  (and (json-object-p (cdr pair))
+                                       (every (lambda (entry)
+                                                (member (cdr entry)
+                                                        '("stable" "tag-only" "prerelease" "draft" "unknown")
+                                                        :test #'equal))
+                                              (cdr (cdr pair)))))
+                                (cdr (json-ref state "repositories"))))))
+      (error "invalid default-selection.json in ~A" output-dir))
     (dolist (pair (json-object-alist (json-ref index "packages")))
       (let* ((entry (cdr pair))
              (version (json-ref entry "latest"))
@@ -598,10 +642,7 @@
      (cons "previous_commands"
            (cons :object (sort previous-commands #'string< :key #'car)))
      (cons "prior_channels"
-           (or (and (equal (json-ref state "schema_version")
-                           *default-selection-schema*)
-                    (json-ref state "repositories"))
-               (json-object))))))
+           (or (json-ref state "repositories") (json-object))))))
 
 (defun selection-policy-for-record (record context)
   (json-ref (json-ref context "repositories") (record-source-repository record)))
@@ -630,11 +671,16 @@
        "tag-only")
       (t "unknown"))))
 
+(defun selection-repository-matches-p (record entry)
+  ;; Reports and previous pointers retain GitHub's original spelling.
+  (let ((repository (json-ref entry "repository")))
+    (and (stringp repository)
+         (equal (normalize-slug repository) (record-source-repository record)))))
+
 (defun selection-failed-record-p (record failures)
   (some (lambda (failure)
           (or (equal (json-ref failure "task_id") (record-cache-key record))
-              (and (equal (json-ref failure "repository")
-                          (record-source-repository record))
+              (and (selection-repository-matches-p record failure)
                    (or (equal (json-ref failure "version_id")
                               (plist-ref record :version-id))
                        (equal (json-ref failure "ref") (plist-ref record :tag))))))
@@ -653,8 +699,7 @@
      (lambda (record)
        (and (equal (plist-ref record :version-id)
                    (json-ref previous "version_id"))
-            (equal (record-source-repository record)
-                   (json-ref previous "repository"))
+            (selection-repository-matches-p record previous)
             (equal (or (plist-ref record :source-commit) :null)
                    (or (json-ref previous "commit") :null))))
      records)))
@@ -775,21 +820,29 @@
         (multiple-value-bind (selected warning)
             (select-package-default name records context failures)
           (setf (getf entry :latest) (and selected (plist-ref selected :version-id)))
+          (when selected
+            (setf (getf entry :command-name) (plist-ref selected :command-name)))
           (when warning
             (push (warning-record (getf entry :repository-url) nil
                                   (format nil "~A: ~A" name warning)) warnings)))))
     (maphash
      (lambda (command entry)
        (let* ((name (getf entry :package))
-              (records (hash-values (getf (gethash name packages) :versions)))
+              (package (gethash name packages))
+              (versions (getf package :versions))
+              (primary (gethash (getf package :latest) versions))
               (selected
-                (select-package-default
-                 name
-                 (remove-if-not (lambda (record)
-                                  (equal (plist-ref record :command-name) command))
-                                records)
-                 (command-default-selection-context name command records context)
-                 failures)))
+                ;; A fallback to an earlier package default must also govern
+                ;; its command, even when a failed Latest renamed the command.
+                (if (and primary (equal command (getf primary :command-name)))
+                    primary
+                    (let ((records (hash-values versions)))
+                      (select-package-default
+                       name
+                       (remove-if-not (lambda (r) (equal (getf r :command-name) command))
+                                      records)
+                       (command-default-selection-context name command records context)
+                       failures)))))
          (setf (getf entry :version) (and selected (plist-ref selected :version-id)))))
      commands)
     (nreverse warnings)))
@@ -1009,6 +1062,25 @@
        (not (string= (plist-ref previous :source-commit)
                      (plist-ref candidate :source-commit)))))
 
+(defun verified-release-paths (records)
+  "Reuse only immutable file existence facts, never a TOML or release policy."
+  (let ((paths (make-hash-table :test #'equal)))
+    (dolist (record records paths)
+      (let ((repo (plist-ref record :source-repository))
+            (sha (plist-ref record :source-commit))
+            (ref (plist-ref record :source-ref))
+            (trust (plist-ref record :trust)))
+        (when (and (stringp repo) (github-commit-sha-p sha)
+                   (release-tag-name-p ref) (equal ref (plist-ref record :tag))
+                   (equal ref (format nil "v~A" (plist-ref record :version-id)))
+                   (equal (plist-ref trust :source) "taffish-index")
+                   (member (plist-ref trust :status) '("passed" "not_applicable")
+                           :test #'equal))
+          (dolist (path (list (plist-ref record :main) (plist-ref record :help)
+                              (plist-ref (plist-ref record :container) :dockerfile)))
+            (when (project-relative-path-p path)
+              (setf (gethash (list repo sha path) paths) t))))))))
+
 (defun add-unique-string (value list)
   (if (or (blank-string-p value)
           (member value list :test #'string=))
@@ -1087,6 +1159,30 @@
                    (push (cons platform current-digest) platform-digests)))))))))
     (values digest (nreverse platforms) (nreverse platform-digests))))
 
+(defun sha256-digest-p (value)
+  (and (stringp value)
+       (= (length value) 71)
+       (string-prefix-p "sha256:" value)
+       (every (lambda (character) (digit-char-p character 16))
+              (subseq value 7))))
+
+(defun image-repository-reference (image)
+  (let ((at (position #\@ image :from-end t)))
+    (if at
+        (subseq image 0 at)
+        (let ((colon (position #\: image :from-end t))
+              (slash (position #\/ image :from-end t)))
+          (if (and colon (or (null slash) (> colon slash)))
+              (subseq image 0 colon)
+              image)))))
+
+(defun immutable-image-reference (image digest)
+  (unless (and (stringp image) (stringp digest)
+               (string-prefix-p "sha256:" digest))
+    (error "cannot create immutable image reference from ~S and ~S"
+           image digest))
+  (format nil "~A@~A" (image-repository-reference image) digest))
+
 (defun inspect-container-image (image)
   (unless (program-available-p "docker")
     (gate-error "digest" "docker is required to inspect container image digests"))
@@ -1097,8 +1193,12 @@
                   image err (if (integerp code) (format nil " (exit ~A)" code) "")))
     (multiple-value-bind (digest platforms platform-digests)
         (parse-image-inspect-text text)
+      (unless (sha256-digest-p digest)
+        (gate-error "digest" "failed to determine digest for image ~A" image))
+      ;; Never combine platform entries from two resolutions of a mutable tag.
       (multiple-value-bind (raw-ok raw-out raw-err raw-code)
-          (run-command "docker" (list "buildx" "imagetools" "inspect" "--raw" image))
+          (run-command "docker" (list "buildx" "imagetools" "inspect" "--raw"
+                                      (immutable-image-reference image digest)))
         (declare (ignore raw-err raw-code))
         (when raw-ok
           (multiple-value-bind (raw-platforms raw-platform-digests)
@@ -1108,10 +1208,9 @@
             (dolist (pair raw-platform-digests)
               (unless (assoc (car pair) platform-digests :test #'string=)
                 (push pair platform-digests))))))
-      (unless (stringp digest)
-        (gate-error "digest" "failed to determine digest for image ~A" image))
       (unless platforms
-        (gate-error "platforms" "failed to determine platforms for image ~A" image))
+        (error 'index-gate-error :stage "platforms" :digest digest
+               :message (format nil "failed to determine platforms for image ~A" image)))
       (list :digest digest
             :platforms (sort (copy-list platforms) #'string<)
             :platform-digests platform-digests))))
@@ -1314,9 +1413,28 @@
           index total action (record-progress-label record))
   (finish-output))
 
-(defun process-records (records previous-map &key rejected-map force-recheck checked-at)
+(defun unreadable-source-failures (tags previous-map rejected-map &optional observations)
+  "The tags API can prove drift even when the new commit cannot be parsed."
+  (let ((failures (make-hash-table :test #'equal)))
+    (dolist (tag tags failures)
+      (let* ((key (meta-override-key (getf tag :repository) (getf tag :version-id)))
+             (old (gethash key previous-map))
+             (observed (and observations (gethash key observations)))
+             (baseline (or (getf old :source-commit) (json-ref observed "source_commit")))
+             (record (or old (list :source-repository (getf tag :repository)
+                                   :version-id (getf tag :version-id)
+                                   :source-ref (getf tag :ref)))))
+        (when (and (stringp baseline) (not (equal baseline (getf tag :commit)))
+                   (not (rejected-release-for-record record rejected-map)))
+          (setf (gethash key failures)
+                (failure-record record "source"
+                                (format nil "immutable release source changed: previous ~A, current ~A"
+                                        baseline (getf tag :commit)))))))))
+
+(defun process-records (records previous-map &key rejected-map force-recheck checked-at
+                                                 source-failures)
   (let ((accepted nil)
-        (failures nil)
+        (failures (when source-failures (hash-values source-failures)))
         (rejected nil)
         (total (length records))
         (index 0))
@@ -1328,6 +1446,8 @@
           (rejection
            (log-record-progress index total "reject" record)
            (push (rejected-record record rejection) rejected))
+          ((and source-failures (gethash (record-cache-key record) source-failures))
+           (when previous (push previous accepted)))
           ((changed-source-commit-p previous record)
            (log-record-progress index total "changed-source" record)
            ;; Keep the accepted snapshot so the immutable-source mismatch
@@ -1440,6 +1560,10 @@
                       (jobs *default-index-jobs*)
                       metadata-overrides-file meta-overrides-file
                       rejected-releases-file)
+  (when (or (probe-file (merge-pathnames "gate-state.json"
+                                         (uiop:ensure-directory-pathname output-dir)))
+            (json-ref (read-optional-index-object output-dir "reports/latest.json") "policy"))
+    (error "staged output is reserved for scripts/index-phase.lisp (gate-state.json). Use --output build/local-index."))
   (let* ((output (uiop:ensure-directory-pathname output-dir))
          (previous-index (read-optional-index-object output "index.json"))
          (previous-records (read-previous-index output previous-index))
@@ -1450,6 +1574,7 @@
          (rejected-releases (read-rejected-releases rejected-releases-file))
          (generated-at (utc-timestamp))
          (records nil)
+         (unreadable-tags nil)
          (warnings nil)
          (release-policies nil))
     (dolist (local-repo local-repos)
@@ -1458,13 +1583,14 @@
         (error (c)
           (push (warning-record local-repo nil (format nil "~A" c)) warnings))))
     (when org
-      (multiple-value-bind (github-records github-warnings github-policies)
+      (multiple-value-bind (github-records github-warnings github-policies unreadable)
           (scan-github-organization org
                                     :include-default-branch include-default-branch
                                     :include-archived include-archived
                                     :include-forks include-forks
                                     :jobs jobs)
-        (setf release-policies github-policies
+        (setf unreadable-tags unreadable
+              release-policies github-policies
               records (append github-records records)
               warnings (append github-warnings warnings))))
     (setf records (apply-metadata-overrides-to-records records metadata-overrides))
@@ -1475,6 +1601,8 @@
                                          rejected-releases))
     (multiple-value-bind (accepted-records failures rejected)
         (process-records (nreverse records) previous-map
+                       :source-failures (unreadable-source-failures
+                                         unreadable-tags previous-map rejected-releases)
                          :rejected-map rejected-releases
                          :force-recheck force-recheck
                          :checked-at generated-at)
@@ -1496,9 +1624,17 @@
                                         :organization org
                                         :generated-at generated-at)))
           (setf index (retain-published-interface-catalog index previous-index))
-          (delete-directory-contents output)
           (write-split-index-files output index)
           (write-report-files output report generated-at)
           (write-json-file (merge-pathnames "default-selection.json" output)
                            selection-state)
+          ;; Retire only shards owned by the previous index. Never clear
+          ;; unrelated files or historical reports in a local output tree.
+          (dolist (group '("packages" "commands"))
+            (dolist (pair (json-object-alist (json-ref previous-index group)))
+              (let ((name (car pair)))
+                (when (and (not (json-ref (json-ref index group) name))
+                           (valid-project-name-p name))
+                  (let ((path (merge-pathnames (format nil "~A/~A.json" group name) output)))
+                    (when (file-exists-p path) (delete-file path)))))))
           index)))))

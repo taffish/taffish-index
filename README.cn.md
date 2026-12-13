@@ -150,9 +150,11 @@ platform 约束、可选的人类可读 meta 字段、source ref 信息、可选
 - 只有确认 GitHub 没有 Latest 时才自动比较。严格 SemVer 中纯数字标识按数值排序
   （`a.7.10 > a.7.3`），非数字标识遵循 SemVer 字典序；其他 vendor 命名采用自然数字段
   比较，app release 也按数值排序（`r10 > r2`）。仅有 tag 的旧发布可参与兜底，但已知的
-  pre/draft 仍排除。这套兜底排序不改变原有 smoke 调度。
+  pre/draft 仍排除。回填顺序仍按原有版本排名计算。
 - API/网络错误不等于“没有 Latest”，此时只保留可验证的上一推荐。首次迁移时，旧
   `latest` 本身不能证明渠道稳定；若无法验证，则留空并给出 warning。
+  若 tags 查询失败，即使 Latest 查询成功，也不能切换推荐。独立取得的 Release 渠道
+  仍用于排除不合格的上一推荐。匹配失败记录和上一推荐时忽略仓库名大小写，报告保留原拼写。
 
 同一命令名下，package `latest` 与 command `version` 保持一致；若新版改名，旧命令仍只
 指向实际提供它的合格版本，不变成新命令的别名。默认值留空时写为 JSON `null`，package、
@@ -161,8 +163,10 @@ command 查询入口和显式版本仍保留；公共 schema 与 version record 
 
 `default-selection.json` 只缓存内部渠道状态，不是客户端 API。选择依据和上一推荐在
 plan 中冻结；aggregate 不再次查询 GitHub，并将缓存随 Index 原子发布。仅改变 Release
-渠道或 Latest 不使镜像/smoke 缓存失效。健康报告的版本排名和客户端已安装裸命令 alias
-保持各自原有行为；本策略控制从 Index 请求安装的版本。
+渠道或 Latest 不使镜像/smoke 缓存失效。健康报告和日常 advisory 重试沿用原有版本排名。
+即使 GitHub Latest 指向较低版本，该版本的确定性 advisory smoke 失败仍归入历史，
+日常扫描会保留这条记录，维护者可用 `--retry-failed` 显式重试。
+发生命令改名时，包的命令名及其版本跟随有效推荐。客户端已安装命令的 alias 选择保持不变。
 
 ## 包发现规则
 
@@ -182,6 +186,19 @@ plan 中冻结；aggregate 不再次查询 GitHub，并将缓存随 Index 原子
 兼容 builder 优先索引 release tag，也可以为开发场景显式包含默认分支 snapshot。
 staged 生产 pipeline 只索引不可变 release tag；分支 snapshot 不会进入它的持久化
 多 backend observation ledger。
+
+### 发现异常与身份复用
+
+分阶段扫描每轮查询 tag、Release、Latest，并按固定提交重新读取和校验 TOML。
+已收录版本的仓库、提交及路径均匹配时，可复用入口文件、帮助和 Dockerfile 的存在性检查。
+`--force-recheck` 会重新探测这些路径。请求设有连接、单次传输及重试时限。
+默认分支缺少 TOML 的普通仓库会被跳过。传输失败、HTTP 异常或发布提交缺少 TOML
+会留下诊断。若 tag 已改指其他提交，即使新内容无法解析，也会报告来源失败，
+保留原快照并排除该版本的默认推荐。
+
+容器缺少 `[smoke]` 时，计划单独记录该版本失败并继续其他任务。镜像平台信息按首次
+解析出的 digest 读取，即使平台检查失败也保留已观测的 digest。短暂漏扫保留有观测记录的
+重试标记。移除账本记录时，拒绝规则中的可选 ref 必须匹配，报告保留对应的拒绝原因。
 
 ## 可信 Gate
 
@@ -449,7 +466,9 @@ Smoke：
 [Build TAFFISH index](.github/workflows/build-index.yml) 每 **4 小时**检查一次
 （北京时间 01:17、05:17、09:17、13:17、17:17、21:17）。距上次索引发布不足 **20 小时**，
 跳过 App 流程和参数库校验；满 20 小时后，在下一次定时检查时更新。
-实际启动时间可能延迟。定时检查不会取消正在运行的更新。
+实际启动时间可能延迟。定时检查发现距上次发布已满 30 小时，会在任务摘要及注解中提醒，
+放行阈值仍为 20 小时。未触发的检查无法发出提醒。定时和手动请求均不会自动取消正在运行的更新。
+同组待运行请求仍可能被后续请求替换。
 
 以 `main` 上最近一次修改 `index/reports/latest.json` 的提交时间为准。
 跳过、发布前失败或仅校验参数库都不重置计时。没有报告历史时直接进行首次更新；
@@ -478,6 +497,18 @@ App 索引由 `scripts/index-phase.lisp` 分四个阶段构建：
    使用独立的标准 `ubuntu-24.04` runner，并上传一个 result artifact。
 4. `aggregate` 下载 App 流程的 artifact，严格检查 identity 和覆盖度，以事务方式替换
    `index/`，而且它是唯一允许 commit/push 的 job。
+
+计划中没有容器任务时，`plan` 在同一台只读 runner 上生成标准空 manifest 和三份后端结果，
+跳过独立的 inspect 和 smoke runner，仍执行同一套聚合与发布检查。部分重跑时按各任务实际生成
+产物的尝试编号取件。产物保留一天。若尝试编号缺失、产物过期或 main 已移动，请从 main 重新启动完整更新。
+
+工作流在扫描前用[独立校验器](scripts/check-index-bundle.py) 的 `--preflight` 检查已有生产数据。
+仅当独立的观测账本通过校验时，旧快照中的结果或重试缓存格式异常才可告警后跳过。
+聚合后用 `--previous` 对照旧快照，新输出严格检查缓存、JSON、计数、包和命令分片、
+默认版本、精确依赖、历史报告、来源与镜像身份和参数库指针。公开的 v2 证据须与收录时的
+来源、镜像、平台、smoke 输入和 required 后端结果一致。内部重试失败时可保留此前通过的公开证据。
+同名归属冲突、重复版本、无明确拒绝依据的移除、已知平台摘要丢失或已拒绝任务残留都会阻止发布。
+校验成功后可在聚合任务摘要中查看失败、拒绝、警告、重试及发布结果。
 
 独立的参数库检查以只读方式从 `main/latest.json` 找到固定发布清单。
 对 `locations_version: 1`，它按清单声明的提交和相对路径，从官方仓库读取整包和 App 来源锚点；
@@ -515,12 +546,15 @@ schema、source head、policy、platform、task 覆盖、重复/缺失 backend�
 已经在远端 GitHub Actions 中完整运行成功。
 
 原有 `scripts/build-index.lisp` 入口及其 CLI 继续供本地调用者兼容使用。GitHub Actions
-使用 staged `scripts/index-phase.lisp` 路径；旧命令不是多 runner Action pipeline。
+使用分阶段的 `scripts/index-phase.lisp`。兼容入口仍默认输出到 `index`。
+若输出目录已有 `gate-state.json` 或分阶段报告，兼容入口会在扫描前停止。
+本地试验请显式使用独立的 `--output build/local-index`。已有普通输出目录中的历史报告和无关文件会保留。
 
 ## 本地测试
 
 从本仓库根目录运行。定时检查测试使用 Bash 和 `jq`，模拟 GitHub 响应并固定当前时间，
-无需 GitHub 凭据。
+无需 GitHub 凭据。完整测试需 Git checkout、SBCL、Ruby 和 Python 3.9 或更高版本。
+最后一条命令只读核对已有分阶段快照。检查更早的存档时可省略 `--require-staged`。
 
 ```sh
 python3 -B tests/test_interface_catalog.py
@@ -532,12 +566,16 @@ sbcl --script tests/release-metadata.lisp
 sbcl --script tests/default-selection.lisp
 sbcl --script tests/concurrency.lisp
 sbcl --script tests/pipeline.lisp
+sbcl --script tests/reliability.lisp
+python3 -B tests/test_index_bundle.py
+ruby tests/catalog-workflow.rb --empty-plan
+python3 -B scripts/check-index-bundle.py index --require-staged
 ```
 
 如需从本地 fixture 仓库构建 index：
 
 ```sh
-sbcl --script scripts/build-index.lisp -- --no-org --local-repo ../../../taffish/test/my-test-tool --output index
+sbcl --script scripts/build-index.lisp -- --no-org --local-repo ../../../taffish/test/my-test-tool --output build/local-index
 ```
 
 也可以扫描多个本地仓库：
@@ -547,13 +585,13 @@ sbcl --script scripts/build-index.lisp -- \
   --no-org \
   --local-repo ../../../taffish/test/my-test-tool \
   --local-repo ../../../taffish/test/my-test-flow \
-  --output index
+  --output build/local-index
 ```
 
 如果要本地扫描 GitHub 组织：
 
 ```sh
-TAFFISH_BOT_TOKEN=<TOKEN> sbcl --script scripts/build-index.lisp -- --org taffish --jobs 8 --output index
+TAFFISH_BOT_TOKEN=<TOKEN> sbcl --script scripts/build-index.lisp -- --org taffish --jobs 8 --output build/local-index
 ```
 
 对于公开仓库，未认证请求有时也可以工作，但使用 token 更稳定，因为 GitHub API
@@ -571,15 +609,16 @@ commit tree 直接读取 `taffish.toml` 并检查所有必需路径是否存在�
 行为。
 
 安装 Docker、Podman 和 Apptainer 后，可以在本地按四阶段复现 staged CLI。
-Action 会把三条 smoke 命令放到独立 runner；下面的本地示例按顺序列出：
+有容器任务时，Action 使用三台独立 runner。下面的示例使用全新工作目录中的索引副本，按顺序执行。
 
 ```sh
 mkdir -p work/results
+cp -R index work/index
 
 # 1. Plan：日常模式检查新增/当前工作与尚未完成的证据。
 sbcl --script scripts/index-phase.lisp plan \
   --org taffish \
-  --index-dir index \
+  --index-dir work/index \
   --output work/plan.json \
   --jobs 8 \
   --backends docker,podman,apptainer \
@@ -610,7 +649,8 @@ sbcl --script scripts/index-phase.lisp aggregate \
   --result work/results/docker.json \
   --result work/results/podman.json \
   --result work/results/apptainer.json \
-  --index-dir index
+  --index-dir work/index
+python3 -B scripts/check-index-bundle.py work/index --require-staged --previous index
 ```
 
 ## 配置

@@ -27,8 +27,8 @@ permissions:
 
 concurrency:
   group: ${{ inputs.catalog_only && 'taffish-index-catalog-only' || 'taffish-index' }}
-  # A scheduled check must not cancel a publisher before checking its result.
-  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && !inputs.catalog_only }}
+  # A late manual request, even one with invalid options, must not interrupt a publisher.
+  cancel-in-progress: false
 
 jobs:
   interval:
@@ -80,6 +80,10 @@ jobs:
               message="Run update: last publication was at least 20 hours ago."
             fi
             message="$message Elapsed: $((age / 3600))h $((age / 60 % 60))m $((age % 60))s."
+            if (( age >= 30 * 60 * 60 )); then
+              echo "::warning::The last index report on main is at least 30 hours old."
+              message="$message **Publication delay: at least 30 hours since the last report.**"
+            fi
           fi
           echo "due=$due" >> "$GITHUB_OUTPUT"
           echo "$message" >> "$GITHUB_STEP_SUMMARY"
@@ -141,8 +145,9 @@ jobs:
     needs: interval
     if: needs.interval.outputs.due == 'true' && !inputs.catalog_only
     runs-on: ubuntu-24.04
-    env:
-      TAFFISH_BOT_TOKEN: ${{ secrets.TAFFISH_BOT_TOKEN || github.token }}
+    outputs:
+      route: ${{ steps.route.outputs.route }}
+      attempt: ${{ github.run_attempt }}
     steps:
       - name: Checkout index repository
         uses: actions/checkout@v6
@@ -163,12 +168,60 @@ jobs:
           sbcl --script tests/default-selection.lisp
           sbcl --script tests/concurrency.lisp
           sbcl --script tests/pipeline.lisp
+          sbcl --script tests/reliability.lisp
+          python3 -B tests/test_index_bundle.py
+          ruby tests/catalog-workflow.rb --empty-plan
+
+      - name: Check the previous index before planning
+        run: |
+          if [[ -d index ]]; then
+            python3 -B scripts/check-index-bundle.py index --require-staged --preflight
+          fi
 
       - name: Plan index update
         env:
+          TAFFISH_BOT_TOKEN: ${{ secrets.TAFFISH_BOT_TOKEN || github.token }}
           BACKFILL_LIMIT_INPUT: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.backfill_limit || '' }}
           RETRY_FAILED_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.retry_failed && 'true' || 'false' }}
         run: bash scripts/action-plan.sh
+
+      - name: Choose runners by container task count
+        id: route
+        shell: bash
+        run: |
+          set -euo pipefail
+          count="$(jq -er '.tasks | arrays | length' work/plan.json)"
+          if [[ "$count" == 0 ]]; then
+            route=empty
+          else
+            route=matrix
+          fi
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          printf 'Container tasks in plan: %s. Route: %s.\n' "$count" "$route" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Produce the standard empty manifest and three backend results
+        if: steps.route.outputs.route == 'empty'
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e '.tasks == []' work/plan.json > /dev/null
+          mkdir -p work/empty/results
+          sbcl --script scripts/index-phase.lisp inspect \
+            --plan work/plan.json --output work/empty/manifest.json --jobs 1
+          for backend in docker podman apptainer; do
+            sbcl --script scripts/index-phase.lisp smoke \
+              --manifest work/empty/manifest.json --backend "$backend" \
+              --output "work/empty/results/$backend.json" --jobs 1
+          done
+
+      - name: Upload empty stages
+        if: steps.route.outputs.route == 'empty'
+        uses: actions/upload-artifact@v7
+        with:
+          name: index-empty-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/empty
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Upload index plan
         uses: actions/upload-artifact@v7
@@ -181,7 +234,10 @@ jobs:
   inspect:
     name: Inspect container manifests
     needs: plan
+    if: needs.plan.outputs.route == 'matrix'
     runs-on: ubuntu-24.04
+    outputs:
+      attempt: ${{ github.run_attempt }}
     steps:
       - name: Checkout index repository
         uses: actions/checkout@v6
@@ -196,7 +252,7 @@ jobs:
       - name: Download index plan
         uses: actions/download-artifact@v8
         with:
-          name: index-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-plan-${{ github.run_id }}-${{ needs.plan.outputs.attempt }}
           path: work
 
       - name: Check Docker buildx
@@ -210,6 +266,8 @@ jobs:
             --plan work/plan.json \
             --output work/manifest.json \
             --jobs 4
+          jq -er '.counts | "Inspected successfully: \(.tasks). Inspection failures: \(.inspect_failed)."' \
+            work/manifest.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload manifest inspection
         uses: actions/upload-artifact@v7
@@ -223,6 +281,12 @@ jobs:
     name: Smoke with ${{ matrix.backend }}
     needs: inspect
     runs-on: ubuntu-24.04
+    # Each matrix cell sets just its own key. Partial reruns may have different
+    # producer attempts. A download must never guess a predecessor's attempt.
+    outputs:
+      docker: ${{ steps.backend_tasks.outputs.docker }}
+      podman: ${{ steps.backend_tasks.outputs.podman }}
+      apptainer: ${{ steps.backend_tasks.outputs.apptainer }}
     strategy:
       fail-fast: false
       matrix:
@@ -247,18 +311,20 @@ jobs:
       - name: Download manifest inspection
         uses: actions/download-artifact@v8
         with:
-          name: index-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-manifest-${{ github.run_id }}-${{ needs.inspect.outputs.attempt }}
           path: work
 
       - name: Read backend task count
         id: backend_tasks
         run: |
-          count="$(jq -r --arg backend "${{ matrix.backend }}" '.counts.tasks_by_backend[$backend] // 0' work/manifest.json)"
+          count="$(jq -er --arg backend "${{ matrix.backend }}" '.counts.tasks_by_backend[$backend] | numbers' work/manifest.json)"
           if [[ ! "$count" =~ ^[0-9]+$ ]]; then
             echo "Invalid task count for ${{ matrix.backend }}: $count" >&2
             exit 1
           fi
           echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.backend }}=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.backend }} tasks requiring execution: $count." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check Docker runtime
         if: matrix.backend == 'docker' && steps.backend_tasks.outputs.count != '0'
@@ -314,11 +380,47 @@ jobs:
       - plan
       - inspect
       - smoke
+    # Only an explicit empty plan may skip the read-only matrix.
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' &&
+          ((needs.plan.outputs.route == 'empty' && needs.inspect.result == 'skipped' && needs.smoke.result == 'skipped') ||
+           (needs.plan.outputs.route == 'matrix' && needs.inspect.result == 'success' && needs.smoke.result == 'success')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       packages: read
     steps:
+      - name: Check artifact producer attempts
+        id: producers
+        shell: bash
+        env:
+          ROUTE: ${{ needs.plan.outputs.route }}
+          PLAN: ${{ needs.plan.outputs.attempt }}
+          INSPECT: ${{ needs.inspect.outputs.attempt }}
+          DOCKER: ${{ needs.smoke.outputs.docker }}
+          PODMAN: ${{ needs.smoke.outputs.podman }}
+          APPTAINER: ${{ needs.smoke.outputs.apptainer }}
+        run: |
+          set -euo pipefail
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            echo "Retrying with this run's exact artifacts. If any are missing or expired (one-day retention), start a fresh update from main." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          producers=(PLAN)
+          if [[ "$ROUTE" == matrix ]]; then
+            producers+=(INSPECT DOCKER PODMAN APPTAINER)
+          fi
+          for producer in "${producers[@]}"; do
+            attempt="${!producer}"
+            if [[ ! "$attempt" =~ ^[1-9][0-9]*$ ]] || (( attempt > GITHUB_RUN_ATTEMPT )); then
+              echo "::error::Missing or invalid $producer attempt. Start a fresh update from main."
+              exit 1
+            fi
+          done
+          if [[ "$ROUTE" == matrix ]] && (( PLAN > INSPECT || INSPECT > DOCKER || INSPECT > PODMAN || INSPECT > APPTAINER )); then
+            echo "::error::Inconsistent artifact generations. Start a fresh update from main."
+            exit 1
+          fi
+
       - name: Checkout index repository
         uses: actions/checkout@v6
 
@@ -330,32 +432,50 @@ jobs:
       - name: Download index plan
         uses: actions/download-artifact@v8
         with:
-          name: index-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-plan-${{ github.run_id }}-${{ needs.plan.outputs.attempt }}
+          path: work
+
+      - name: Download empty stages
+        if: needs.plan.outputs.route == 'empty'
+        uses: actions/download-artifact@v8
+        with:
+          name: index-empty-${{ github.run_id }}-${{ needs.plan.outputs.attempt }}
           path: work
 
       - name: Download manifest inspection
+        if: needs.plan.outputs.route == 'matrix'
         uses: actions/download-artifact@v8
         with:
-          name: index-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-manifest-${{ github.run_id }}-${{ needs.inspect.outputs.attempt }}
           path: work
 
       - name: Download Docker smoke result
+        if: needs.plan.outputs.route == 'matrix'
         uses: actions/download-artifact@v8
         with:
-          name: index-smoke-docker-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-smoke-docker-${{ github.run_id }}-${{ needs.smoke.outputs.docker }}
           path: work/results
 
       - name: Download Podman smoke result
+        if: needs.plan.outputs.route == 'matrix'
         uses: actions/download-artifact@v8
         with:
-          name: index-smoke-podman-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-smoke-podman-${{ github.run_id }}-${{ needs.smoke.outputs.podman }}
           path: work/results
 
       - name: Download Apptainer smoke result
+        if: needs.plan.outputs.route == 'matrix'
         uses: actions/download-artifact@v8
         with:
-          name: index-smoke-apptainer-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-smoke-apptainer-${{ github.run_id }}-${{ needs.smoke.outputs.apptainer }}
           path: work/results
+
+      - name: Snapshot the previous index for comparison
+        run: |
+          if [[ -d index ]]; then
+            mkdir "$RUNNER_TEMP/index-before"
+            cp -R index/. "$RUNNER_TEMP/index-before/"
+          fi
 
       - name: Aggregate index
         run: |
@@ -367,20 +487,32 @@ jobs:
             --result work/results/apptainer.json \
             --index-dir index
 
+      - name: Verify the full index before publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          check=(python3 -B scripts/check-index-bundle.py index --require-staged --summary "$GITHUB_STEP_SUMMARY")
+          if [[ -d "$RUNNER_TEMP/index-before" ]]; then
+            check+=(--previous "$RUNNER_TEMP/index-before")
+          fi
+          "${check[@]}"
+
       - name: Commit generated index
         run: |
           git config user.name "taffish-index[bot]"
           git config user.email "taffish-index[bot]@users.noreply.github.com"
           git add index
           if git diff --cached --quiet; then
-            echo "Index is already up to date."
+            echo "Index is already up to date. No commit was published." | tee -a "$GITHUB_STEP_SUMMARY"
           else
             git commit -m "Update TAFFISH index"
             remote_line="$(git ls-remote --exit-code origin refs/heads/main)"
             remote_head="${remote_line%%$'\t'*}"
             if [[ "$remote_head" != "$GITHUB_SHA" ]]; then
               echo "origin/main moved during this workflow: expected $GITHUB_SHA, found $remote_head" >&2
+              echo "Publication stopped because main moved. Start a fresh update from main." >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
             git push origin HEAD:main
+            printf 'Published index commit `%s` on main.\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           fi

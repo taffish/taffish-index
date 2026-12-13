@@ -164,10 +164,14 @@ optional smoke metadata, trust status, and optional upstream metadata.
   nonnumeric identifiers keep SemVer lexical precedence. Other vendor names use
   natural numeric-run ordering; app releases compare numerically (`r10 > r2`).
   Tag-only legacy releases remain eligible unless known
-  to have been prereleases/drafts. This fallback does not change smoke scheduling.
+  to have been prereleases/drafts. Backfill retains its existing version ordering.
 - API/transport failures are not absence: preserve only a verified previous
   recommendation. On first migration, an old `latest` alone is not evidence of a
   stable channel. If it cannot be verified, leave the default unset and warn.
+  If listing tags fails, even a successful Latest lookup cannot switch the
+  recommendation. Independently fetched Release channels can still disqualify
+  the previous choice. Matching failures and previous recommendations ignores
+  repository name case. Reports preserve the original spelling.
 
 Package `latest` and command `version` agree while the command name is unchanged.
 If a release renames its command, old command lookups remain limited to eligible
@@ -181,8 +185,11 @@ describes publication recency, independently of the install recommendation.
 inputs and previous pointers are frozen into the plan; aggregate does not query
 GitHub again. The staged builder publishes this cache atomically with the index.
 Changing only a Release channel/Latest does not invalidate image or smoke caches.
-Health-report ranking and client-side installed-command alias selection retain
-their existing behavior; this policy controls the version requested from Index.
+Health reports and routine advisory retries follow the existing version ranking.
+When GitHub Latest selects a lower release, deterministic advisory smoke failures
+on that release remain historical. Routine scans retain them and maintainers can
+retry them with `--retry-failed`. After a rename, the package command follows
+its selected version. Installed command alias selection remains a client decision.
 
 ## Package Discovery
 
@@ -203,6 +210,24 @@ The compatibility builder prefers release tags and can explicitly include
 default branch snapshots for development use. The staged production pipeline
 indexes immutable release tags only; branch snapshots never enter its durable
 multi-backend observation ledger.
+
+### Discovery failures and reuse
+
+Each staged scan queries tags, releases and Latest, then reads and validates
+the TOML at the pinned commit. For accepted releases the scanner can reuse
+existence checks for the entry point, help and Dockerfile at the exact same
+repository, commit and path. `--force-recheck` probes those paths again.
+Requests have connection, transfer and retry limits. A missing default-branch
+TOML skips an ordinary repository. Transport errors, unexpected HTTP responses
+and a missing release TOML produce diagnostics. A known tag move is a source
+failure even if the new manifest cannot be parsed. The original snapshot
+survives and the affected version is excluded from default selection.
+
+A container without `[smoke]` fails individually during planning. Platform
+inspection uses the first resolved image digest and retains it even on platform
+failure. Temporary discovery gaps preserve retries backed by observations.
+Removing an observation requires a matching rejection, including its optional
+ref, and records the reason in the report.
 
 ## Trust Gate
 
@@ -508,7 +533,10 @@ Smoke:
 (01:17, 05:17, 09:17, 13:17, 17:17 and 21:17 UTC). If the last index publication
 was less than **20 hours** ago, it skips both the App pipeline and the catalog check.
 At 20 hours or more, the next scheduled check runs the update. Actual start times
-can vary. Scheduled checks do not cancel an update in progress.
+can vary. A scheduled check reports a warning in the job summary and annotations
+at 30 hours. The update threshold remains 20 hours. A missed check cannot
+emit a warning. Neither scheduled nor manual requests cancel running updates.
+A new request may still replace a pending request in its concurrency group.
 
 The clock starts at the latest commit on `main` that changed `index/reports/latest.json`.
 Skips, failures before publication and catalog-only checks do not reset it.
@@ -541,6 +569,26 @@ The App index pipeline has four stages driven by `scripts/index-phase.lisp`:
 4. `aggregate` downloads the App pipeline artifacts, performs strict identity and coverage
    validation, transactionally replaces `index/`, and is the only job allowed to
    commit and push.
+
+With zero container tasks, the read-only plan runner emits the standard empty
+manifest and three backend results. The dedicated inspect and smoke runners
+are skipped. Both routes use the same aggregation and publication checks.
+Partial reruns download each artifact by its producer attempt within the same run.
+Artifacts expire after one day. If attempts are unavailable, artifacts have
+expired or main has moved, start a fresh full update from main.
+
+Before scanning, the [independent verifier](scripts/check-index-bundle.py) checks
+the production bundle with `--preflight`. It can warn and skip recoverable result
+or retry cache damage in the old bundle only when the separate observation ledger
+passes validation. After aggregation, `--previous` compares both snapshots and
+strictly checks new caches, JSON, counts, shards, recommendations, pinned
+dependencies, dated reports, source and image identity, and the catalog pointer.
+Public v2 evidence must agree with the accepted source, image, platform, smoke
+inputs and required backend results. A failed internal retry can coexist with
+previously accepted public evidence. Conflicting ownership, duplicate versions,
+unexplained removals, lost platform digests or residual state for rejected tasks
+block publication. The aggregate summary shows failures, rejections, warnings,
+pending retries and the publication outcome.
 
 The independent, read-only catalog check follows `main/latest.json` to a pinned release manifest.
 With `locations_version: 1`, it reads the whole ZIP and App source anchors from the official repository
@@ -585,14 +633,17 @@ contract. It does not claim that this updated workflow has already completed a
 remote GitHub Actions run.
 
 The original `scripts/build-index.lisp` entry point and its CLI remain available
-for compatibility with local callers. GitHub Actions uses the staged
-`scripts/index-phase.lisp` path; the legacy command is not the multi-runner Action
-pipeline.
+for local callers. GitHub Actions uses `scripts/index-phase.lisp`. The compatibility
+command still defaults to `index`. It stops before scanning if the destination
+contains a staged report or `gate-state.json`. Use `--output build/local-index`
+for experiments. Ordinary local builds retain old reports and unrelated files.
 
 ## Local Test
 
 Run from the repository root. The scheduling tests use Bash and `jq` with
-simulated GitHub responses and a fixed clock; no GitHub credentials are needed.
+simulated GitHub responses and a fixed clock. The full suite requires a Git
+checkout, SBCL, Ruby and Python 3.9+ and runs without GitHub credentials. The
+last command reads the existing staged snapshot. Omit `--require-staged` for older archives.
 
 ```sh
 python3 -B tests/test_interface_catalog.py
@@ -604,12 +655,16 @@ sbcl --script tests/release-metadata.lisp
 sbcl --script tests/default-selection.lisp
 sbcl --script tests/concurrency.lisp
 sbcl --script tests/pipeline.lisp
+sbcl --script tests/reliability.lisp
+python3 -B tests/test_index_bundle.py
+ruby tests/catalog-workflow.rb --empty-plan
+python3 -B scripts/check-index-bundle.py index --require-staged
 ```
 
 To build an index from a local fixture repository:
 
 ```sh
-sbcl --script scripts/build-index.lisp -- --no-org --local-repo ../../../taffish/test/my-test-tool --output index
+sbcl --script scripts/build-index.lisp -- --no-org --local-repo ../../../taffish/test/my-test-tool --output build/local-index
 ```
 
 You can also scan multiple local repositories:
@@ -619,13 +674,13 @@ sbcl --script scripts/build-index.lisp -- \
   --no-org \
   --local-repo ../../../taffish/test/my-test-tool \
   --local-repo ../../../taffish/test/my-test-flow \
-  --output index
+  --output build/local-index
 ```
 
 To scan the GitHub organization locally:
 
 ```sh
-TAFFISH_BOT_TOKEN=<TOKEN> sbcl --script scripts/build-index.lisp -- --org taffish --jobs 8 --output index
+TAFFISH_BOT_TOKEN=<TOKEN> sbcl --script scripts/build-index.lisp -- --org taffish --jobs 8 --output build/local-index
 ```
 
 For public repositories, unauthenticated requests may work, but a token is more
@@ -644,16 +699,17 @@ compatibility `build-index.lisp` command retains its historical local-fixture
 behavior.
 
 The staged CLI can be reproduced locally in four phases when Docker, Podman, and
-Apptainer are installed. The Action runs the three smoke commands on independent
-runners; this local example lists them sequentially:
+Apptainer are installed. With container tasks, the Action uses three independent
+smoke runners. This example runs them sequentially on a copy in a fresh work directory.
 
 ```sh
 mkdir -p work/results
+cp -R index work/index
 
 # 1. Plan: routine mode checks new/current work and unfinished evidence.
 sbcl --script scripts/index-phase.lisp plan \
   --org taffish \
-  --index-dir index \
+  --index-dir work/index \
   --output work/plan.json \
   --jobs 8 \
   --backends docker,podman,apptainer \
@@ -684,7 +740,8 @@ sbcl --script scripts/index-phase.lisp aggregate \
   --result work/results/docker.json \
   --result work/results/podman.json \
   --result work/results/apptainer.json \
-  --index-dir index
+  --index-dir work/index
+python3 -B scripts/check-index-bundle.py work/index --require-staged --previous index
 ```
 
 ## Configuration

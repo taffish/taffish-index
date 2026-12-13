@@ -38,7 +38,7 @@
               (cons "demo"
                     (json-object
                      (cons "version_id" (getf previous :version-id))
-                     (cons "repository" "taffish/demo")
+                     (cons "repository" (getf previous :source-repository))
                      (cons "commit" (getf previous :source-commit)))))
              (json-object)))))
 
@@ -165,6 +165,42 @@
                                                       :generated-at (json-ref selected-index "generated_at")
                                                       :default-selection context))
                  "selection is independent of input order")))
+
+;; Reports preserve the GitHub spelling. Repository identity is normalized,
+;; but release refs and version IDs remain case-sensitive.
+(let* ((record (copy-record-set (fixture-record "1.0.0") :source-repository "Taffish/Demo"))
+       (tag (getf record :tag))
+       (context (fixture-context "latest" tag '(("v1.0.0-r1" . "stable"))))
+       (source (failure-record record "source" "identity changed")))
+  (flet ((recommend (&rest failures)
+           (selected (list record) context failures)))
+    (check-equal nil (recommend source) "mixed-case source failure excludes the release")
+    (check-equal "Taffish/Demo" (json-ref source "repository") "report spelling is unchanged")
+    (check-equal nil (recommend (json-object (cons "repository" "TAFFISH/demo")
+                                            (cons "ref" tag)))
+                 "a ref alone identifies the failed release within a repository")
+    (check-equal nil (recommend (json-object (cons "repository" "taffish/DEMO")
+                                            (cons "version_id" "1.0.0-r1")))
+                 "a version alone identifies the failed release within a repository")
+    (check-equal nil (recommend (json-object (cons "repository" :null)
+                                            (cons "task_id" (record-cache-key record))))
+                 "task identity still works without a repository field")
+    (check-equal "1.0.0-r1"
+                 (recommend (json-object (cons "repository" :null) (cons "ref" tag))
+                            (json-object (cons "version_id" "1.0.0-r1"))
+                            (json-object (cons "repository" "Taffish/Other") (cons "ref" tag))
+                            (json-object (cons "repository" "Taffish/Demo")
+                                         (cons "ref" "V1.0.0-r1") (cons "version_id" "1.0.0-R1")))
+                 "unknown repositories and unrelated releases do not block the default"))
+  (let* ((renamed (copy-record-set (fixture-record "2.0.0")
+                                   :source-repository "Taffish/Demo" :command-name "taf-new"))
+         (selection (fixture-context "latest" (getf renamed :tag)
+                                     '(("v1.0.0-r1" . "stable") ("v2.0.0-r1" . "stable"))
+                                     :previous record)))
+    (check-equal "1.0.0-r1"
+                 (selected (list record renamed) selection
+                           (list (failure-record renamed "smoke" "required failed")))
+                 "a failed rename retains the mixed-case repository's previous default")))
 
 (let* ((v3 (fixture-record "2.0.0-a.7.3"))
        (v10 (fixture-record "2.0.0-a.7.10")))

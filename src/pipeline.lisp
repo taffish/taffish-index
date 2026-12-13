@@ -210,13 +210,6 @@
       ((stringp value) value)
       (t (pipeline-error "observation field ~A must be a string or null" key)))))
 
-(defun sha256-digest-p (value)
-  (and (stringp value)
-       (= (length value) 71)
-       (string-prefix-p "sha256:" value)
-       (every (lambda (character) (digit-char-p character 16))
-              (subseq value 7))))
-
 (defun observation-json
     (task-id source-ref source-commit image image-digest)
   (let ((source-ref (unless (json-nullish-p source-ref) source-ref))
@@ -617,13 +610,14 @@
                                     retry-task-ids
                                     prior-results
                                     observations-map
+                                    source-failures
                                     force-recheck backfill backfill-limit
                                     retry-failed)
   (validate-backfill-options
    backfill backfill-limit force-recheck retry-failed)
   (let ((accepted nil)
         (tasks nil)
-        (failures nil)
+        (failures (when source-failures (hash-values source-failures)))
         (rejected nil)
         (seen (make-hash-table :test #'equal))
         (selected-backfill-task-ids
@@ -646,6 +640,8 @@
         (cond
           (rejection
            (push (rejected-record record rejection) rejected))
+          ((and source-failures (gethash cache-key source-failures))
+           (when previous (push previous accepted)))
           ((or (changed-source-commit-p previous record)
                (and (not previous)
                     (observation-source-identity-changed-p
@@ -674,6 +670,13 @@
            ;; records remain byte-for-byte compatible with routine output.
            (when previous
              (push (cached-accepted-record record previous) accepted)))
+          ((and (plist-ref record :container) (null (plist-ref record :smoke)))
+           ;; An invalid release has no backend policy. Do not manufacture
+           ;; one or abort the other releases before their gates can run.
+           (when previous (push previous accepted))
+           (push (failure-record record "smoke"
+                                 "[smoke] is required for containerized app indexing")
+                 failures))
           ((and previous (same-source-commit-p previous record)
                 (not force-recheck)
                 (not (and backfill
@@ -849,6 +852,28 @@
          root-path))
       (validate-local-project-at-commit root-path commit))))
 
+(defun include-observed-rejections (rejected observations rules)
+  ;; A never-accepted release may disappear from discovery. A matching rule
+  ;; must still explain why its observation is removed from the ledger.
+  (let ((reported (make-hash-table :test #'equal)))
+    (dolist (row rejected)
+      (setf (gethash (meta-override-key (json-ref row "repository")
+                                        (json-ref row "version_id")) reported) t))
+    (dolist (observation observations)
+      (let* ((key (json-ref observation "task_id"))
+             (entry (gethash key rules))
+             (ref (optional-json-string observation "source_ref")))
+        (when (and entry (not (gethash key reported))
+                   (or (null (getf entry :ref)) (equal ref (getf entry :ref))))
+          (push (rejected-record
+                 (list :source-repository (getf entry :repository)
+                       :version-id (getf entry :version-id) :source-ref ref
+                       :container (list :image (optional-json-string observation "image")))
+                 entry)
+                rejected)
+          (setf (gethash key reported) t))))
+    (values rejected (sorted-string-hash-keys reported))))
+
 (defun collect-pipeline-scan (&key org local-repos index-dir jobs
                                 metadata-overrides-file rejected-releases-file
                                 include-default-branch include-archived
@@ -861,13 +886,15 @@
     (pipeline-error
      "the staged pipeline indexes immutable release tags only; default branch snapshots remain available through scripts/build-index.lisp"))
   (let* ((output (uiop:ensure-directory-pathname index-dir))
-         (previous-records (read-previous-index output))
+         (previous-index (read-optional-index-object output "index.json"))
+         (previous-records (read-previous-index output previous-index))
          (previous-map (previous-record-map previous-records))
          (metadata-overrides
            (read-metadata-overrides metadata-overrides-file))
          (rejected-releases
            (read-rejected-releases rejected-releases-file))
          (records nil)
+         (unreadable-tags nil)
          (warnings nil)
          (release-policies nil))
     (dolist (local-repo local-repos)
@@ -876,14 +903,16 @@
       ;; local validation behavior.
       (push (clean-local-pipeline-record local-repo) records))
     (when org
-      (multiple-value-bind (github-records github-warnings github-policies)
+      (multiple-value-bind (github-records github-warnings github-policies unreadable)
           (scan-github-organization
            org
+           :verified-paths (unless force-recheck (verified-release-paths previous-records))
            :include-default-branch include-default-branch
            :include-archived include-archived
            :include-forks include-forks
            :jobs jobs)
-        (setf release-policies github-policies
+        (setf unreadable-tags unreadable
+              release-policies github-policies
               records (append github-records records)
               warnings (append github-warnings warnings))))
     (setf records
@@ -896,28 +925,30 @@
         (read-prior-gate-results output)
       (when state-warning
         (push state-warning warnings))
-      (multiple-value-bind (accepted tasks failures rejected)
-          (classify-pipeline-records
-           (nreverse records) previous-map rejected-releases
-           generated-at generation backends
-           :platform platform
-           :retry-task-ids prior-retry-tasks
-           :prior-results prior-results
-           :observations-map (observation-map prior-observations)
-           :force-recheck force-recheck :backfill backfill
-           :backfill-limit backfill-limit :retry-failed retry-failed)
-        (let* ((policy (pipeline-policy-json generation platform backends))
-               (rejected-task-ids
-                 (sorted-string-hash-keys rejected-releases))
-               (payload (plan-payload-json
-                         generated-at org policy accepted tasks failures rejected
-                         (sorted-warning-plists (nreverse warnings))
-                         prior-results (current-source-head)
-                         prior-retry-tasks prior-observations
-                         rejected-task-ids
-                         (make-default-selection-context
-                          output release-policies :github-scan org))))
-          (add-plan-id payload))))))
+      (let* ((observations (observation-map prior-observations))
+             (source-failures (unreadable-source-failures
+                               unreadable-tags previous-map rejected-releases observations))
+             (selection (make-default-selection-context
+                         output release-policies :github-scan org :previous-index previous-index)))
+        (multiple-value-bind (accepted tasks failures rejected)
+            (classify-pipeline-records
+             (nreverse records) previous-map rejected-releases
+             generated-at generation backends
+             :platform platform
+             :retry-task-ids prior-retry-tasks
+             :prior-results prior-results
+             :observations-map observations
+             :source-failures source-failures
+             :force-recheck force-recheck :backfill backfill
+             :backfill-limit backfill-limit :retry-failed retry-failed)
+          (multiple-value-bind (all-rejected rejected-task-ids)
+              (include-observed-rejections rejected prior-observations rejected-releases)
+            (add-plan-id
+             (plan-payload-json
+              generated-at org (pipeline-policy-json generation platform backends)
+              accepted tasks failures all-rejected (sorted-warning-plists (nreverse warnings))
+              prior-results (current-source-head) prior-retry-tasks prior-observations
+              rejected-task-ids selection))))))))
 
 (defun write-pipeline-plan (path &rest args)
   (let ((plan (apply #'collect-pipeline-scan args)))
@@ -946,23 +977,6 @@
     (cons :object
           (append (list (cons key id))
                   (cdr payload)))))
-
-(defun image-repository-reference (image)
-  (let ((at (position #\@ image :from-end t)))
-    (if at
-        (subseq image 0 at)
-        (let ((colon (position #\: image :from-end t))
-              (slash (position #\/ image :from-end t)))
-          (if (and colon (or (null slash) (> colon slash)))
-              (subseq image 0 colon)
-              image)))))
-
-(defun immutable-image-reference (image digest)
-  (unless (and (stringp image) (stringp digest)
-               (string-prefix-p "sha256:" digest))
-    (pipeline-error "cannot create immutable image reference from ~S and ~S"
-                    image digest))
-  (format nil "~A@~A" (image-repository-reference image) digest))
 
 (defun pipeline-task-from-json (task)
   (let ((record-json (json-ref task "record")))
@@ -1063,6 +1077,7 @@
                     :observation
                     (observation-from-task updated-task observed-digest)))))
       (index-gate-error (condition)
+        (setf observed-digest (or observed-digest (gate-error-digest condition)))
         (list :status :failed
               :failure (task-failure-record
                         task
@@ -2547,6 +2562,8 @@
                  (remove-if-not
                   (lambda (task-id)
                     (or (gethash task-id plan-task-map)
+                        (find task-id state-observations
+                              :key (lambda (o) (json-ref o "task_id")) :test #'equal)
                         (member task-id accepted
                                 :key #'record-cache-key :test #'string=)))
                   (sorted-string-hash-keys retry-map)))

@@ -168,7 +168,9 @@
       (#\Return (write-string "\\r" out))
       (#\Tab (write-string "\\t" out))
       (otherwise
-       (write-char char out))))
+       (if (< (char-code char) 32)
+           (format out "\\u~4,'0X" (char-code char))
+           (write-char char out)))))
   (write-char #\" out))
 
 (defun %write-json-value (value out indent level)

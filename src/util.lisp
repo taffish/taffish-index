@@ -149,10 +149,13 @@
                   omitted
                   (subseq clean (- (length clean) tail-length)))))))
 
-(defun curl-args (url &key token github-json)
+(defun curl-args (url &key token github-json (fail-on-http t))
   (append
-   (list "--fail" "--silent" "--show-error" "--location"
-         "--retry" "3" "--retry-delay" "2")
+   (when fail-on-http (list "--fail"))
+   (list "--silent" "--show-error" "--location"
+         "--connect-timeout" "10" "--max-time" "45"
+         "--retry" "3" "--retry-delay" "2" "--retry-max-time" "90"
+         "--write-out" (format nil "~%%{http_code}"))
    (when github-json
      (list "--header" "Accept: application/vnd.github+json"
            "--header" "X-GitHub-Api-Version: 2022-11-28"))
@@ -160,17 +163,34 @@
      (list "--header" (format nil "Authorization: Bearer ~A" token)))
    (list url)))
 
-(defun curl-text (url &key token github-json allow-fail)
-  (multiple-value-bind (out err code)
+(defun curl-text-status (url &key token github-json (fail-on-http t))
+  "Return a successful GET body and the final HTTP status. Never log headers or error bodies."
+  (multiple-value-bind (out _err code)
       (run-program-string "curl"
-                          (curl-args url :token token :github-json github-json)
+                          (curl-args url :token token :github-json github-json
+                                         :fail-on-http fail-on-http)
                           :ignore-error-status t)
+    (declare (ignore _err))
+    (let* ((separator (position #\Newline (or out "") :from-end t))
+           (suffix (and separator (subseq out (1+ separator))))
+           (status (and suffix (= (length suffix) 3) (every #'digit-char-p suffix)
+                        (parse-integer suffix))))
+      ;; --fail suppresses error bodies and returns 22 for an HTTP error.
+      ;; A transport error must never be mistaken for an ordinary 404.
+      (unless (or (eql code 0)
+                  (and fail-on-http (eql code 22) status (<= 400 status 599)))
+        (error "GitHub transport failed (curl exit ~A): ~A" code url))
+      (unless (and status (<= 100 status 599))
+        (error "GitHub returned no valid HTTP status: ~A" url))
+      (values (when (= status 200) (subseq out 0 separator)) status))))
+
+(defun curl-text (url &key token github-json allow-fail)
+  (multiple-value-bind (body status)
+      (curl-text-status url :token token :github-json github-json)
     (cond
-      ((and (integerp code) (= code 0))
-       out)
-      (allow-fail nil)
-      (t
-       (error "curl failed (~A): ~A~%~A" code url err)))))
+      ((= status 200) body)
+      ((eql status allow-fail) nil)
+      (t (error "GitHub HTTP ~A: ~A" status url)))))
 
 (defun preview-string (string &optional (limit 300))
   (let ((clean (or string "")))
