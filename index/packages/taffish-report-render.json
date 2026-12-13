@@ -1,8 +1,8 @@
 {
   "name": "taffish-report-render",
-  "latest": "0.4.1-r1",
-  "recent_version": "0.4.1-r1",
-  "recent_at": "2026-09-29T09:51:05Z",
+  "latest": "0.5.0-r1",
+  "recent_version": "0.5.0-r1",
+  "recent_at": "2026-12-13T11:38:02Z",
   "repository_url": "https://github.com/taffish/taffish-report-render",
   "command": {
     "name": "taf-taffish-report-render"
@@ -1239,6 +1239,175 @@
         "ref": "v0.4.1-r1",
         "commit": "a5e485ba79932c79420b53f79dae106231fec773",
         "html_url": "https://github.com/taffish/taffish-report-render/tree/v0.4.1-r1"
+      }
+    },
+    "0.5.0-r1": {
+      "name": "taffish-report-render",
+      "kind": "tool",
+      "version": "0.5.0",
+      "release": 1,
+      "version_id": "0.5.0-r1",
+      "tag": "v0.5.0-r1",
+      "published_at": "2026-12-13T11:38:02Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/taffish-report-render",
+      "repository_slug": "taffish/taffish-report-render",
+      "command": {
+        "name": "taf-taffish-report-render"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": false
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "reporting",
+        "categories": [
+          "reporting",
+          "visualization",
+          "reproducibility",
+          "quality-control"
+        ],
+        "keywords": [
+          "taffish",
+          "scientific-report",
+          "standalone-html",
+          "toml",
+          "bilingual",
+          "responsive"
+        ],
+        "summary": "Compile structured local scientific results into standalone multilingual HTML reports with optional presentations and isolated editions.",
+        "description": "Compile structured local scientific results into standalone multilingual HTML reports with optional presentations and isolated editions."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/taffish-report-render:0.5.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.5.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:57ffc65c8c2bd9c3825867dd619526ccc587936a3b735b1b74811ada1c013fe9",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:d0485311012fd98a4ef001f2dd2bd1115b46e24d7892d69de89398638fc145cd",
+          "linux/arm64": "sha256:ea9b4ad52cfa613aa9e1dee370c1c6cd397431f2ef581a195d0b5384422d5715"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 60,
+        "exist": [
+          "report-render",
+          "python3",
+          "bash"
+        ],
+        "test": [
+          "version=$(report-render --version 2>&1) && test \"$version\" = 'taffish-report-render 0.5.0-r1'",
+          "python3 -c 'from pathlib import Path; from taffish_report_render.cli import mime_type_for_path; expected={\".png\":\"image/png\",\".jpg\":\"image/jpeg\",\".jpeg\":\"image/jpeg\",\".webp\":\"image/webp\",\".svg\":\"image/svg+xml\"}; assert all(mime_type_for_path(Path(\"figure\"+suffix)) == mime for suffix,mime in expected.items())'",
+          "report-render components | grep -F native_subreport >/dev/null",
+          "report-render components | grep -F native_subreport_collection >/dev/null",
+          "report-render components | grep -F structure_viewer >/dev/null",
+          "report-render components | grep -F tree_viewer >/dev/null",
+          "report-render components | grep -F sequence_alignment >/dev/null",
+          "report-render components | grep -F genome_browser >/dev/null",
+          "report-render schema | grep -F '\"native_subreport_collection\"' >/dev/null",
+          "report-render schema | grep -F '\"structure_viewer\"' >/dev/null",
+          "report-render schema | grep -F '\"tree_viewer\"' >/dev/null",
+          "report-render schema | grep -F '\"sequence_alignment\"' >/dev/null",
+          "report-render schema | grep -F '\"genome_browser\"' >/dev/null",
+          "report-render schema | grep -F '\"media_image_ratio\"' >/dev/null",
+          "report-render schema | grep -F '\"media_note_layout\"' >/dev/null",
+          "report-render schema | grep -F '\"note_items\"' >/dev/null",
+          "report-render schema | grep -F '\"boundary\"' >/dev/null",
+          "set -eu; tmp=\"$(mktemp -d)\"; report-render new --outdir \"$tmp/example\" --force >/dev/null; report-render render --spec \"$tmp/example/report.toml\" --root \"$tmp/example\" --out \"$tmp/example/04_reports/report.html\" --force --validate >/dev/null; test -s \"$tmp/example/04_reports/report.html\"; grep -F 'data-template=\"taffish-flow-report\"' \"$tmp/example/04_reports/report.html\" >/dev/null",
+          "python3 /opt/taffish-report-render/tests/toc-offline-smoke.py",
+          "python3 /opt/taffish-report-render/tests/image-offline-smoke.py",
+          "python3 /opt/taffish-report-render/tests/cli-help-smoke.py",
+          "python3 /opt/taffish-report-render/tests/presentation-offline-smoke.py"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-13T11:48:55Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-13T11:49:05Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "728e98b2c810922b65ed192b286fcedbff8a8cbc",
+            "image_digest": "sha256:57ffc65c8c2bd9c3825867dd619526ccc587936a3b735b1b74811ada1c013fe9",
+            "smoke_sha256": "f78476249a61eb6f2651958fdb1e66d1de84971a8f258e5a4ea0e9d54e93e639",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-13T11:48:55Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "728e98b2c810922b65ed192b286fcedbff8a8cbc",
+            "image_digest": "sha256:57ffc65c8c2bd9c3825867dd619526ccc587936a3b735b1b74811ada1c013fe9",
+            "smoke_sha256": "f78476249a61eb6f2651958fdb1e66d1de84971a8f258e5a4ea0e9d54e93e639",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-13T11:48:39Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "728e98b2c810922b65ed192b286fcedbff8a8cbc",
+            "image_digest": "sha256:57ffc65c8c2bd9c3825867dd619526ccc587936a3b735b1b74811ada1c013fe9",
+            "smoke_sha256": "f78476249a61eb6f2651958fdb1e66d1de84971a8f258e5a4ea0e9d54e93e639",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-13T11:41:59Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/taffish-report-render",
+        "ref": "v0.5.0-r1",
+        "commit": "728e98b2c810922b65ed192b286fcedbff8a8cbc",
+        "html_url": "https://github.com/taffish/taffish-report-render/tree/v0.5.0-r1"
       }
     }
   }
