@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-11T14:05:23Z",
+  "generated_at": "2026-12-13T01:14:36Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 634,
+    "versions": 636,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -70533,9 +70533,9 @@
     },
     "plink2": {
       "name": "plink2",
-      "latest": "2.0.0-b.1.5-r1",
-      "recent_version": "2.0.0-b.1.5-r1",
-      "recent_at": "2026-12-02T16:20:48Z",
+      "latest": "2.0.0-b.1.6-r1",
+      "recent_version": "2.0.0-b.1.6-r1",
+      "recent_at": "2026-12-11T16:04:53Z",
       "repository_url": "https://github.com/taffish/plink2",
       "command": {
         "name": "taf-plink2"
@@ -72393,6 +72393,204 @@
             "repository": "chrchang/plink-ng",
             "release_url": "https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-b.1.5",
             "version": "2.0.0-b.1.5",
+            "license": "GPL-3.0-or-later for PLINK 2.0, ldsc and mtag; LGPL-3.0-or-later for include libraries and vcf_subset; bundled SIMDe/libdeflate/zstd/QD components retain their upstream licenses",
+            "citation": "Chang CC, Chow CC, Tellier LCAM, Vattikuti S, Purcell SM, Lee JJ. Second-generation PLINK: rising to the challenge of larger and richer datasets. GigaScience. 2015;4:7.",
+            "doi": "10.1186/s13742-015-0047-8",
+            "pmid": "25722852"
+          }
+        },
+        "2.0.0-b.1.6-r1": {
+          "name": "plink2",
+          "kind": "tool",
+          "version": "2.0.0-b.1.6",
+          "release": 1,
+          "version_id": "2.0.0-b.1.6-r1",
+          "tag": "v2.0.0-b.1.6-r1",
+          "published_at": "2026-12-11T16:04:53Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/plink2",
+          "repository_slug": "taffish/plink2",
+          "command": {
+            "name": "taf-plink2"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genomics",
+            "categories": [
+              "genomics",
+              "gwas",
+              "population-genetics",
+              "variant",
+              "genotype"
+            ],
+            "keywords": [
+              "plink 2.0",
+              "plink2",
+              "gwas",
+              "pgen",
+              "vcf",
+              "bgen",
+              "genotype",
+              "association",
+              "population genetics"
+            ],
+            "summary": "PLINK 2.0 beta 1.6 command-line runtime for genotype data management, statistics, GWAS, PGEN workflows, VCF subsetting and bundled LD-score/MTAG utilities.",
+            "description": "PLINK 2.0 beta 1.6 command-line runtime for genotype data management, statistics, GWAS, PGEN workflows, VCF subsetting and bundled LD-score/MTAG utilities."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/plink2:2.0.0-b.1.6-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.0.0-b.1.6-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:df013301debc22c527e6fb1bf86bbce55356020b38db21ebb22d989df68d10ee",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:414ed68f34dd630431ae1438126b8655954293e21141cdec5491ff84732f5bb4",
+              "linux/arm64": "sha256:12c10728b434601ee5a5ca4e89d73c57d7502507ceaabd56f77b05b0ba70026f"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "plink2",
+              "vcf_subset",
+              "ldsc",
+              "mtag",
+              "pgen_compress",
+              "plink2-resources",
+              "plink2-smoke",
+              "python3",
+              "curl",
+              "gzip",
+              "awk",
+              "grep",
+              "sed",
+              "ldd",
+              "sh",
+              "bash",
+              "tail",
+              "cmp"
+            ],
+            "test": [
+              "plink2-smoke identity",
+              "plink2-smoke interface",
+              "plink2-smoke linkage",
+              "plink2-smoke core",
+              "plink2-smoke multiallelic",
+              "plink2-smoke subset",
+              "plink2-smoke errors",
+              "plink2-smoke adjust",
+              "plink2-smoke read-freq",
+              "plink2-smoke update-map",
+              "plink2-smoke mendel",
+              "plink2-smoke compress",
+              "plink2-smoke beta-merge",
+              "plink2-smoke ldsc",
+              "plink2-smoke mtag",
+              "plink2-smoke resources",
+              "plink2-smoke beta-missing",
+              "plink2-smoke beta-contigs",
+              "plink2-smoke beta-import",
+              "plink2-smoke beta-meta"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-13T01:19:46Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-13T01:20:06Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e86fb06146e326b5348576fdaf4130f1c4084443",
+                "image_digest": "sha256:df013301debc22c527e6fb1bf86bbce55356020b38db21ebb22d989df68d10ee",
+                "smoke_sha256": "feef4af7136db20244d94948d04c9c47ad714da15a0f35a7a876b39ce58e4839",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-13T01:19:46Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e86fb06146e326b5348576fdaf4130f1c4084443",
+                "image_digest": "sha256:df013301debc22c527e6fb1bf86bbce55356020b38db21ebb22d989df68d10ee",
+                "smoke_sha256": "feef4af7136db20244d94948d04c9c47ad714da15a0f35a7a876b39ce58e4839",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-13T01:19:47Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e86fb06146e326b5348576fdaf4130f1c4084443",
+                "image_digest": "sha256:df013301debc22c527e6fb1bf86bbce55356020b38db21ebb22d989df68d10ee",
+                "smoke_sha256": "feef4af7136db20244d94948d04c9c47ad714da15a0f35a7a876b39ce58e4839",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-13T01:14:36Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/plink2",
+            "ref": "v2.0.0-b.1.6-r1",
+            "commit": "e86fb06146e326b5348576fdaf4130f1c4084443",
+            "html_url": "https://github.com/taffish/plink2/tree/v2.0.0-b.1.6-r1"
+          },
+          "upstream": {
+            "name": "PLINK 2.0",
+            "type": "github",
+            "homepage": "https://www.cog-genomics.org/plink/2.0/",
+            "repository": "chrchang/plink-ng",
+            "release_url": "https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-b.1.6",
+            "version": "2.0.0-b.1.6",
             "license": "GPL-3.0-or-later for PLINK 2.0, ldsc and mtag; LGPL-3.0-or-later for include libraries and vcf_subset; bundled SIMDe/libdeflate/zstd/QD components retain their upstream licenses",
             "citation": "Chang CC, Chow CC, Tellier LCAM, Vattikuti S, Purcell SM, Lee JJ. Second-generation PLINK: rising to the challenge of larger and richer datasets. GigaScience. 2015;4:7.",
             "doi": "10.1186/s13742-015-0047-8",
@@ -76653,9 +76851,9 @@
     },
     "qupath": {
       "name": "qupath",
-      "latest": "0.7.0-r1",
-      "recent_version": "0.7.0-r1",
-      "recent_at": "2026-08-21T16:10:13Z",
+      "latest": "0.7.1-r1",
+      "recent_version": "0.7.1-r1",
+      "recent_at": "2026-12-12T16:21:10Z",
       "repository_url": "https://github.com/taffish/qupath",
       "command": {
         "name": "taf-qupath"
@@ -76841,6 +77039,196 @@
             "repository": "qupath/qupath",
             "release_url": "https://github.com/qupath/qupath/releases/tag/v0.7.0",
             "version": "0.7.0",
+            "license": "GPL-3.0-or-later",
+            "citation": "Bankhead P, Loughrey MB, Fernandez JA, et al. QuPath: Open source software for digital pathology image analysis. Scientific Reports 7, 16878 (2017).",
+            "doi": "10.1038/s41598-017-17204-5"
+          }
+        },
+        "0.7.1-r1": {
+          "name": "qupath",
+          "kind": "tool",
+          "version": "0.7.1",
+          "release": 1,
+          "version_id": "0.7.1-r1",
+          "tag": "v0.7.1-r1",
+          "published_at": "2026-12-12T16:21:10Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/qupath",
+          "repository_slug": "taffish/qupath",
+          "command": {
+            "name": "taf-qupath"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "bioimaging",
+            "categories": [
+              "bioimaging",
+              "digital-pathology",
+              "microscopy",
+              "image-analysis",
+              "visualization"
+            ],
+            "keywords": [
+              "qupath",
+              "digital pathology",
+              "whole slide imaging",
+              "microscopy",
+              "bio-formats",
+              "openslide",
+              "ome-tiff",
+              "ome-zarr",
+              "groovy",
+              "novnc"
+            ],
+            "summary": "QuPath 0.7.1 digital pathology and bioimage analysis, including headless scripting and OME conversion plus a browser-accessible desktop GUI.",
+            "description": "QuPath 0.7.1 digital pathology and bioimage analysis, including headless scripting and OME conversion plus a browser-accessible desktop GUI."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/qupath:0.7.1-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.7.1-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:f84cce6f63aac8749c3aef8df9018c793eb88a7e18f28f1b9a10278eefb2ad0b",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:ae66eb579e0777139c90d645053c23fab84a5d4c918304b8b69cb4497b3c7b4f"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "QuPath",
+              "qupath-gui",
+              "qupath-smoke",
+              "Xvfb",
+              "x11vnc",
+              "xdotool",
+              "websockify",
+              "openbox",
+              "xprop",
+              "xwininfo",
+              "xdpyinfo",
+              "qupath-resources",
+              "dbus-run-session",
+              "python3",
+              "curl",
+              "timeout",
+              "pgrep",
+              "grep",
+              "awk",
+              "cut",
+              "find",
+              "tail",
+              "sha256sum",
+              "od",
+              "tr",
+              "ldd"
+            ],
+            "test": [
+              "qupath-smoke identity",
+              "qupath-smoke core",
+              "qupath-smoke gui",
+              "qupath-smoke gui-interrupt",
+              "qupath-smoke errors",
+              "qupath-smoke resources"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-13T01:19:46Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-13T01:20:06Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "3fde4d67249520764b6cb87ad7c43fb11bbbfc95",
+                "image_digest": "sha256:f84cce6f63aac8749c3aef8df9018c793eb88a7e18f28f1b9a10278eefb2ad0b",
+                "smoke_sha256": "40e31452455a044b34716f41516c0cf6b83fa3967e49dc97307c3ead14c85645",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-13T01:19:46Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "3fde4d67249520764b6cb87ad7c43fb11bbbfc95",
+                "image_digest": "sha256:f84cce6f63aac8749c3aef8df9018c793eb88a7e18f28f1b9a10278eefb2ad0b",
+                "smoke_sha256": "40e31452455a044b34716f41516c0cf6b83fa3967e49dc97307c3ead14c85645",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-13T01:19:47Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "3fde4d67249520764b6cb87ad7c43fb11bbbfc95",
+                "image_digest": "sha256:f84cce6f63aac8749c3aef8df9018c793eb88a7e18f28f1b9a10278eefb2ad0b",
+                "smoke_sha256": "40e31452455a044b34716f41516c0cf6b83fa3967e49dc97307c3ead14c85645",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-13T01:14:36Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/qupath",
+            "ref": "v0.7.1-r1",
+            "commit": "3fde4d67249520764b6cb87ad7c43fb11bbbfc95",
+            "html_url": "https://github.com/taffish/qupath/tree/v0.7.1-r1"
+          },
+          "upstream": {
+            "name": "QuPath",
+            "type": "github",
+            "homepage": "https://qupath.github.io/",
+            "repository": "qupath/qupath",
+            "release_url": "https://github.com/qupath/qupath/releases/tag/v0.7.1",
+            "version": "0.7.1",
             "license": "GPL-3.0-or-later",
             "citation": "Bankhead P, Loughrey MB, Fernandez JA, et al. QuPath: Open source software for digital pathology image analysis. Scientific Reports 7, 16878 (2017).",
             "doi": "10.1038/s41598-017-17204-5"
@@ -114123,7 +114511,7 @@
     },
     "taf-plink2": {
       "package": "plink2",
-      "version": "2.0.0-b.1.5-r1"
+      "version": "2.0.0-b.1.6-r1"
     },
     "taf-plip": {
       "package": "plip",
@@ -114183,7 +114571,7 @@
     },
     "taf-qupath": {
       "package": "qupath",
-      "version": "0.7.0-r1"
+      "version": "0.7.1-r1"
     },
     "taf-racon": {
       "package": "racon",
