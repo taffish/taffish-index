@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-13T11:41:59Z",
+  "generated_at": "2026-12-14T06:06:42Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 637,
+    "versions": 642,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -26627,9 +26627,9 @@
     },
     "drep": {
       "name": "drep",
-      "latest": "4.0.6-r1",
-      "recent_version": "4.0.6-r1",
-      "recent_at": "2026-12-03T16:10:36Z",
+      "latest": "4.0.7-r1",
+      "recent_version": "4.0.7-r1",
+      "recent_at": "2026-12-14T04:13:57Z",
       "repository_url": "https://github.com/taffish/drep",
       "command": {
         "name": "taf-drep"
@@ -27389,6 +27389,202 @@
             "repository": "MrOlm/drep",
             "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.6",
             "version": "4.0.6",
+            "license": "MIT",
+            "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
+            "doi": "10.1038/ismej.2017.126",
+            "pmid": "28742071"
+          }
+        },
+        "4.0.7-r1": {
+          "name": "drep",
+          "kind": "tool",
+          "version": "4.0.7",
+          "release": 1,
+          "version_id": "4.0.7-r1",
+          "tag": "v4.0.7-r1",
+          "published_at": "2026-12-14T04:13:57Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/drep",
+          "repository_slug": "taffish/drep",
+          "command": {
+            "name": "taf-drep"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "mag",
+              "genome-dereplication",
+              "comparative-genomics",
+              "ani"
+            ],
+            "keywords": [
+              "drep",
+              "mag",
+              "dereplication",
+              "ani",
+              "skani",
+              "mash",
+              "mummer",
+              "fastani",
+              "prodigal",
+              "genome-quality",
+              "plasmid"
+            ],
+            "summary": "Unmodified dRep 4.0.7 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables.",
+            "description": "Unmodified dRep 4.0.7 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/drep:4.0.7-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "4.0.7-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:9dc13a13156e142be54434ebac293d8908de78ed5d134457c75f656f7795ea98",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:bde7c1d581ba71edcd9fb96acaffefd3ee380981a565d011c57b8d568372eb9d",
+              "linux/arm64": "sha256:eace2a69bae7d4631981ad27b24e46046bc6401040d61ac81891a32cef2beb7d"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "dRep",
+              "parse_stb.py",
+              "ScaffoldLevel_dRep.py",
+              "drep-smoke",
+              "python",
+              "python3",
+              "skani",
+              "mash",
+              "nucmer",
+              "delta-filter",
+              "show-coords",
+              "fastANI",
+              "prodigal",
+              "sh",
+              "bash",
+              "perl"
+            ],
+            "test": [
+              "drep-smoke identity",
+              "drep-smoke interface",
+              "drep-smoke dependencies",
+              "drep-smoke default",
+              "drep-smoke animf",
+              "drep-smoke anin",
+              "drep-smoke fastani",
+              "drep-smoke quality-csv",
+              "drep-smoke checkm1-table",
+              "drep-smoke checkm2-table",
+              "drep-smoke bypass",
+              "drep-smoke helpers",
+              "drep-smoke plasmid",
+              "drep-smoke missing-quality",
+              "drep-smoke filename-safety",
+              "drep-smoke input-diagnostics",
+              "drep-smoke zero-thresholds",
+              "drep-smoke winner-summary"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:27Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:26Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "43fcf802a62e01987658fdf19155474f3d7e03e2",
+                "image_digest": "sha256:9dc13a13156e142be54434ebac293d8908de78ed5d134457c75f656f7795ea98",
+                "smoke_sha256": "05b3689330258867e6cf0ec5a124646d977bce8133fc8c629f25d5bb2ec13dd0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:27Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "43fcf802a62e01987658fdf19155474f3d7e03e2",
+                "image_digest": "sha256:9dc13a13156e142be54434ebac293d8908de78ed5d134457c75f656f7795ea98",
+                "smoke_sha256": "05b3689330258867e6cf0ec5a124646d977bce8133fc8c629f25d5bb2ec13dd0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:25Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "43fcf802a62e01987658fdf19155474f3d7e03e2",
+                "image_digest": "sha256:9dc13a13156e142be54434ebac293d8908de78ed5d134457c75f656f7795ea98",
+                "smoke_sha256": "05b3689330258867e6cf0ec5a124646d977bce8133fc8c629f25d5bb2ec13dd0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:06:42Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/drep",
+            "ref": "v4.0.7-r1",
+            "commit": "43fcf802a62e01987658fdf19155474f3d7e03e2",
+            "html_url": "https://github.com/taffish/drep/tree/v4.0.7-r1"
+          },
+          "upstream": {
+            "name": "dRep",
+            "type": "github",
+            "homepage": "https://drep.readthedocs.io/",
+            "repository": "MrOlm/drep",
+            "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.7",
+            "version": "4.0.7",
             "license": "MIT",
             "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
             "doi": "10.1038/ismej.2017.126",
@@ -32529,9 +32725,9 @@
     },
     "foldseek": {
       "name": "foldseek",
-      "latest": "10-r2",
-      "recent_version": "10-r2",
-      "recent_at": "2026-05-19T07:38:30Z",
+      "latest": "11-r1",
+      "recent_version": "11-r1",
+      "recent_at": "2026-12-14T04:14:26Z",
       "repository_url": "https://github.com/taffish/foldseek",
       "command": {
         "name": "taf-foldseek"
@@ -32895,6 +33091,191 @@
             "license": "GPL-3.0",
             "citation": "van Kempen et al. 2023; Barrio-Hernandez et al. 2023; Kim et al. 2024",
             "doi": "10.1038/s41587-023-01773-0; 10.1038/s41586-023-06510-w; 10.1101/2024.04.14.589414"
+          }
+        },
+        "11-r1": {
+          "name": "foldseek",
+          "kind": "tool",
+          "version": "11",
+          "release": 1,
+          "version_id": "11-r1",
+          "tag": "v11-r1",
+          "published_at": "2026-12-14T04:14:26Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/foldseek",
+          "repository_slug": "taffish/foldseek",
+          "command": {
+            "name": "taf-foldseek"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "structure-search",
+            "categories": [
+              "structure-search",
+              "protein-structure",
+              "clustering",
+              "multimer",
+              "structural-biology"
+            ],
+            "keywords": [
+              "foldseek",
+              "protein-structure",
+              "structure-search",
+              "pdb",
+              "mmcif",
+              "3di",
+              "tm-score",
+              "easy-search",
+              "easy-cluster",
+              "multimer"
+            ],
+            "summary": "Fast protein structure search, clustering, and multimer comparison for PDB/mmCIF structure datasets.",
+            "description": "Fast protein structure search, clustering, and multimer comparison for PDB/mmCIF structure datasets."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/foldseek:11-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "11-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:bc740624329ccf88a95c972348491978915fde819258894fc66c62651729d802",
+              "linux/arm64": "sha256:c3cfb94e3c9ad5d1190dd76308eeae6139f8a684ea0f2fc8d20b03c38f7a094e"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "foldseek",
+              "bash",
+              "gawk",
+              "awk",
+              "grep",
+              "curl",
+              "wget",
+              "xargs",
+              "tar",
+              "gzip",
+              "sort",
+              "paste",
+              "mv",
+              "python3",
+              "foldseek-resource"
+            ],
+            "test": [
+              "foldseek version > /tmp/foldseek-version && test \"$(cat /tmp/foldseek-version)\" = 'b853a934220a12e4a1815dbc7640b88dc9f17c75' && test \"$(wc -c < /tmp/foldseek-version)\" -eq 41",
+              "foldseek-resource --help",
+              "foldseek-resource --version",
+              "python3 -B /opt/foldseek/smoke.py help",
+              "python3 -B /opt/foldseek/smoke.py search",
+              "python3 -B /opt/foldseek/smoke.py cluster",
+              "python3 -B /opt/foldseek/smoke.py rbh",
+              "python3 -B /opt/foldseek/smoke.py database",
+              "python3 -B /opt/foldseek/smoke.py html",
+              "python3 -B /opt/foldseek/smoke.py resource"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:27Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:26Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+                "image_digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+                "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:27Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+                "image_digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+                "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:25Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+                "image_digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+                "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:06:42Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/foldseek",
+            "ref": "v11-r1",
+            "commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+            "html_url": "https://github.com/taffish/foldseek/tree/v11-r1"
+          },
+          "upstream": {
+            "name": "Foldseek",
+            "type": "github",
+            "homepage": "https://github.com/steineggerlab/foldseek",
+            "repository": "steineggerlab/foldseek",
+            "release_url": "https://github.com/steineggerlab/foldseek/releases/tag/11-b853a93",
+            "version": "11-b853a93",
+            "license": "GPL-3.0",
+            "citation": "van Kempen et al. 2023; Barrio-Hernandez et al. 2023; Kim et al. 2025; Reifenrath et al. 2026; Strom et al. 2026; Jang et al. 2026",
+            "doi": "10.1038/s41587-023-01773-0; 10.1038/s41586-023-06510-w; 10.1038/s41592-025-02593-7; 10.1038/s41592-026-03249-w; 10.64898/2026.08.24.746585; 10.64898/2026.03.17.712308"
           }
         }
       }
@@ -47847,9 +48228,9 @@
     },
     "kraken2": {
       "name": "kraken2",
-      "latest": "2.17.1-r1",
-      "recent_version": "2.17.1-r1",
-      "recent_at": "2026-06-06T02:30:42Z",
+      "latest": "2.17.2-r1",
+      "recent_version": "2.17.2-r1",
+      "recent_at": "2026-12-13T17:00:45Z",
       "repository_url": "https://github.com/taffish/kraken2",
       "command": {
         "name": "taf-kraken2"
@@ -48045,6 +48426,203 @@
             "repository": "DerrickWood/kraken2",
             "release_url": "https://github.com/DerrickWood/kraken2/releases/tag/v2.17.1",
             "version": "2.17.1",
+            "license": "MIT",
+            "citation": "Wood et al. 2019",
+            "doi": "10.1186/s13059-019-1891-0",
+            "pmid": "31779668"
+          }
+        },
+        "2.17.2-r1": {
+          "name": "kraken2",
+          "kind": "tool",
+          "version": "2.17.2",
+          "release": 1,
+          "version_id": "2.17.2-r1",
+          "tag": "v2.17.2-r1",
+          "published_at": "2026-12-13T17:00:45Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/kraken2",
+          "repository_slug": "taffish/kraken2",
+          "command": {
+            "name": "taf-kraken2"
+          },
+          "runtime": {
+            "pipe": false,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "taxonomy-classification",
+              "sequence-analysis",
+              "microbiome",
+              "kmer"
+            ],
+            "keywords": [
+              "kraken2",
+              "kraken",
+              "k2",
+              "taxonomic-classification",
+              "metagenomics",
+              "microbiome",
+              "k-mer",
+              "minimizer",
+              "ncbi-taxonomy",
+              "database"
+            ],
+            "summary": "Kraken 2.17.2 runtime for taxonomic classification of sequencing reads against user-provided Kraken 2 databases.",
+            "description": "Kraken 2.17.2 runtime for taxonomic classification of sequencing reads against user-provided Kraken 2 databases."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/kraken2:2.17.2-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.17.2-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:ed9f25c40148da4a648edc0a72fb22dab259fcda538687d3b21bf0b22ae4b76c",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:7e1d9943c806968f90e329704cb6a44e507286ae5fbe7cc8c5e34df5f721be09",
+              "linux/arm64": "sha256:3215ca2a0cfe774cd834ced36a81065543c2e15580bdb4c14b8b97ffa62e8a4b"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "kraken2",
+              "kraken2-build",
+              "kraken2-inspect",
+              "k2",
+              "kraken2-db",
+              "merge",
+              "classify",
+              "build_db",
+              "estimate_capacity",
+              "dump_table",
+              "lookup_accession_numbers",
+              "k2mask",
+              "blast_to_fasta",
+              "python3",
+              "perl",
+              "bash",
+              "wget",
+              "rsync",
+              "gzip",
+              "bzip2",
+              "xz",
+              "tar",
+              "find",
+              "xargs",
+              "sed",
+              "grep",
+              "awk",
+              "segmasker",
+              "dustmasker"
+            ],
+            "test": [
+              "python3 -IB /opt/kraken2/smoke.py identity",
+              "python3 -IB /opt/kraken2/smoke.py tools",
+              "python3 -IB /opt/kraken2/smoke.py files",
+              "python3 -IB /opt/kraken2/smoke.py inspect",
+              "python3 -IB /opt/kraken2/smoke.py compressed",
+              "python3 -IB /opt/kraken2/smoke.py merge",
+              "python3 -IB /opt/kraken2/smoke.py resources"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:27Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:26Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "24023b32a4e36a981e3ff35e6a8fb3a545ea91ca",
+                "image_digest": "sha256:ed9f25c40148da4a648edc0a72fb22dab259fcda538687d3b21bf0b22ae4b76c",
+                "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:27Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "24023b32a4e36a981e3ff35e6a8fb3a545ea91ca",
+                "image_digest": "sha256:ed9f25c40148da4a648edc0a72fb22dab259fcda538687d3b21bf0b22ae4b76c",
+                "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:25Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "24023b32a4e36a981e3ff35e6a8fb3a545ea91ca",
+                "image_digest": "sha256:ed9f25c40148da4a648edc0a72fb22dab259fcda538687d3b21bf0b22ae4b76c",
+                "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:06:42Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/kraken2",
+            "ref": "v2.17.2-r1",
+            "commit": "24023b32a4e36a981e3ff35e6a8fb3a545ea91ca",
+            "html_url": "https://github.com/taffish/kraken2/tree/v2.17.2-r1"
+          },
+          "upstream": {
+            "name": "Kraken 2",
+            "type": "github",
+            "homepage": "https://github.com/DerrickWood/kraken2",
+            "repository": "DerrickWood/kraken2",
+            "release_url": "https://github.com/DerrickWood/kraken2/releases/tag/2.17.2",
+            "version": "2.17.2",
             "license": "MIT",
             "citation": "Wood et al. 2019",
             "doi": "10.1186/s13059-019-1891-0",
@@ -86287,9 +86865,9 @@
     },
     "salmon": {
       "name": "salmon",
-      "latest": "2.12.0-r1",
-      "recent_version": "2.12.0-r1",
-      "recent_at": "2026-11-23T16:03:31Z",
+      "latest": "2.13.0-r1",
+      "recent_version": "2.13.0-r1",
+      "recent_at": "2026-12-14T04:14:10Z",
       "repository_url": "https://github.com/taffish/salmon",
       "command": {
         "name": "taf-salmon"
@@ -87368,6 +87946,207 @@
             "repository": "COMBINE-lab/salmon",
             "release_url": "https://github.com/COMBINE-lab/salmon/releases/tag/v2.12.0",
             "version": "2.12.0",
+            "license": "BSD-3-Clause",
+            "citation": "Patro et al. 2017, Nature Methods",
+            "doi": "10.1038/nmeth.4197",
+            "pmid": "28263959"
+          }
+        },
+        "2.13.0-r1": {
+          "name": "salmon",
+          "kind": "tool",
+          "version": "2.13.0",
+          "release": 1,
+          "version_id": "2.13.0-r1",
+          "tag": "v2.13.0-r1",
+          "published_at": "2026-12-14T04:14:10Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/salmon",
+          "repository_slug": "taffish/salmon",
+          "command": {
+            "name": "taf-salmon"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "rna-seq",
+            "categories": [
+              "rna-seq",
+              "transcriptomics",
+              "quantification",
+              "alignment",
+              "indexing"
+            ],
+            "keywords": [
+              "salmon",
+              "rna-seq",
+              "transcript abundance",
+              "selective alignment",
+              "sketch",
+              "sshash",
+              "canonical k-mer",
+              "piscem",
+              "quant",
+              "quantmerge",
+              "adaptive threading",
+              "fifo",
+              "streaming"
+            ],
+            "summary": "Salmon transcript-level RNA-seq quantification with the Salmon 2 Rust CLI, index-format-v3 canonical k-mer dictionaries, selective-alignment and sketch modes, RAD workflows, mapping export, alignment-based quantification, and quantification merging.",
+            "description": "Salmon transcript-level RNA-seq quantification with the Salmon 2 Rust CLI, index-format-v3 canonical k-mer dictionaries, selective-alignment and sketch modes, RAD workflows, mapping export, alignment-based quantification, and quantification merging."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/salmon:2.13.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.13.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:672704893ea5af6394c01c467b44109be81f763e5663e2f8bbedf0c2fb6699a2",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:271fa29d869f184759c4d7e5ae4ffbe4cb1e4edda5f510d8289c3f7467398342",
+              "linux/arm64": "sha256:8eb798dc1e547775c5dd3c3c2d6461850a5cb6dc7c244db8c4026efd7009eab1"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "salmon",
+              "ldd",
+              "locale",
+              "ps",
+              "gzip",
+              "od",
+              "awk",
+              "cmp",
+              "cp",
+              "sed",
+              "find",
+              "wc",
+              "sh",
+              "mktemp",
+              "tail",
+              "mkfifo"
+            ],
+            "test": [
+              "sh /opt/salmon/share/salmon-smoke.sh interfaces",
+              "sh /opt/salmon/share/salmon-smoke.sh index",
+              "sh /opt/salmon/share/salmon-smoke.sh compatibility",
+              "sh /opt/salmon/share/salmon-smoke.sh quant",
+              "sh /opt/salmon/share/salmon-smoke.sh pool",
+              "sh /opt/salmon/share/salmon-smoke.sh sketch",
+              "sh /opt/salmon/share/salmon-smoke.sh merge",
+              "sh /opt/salmon/share/salmon-smoke.sh alevin",
+              "sh /opt/salmon/share/salmon-smoke.sh alignment",
+              "sh /opt/salmon/share/salmon-smoke.sh genome",
+              "sh /opt/salmon/share/salmon-smoke.sh accel",
+              "sh /opt/salmon/share/salmon-smoke.sh bam",
+              "sh /opt/salmon/share/salmon-smoke.sh rad",
+              "sh /opt/salmon/share/salmon-smoke.sh radv2",
+              "sh /opt/salmon/share/salmon-smoke.sh deterministic",
+              "sh /opt/salmon/share/salmon-smoke.sh skip",
+              "sh /opt/salmon/share/salmon-smoke.sh streams",
+              "sh /opt/salmon/share/salmon-smoke.sh validation",
+              "sh /opt/salmon/share/salmon-smoke.sh alignment-streams",
+              "sh /opt/salmon/share/salmon-smoke.sh release212",
+              "sh /opt/salmon/share/salmon-smoke.sh release213"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:27Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:26Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1feac16dce28238dea6bd555043689f104f538d9",
+                "image_digest": "sha256:672704893ea5af6394c01c467b44109be81f763e5663e2f8bbedf0c2fb6699a2",
+                "smoke_sha256": "568e916ea3f49a53fdf469dfd6a098d22c0e6d693d3ea9eb1dbe690fb46082a8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:27Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1feac16dce28238dea6bd555043689f104f538d9",
+                "image_digest": "sha256:672704893ea5af6394c01c467b44109be81f763e5663e2f8bbedf0c2fb6699a2",
+                "smoke_sha256": "568e916ea3f49a53fdf469dfd6a098d22c0e6d693d3ea9eb1dbe690fb46082a8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:25Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1feac16dce28238dea6bd555043689f104f538d9",
+                "image_digest": "sha256:672704893ea5af6394c01c467b44109be81f763e5663e2f8bbedf0c2fb6699a2",
+                "smoke_sha256": "568e916ea3f49a53fdf469dfd6a098d22c0e6d693d3ea9eb1dbe690fb46082a8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:06:42Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/salmon",
+            "ref": "v2.13.0-r1",
+            "commit": "1feac16dce28238dea6bd555043689f104f538d9",
+            "html_url": "https://github.com/taffish/salmon/tree/v2.13.0-r1"
+          },
+          "upstream": {
+            "name": "Salmon",
+            "type": "github",
+            "homepage": "https://combine-lab.github.io/salmon/",
+            "repository": "COMBINE-lab/salmon",
+            "release_url": "https://github.com/COMBINE-lab/salmon/releases/tag/v2.13.0",
+            "version": "2.13.0",
             "license": "BSD-3-Clause",
             "citation": "Patro et al. 2017, Nature Methods",
             "doi": "10.1038/nmeth.4197",
@@ -110823,9 +111602,9 @@
     },
     "verifybamid": {
       "name": "verifybamid",
-      "latest": "2.0.3-r1",
-      "recent_version": "2.0.3-r1",
-      "recent_at": "2026-07-30T03:33:35Z",
+      "latest": "2.1.0-r1",
+      "recent_version": "2.1.0-r1",
+      "recent_at": "2026-12-14T04:14:03Z",
       "repository_url": "https://github.com/taffish/verifybamid",
       "command": {
         "name": "taf-verifybamid"
@@ -111008,6 +111787,193 @@
             "repository": "Griffan/VerifyBamID",
             "release_url": "https://github.com/Griffan/VerifyBamID/releases/tag/v2.0.3",
             "version": "2.0.3",
+            "license": "MIT project declaration with bundled GPL-3.0-or-later, BSD, MPL-2.0, and additional source notices",
+            "citation": "Zhang F, Flickinger M, Taliun SAG, et al. Ancestry-agnostic estimation of DNA sample contamination from sequence reads. Genome Research. 2020;30(2):185-194.",
+            "doi": "10.1101/gr.246934.118"
+          }
+        },
+        "2.1.0-r1": {
+          "name": "verifybamid",
+          "kind": "tool",
+          "version": "2.1.0",
+          "release": 1,
+          "version_id": "2.1.0-r1",
+          "tag": "v2.1.0-r1",
+          "published_at": "2026-12-14T04:14:03Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/verifybamid",
+          "repository_slug": "taffish/verifybamid",
+          "command": {
+            "name": "taf-verifybamid"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "quality-control",
+            "categories": [
+              "quality-control",
+              "contamination",
+              "alignment-processing",
+              "population-genetics"
+            ],
+            "keywords": [
+              "verifybamid2",
+              "verifybamid",
+              "sample contamination",
+              "bam",
+              "cram",
+              "pileup",
+              "ancestry",
+              "svd",
+              "sequencing quality control"
+            ],
+            "summary": "VerifyBamID2 2.1.0 runtime for ancestry-aware DNA sample contamination estimation from BAM, CRAM, or pileup data.",
+            "description": "VerifyBamID2 2.1.0 runtime for ancestry-aware DNA sample contamination estimation from BAM, CRAM, or pileup data."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/verifybamid:2.1.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.1.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:9428e89ec65d105118c85d96f6716b6e80360869a4b3d491ea99d8ea3e3e0f10",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:341cf2a0f0b21787a051c376ceafd0fee11454f5084d9c96b97aa1cec8e7ae47",
+              "linux/arm64": "sha256:25e0c85ef9a6f96a6a8055c30134e6e36c4ffd71b59b24422c6d44bb22513418"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "VerifyBamID",
+              "run.plot.sh",
+              "Rscript",
+              "sh",
+              "awk",
+              "grep",
+              "ldd",
+              "mktemp",
+              "sed"
+            ],
+            "test": [
+              "grep -F 'source_sha256=4856a4b9ddd5003b3ac41113880fc09a7e0d132e8c3d962d3a62ad12263dcc0c' /opt/verifybamid/share/doc/verifybamid/source.txt >/dev/null && grep -F 'upstream_commit=d1a117e6b009fded605efe1ecc517c3948701408' /opt/verifybamid/share/doc/verifybamid/source.txt >/dev/null && grep -F 'phone_home=disabled-by-taffish-build-patch' /opt/verifybamid/share/doc/verifybamid/source.txt >/dev/null",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh identity",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh bam",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh cram",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh pileup",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh long-pileup",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh legacy-paths",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh within-ancestry",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh fix-pc",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh fix-alpha",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh known-af",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh svd",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh gram-svd",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh plot-1000g",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh plot-hgdp",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh methylation",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh long-bam",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh long-cram",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh ignore-rg",
+              "/opt/verifybamid/share/testdata/verifybamid-smoke.sh invalid-options"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:27Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:26Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "c28de27de8347c3a55408eed799d5cb3f8a74424",
+                "image_digest": "sha256:9428e89ec65d105118c85d96f6716b6e80360869a4b3d491ea99d8ea3e3e0f10",
+                "smoke_sha256": "db59066c3a68aca6163829fd1ff027336f367b5300e4fb008312c3cf44bb4c32",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:27Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "c28de27de8347c3a55408eed799d5cb3f8a74424",
+                "image_digest": "sha256:9428e89ec65d105118c85d96f6716b6e80360869a4b3d491ea99d8ea3e3e0f10",
+                "smoke_sha256": "db59066c3a68aca6163829fd1ff027336f367b5300e4fb008312c3cf44bb4c32",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-14T06:12:25Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "c28de27de8347c3a55408eed799d5cb3f8a74424",
+                "image_digest": "sha256:9428e89ec65d105118c85d96f6716b6e80360869a4b3d491ea99d8ea3e3e0f10",
+                "smoke_sha256": "db59066c3a68aca6163829fd1ff027336f367b5300e4fb008312c3cf44bb4c32",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:06:42Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/verifybamid",
+            "ref": "v2.1.0-r1",
+            "commit": "c28de27de8347c3a55408eed799d5cb3f8a74424",
+            "html_url": "https://github.com/taffish/verifybamid/tree/v2.1.0-r1"
+          },
+          "upstream": {
+            "name": "VerifyBamID2",
+            "type": "github",
+            "homepage": "https://griffan.github.io/VerifyBamID/",
+            "repository": "Griffan/VerifyBamID",
+            "release_url": "https://github.com/Griffan/VerifyBamID/releases/tag/v2.1.0",
+            "version": "2.1.0",
             "license": "MIT project declaration with bundled GPL-3.0-or-later, BSD, MPL-2.0, and additional source notices",
             "citation": "Zhang F, Flickinger M, Taliun SAG, et al. Ancestry-agnostic estimation of DNA sample contamination from sequence reads. Genome Research. 2020;30(2):185-194.",
             "doi": "10.1101/gr.246934.118"
@@ -114260,7 +115226,7 @@
     },
     "taf-drep": {
       "package": "drep",
-      "version": "4.0.6-r1"
+      "version": "4.0.7-r1"
     },
     "taf-dssp": {
       "package": "dssp",
@@ -114316,7 +115282,7 @@
     },
     "taf-foldseek": {
       "package": "foldseek",
-      "version": "10-r2"
+      "version": "11-r1"
     },
     "taf-fpocket": {
       "package": "fpocket",
@@ -114464,7 +115430,7 @@
     },
     "taf-kraken2": {
       "package": "kraken2",
-      "version": "2.17.1-r1"
+      "version": "2.17.2-r1"
     },
     "taf-krona": {
       "package": "krona",
@@ -114844,7 +115810,7 @@
     },
     "taf-salmon": {
       "package": "salmon",
-      "version": "2.12.0-r1"
+      "version": "2.13.0-r1"
     },
     "taf-samblaster": {
       "package": "samblaster",
@@ -115052,7 +116018,7 @@
     },
     "taf-verifybamid": {
       "package": "verifybamid",
-      "version": "2.0.3-r1"
+      "version": "2.1.0-r1"
     },
     "taf-verkko": {
       "package": "verkko",

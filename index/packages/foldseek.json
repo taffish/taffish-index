@@ -1,8 +1,8 @@
 {
   "name": "foldseek",
-  "latest": "10-r2",
-  "recent_version": "10-r2",
-  "recent_at": "2026-05-19T07:38:30Z",
+  "latest": "11-r1",
+  "recent_version": "11-r1",
+  "recent_at": "2026-12-14T04:14:26Z",
   "repository_url": "https://github.com/taffish/foldseek",
   "command": {
     "name": "taf-foldseek"
@@ -366,6 +366,191 @@
         "license": "GPL-3.0",
         "citation": "van Kempen et al. 2023; Barrio-Hernandez et al. 2023; Kim et al. 2024",
         "doi": "10.1038/s41587-023-01773-0; 10.1038/s41586-023-06510-w; 10.1101/2024.04.14.589414"
+      }
+    },
+    "11-r1": {
+      "name": "foldseek",
+      "kind": "tool",
+      "version": "11",
+      "release": 1,
+      "version_id": "11-r1",
+      "tag": "v11-r1",
+      "published_at": "2026-12-14T04:14:26Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/foldseek",
+      "repository_slug": "taffish/foldseek",
+      "command": {
+        "name": "taf-foldseek"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "structure-search",
+        "categories": [
+          "structure-search",
+          "protein-structure",
+          "clustering",
+          "multimer",
+          "structural-biology"
+        ],
+        "keywords": [
+          "foldseek",
+          "protein-structure",
+          "structure-search",
+          "pdb",
+          "mmcif",
+          "3di",
+          "tm-score",
+          "easy-search",
+          "easy-cluster",
+          "multimer"
+        ],
+        "summary": "Fast protein structure search, clustering, and multimer comparison for PDB/mmCIF structure datasets.",
+        "description": "Fast protein structure search, clustering, and multimer comparison for PDB/mmCIF structure datasets."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/foldseek:11-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "11-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:bc740624329ccf88a95c972348491978915fde819258894fc66c62651729d802",
+          "linux/arm64": "sha256:c3cfb94e3c9ad5d1190dd76308eeae6139f8a684ea0f2fc8d20b03c38f7a094e"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "foldseek",
+          "bash",
+          "gawk",
+          "awk",
+          "grep",
+          "curl",
+          "wget",
+          "xargs",
+          "tar",
+          "gzip",
+          "sort",
+          "paste",
+          "mv",
+          "python3",
+          "foldseek-resource"
+        ],
+        "test": [
+          "foldseek version > /tmp/foldseek-version && test \"$(cat /tmp/foldseek-version)\" = 'b853a934220a12e4a1815dbc7640b88dc9f17c75' && test \"$(wc -c < /tmp/foldseek-version)\" -eq 41",
+          "foldseek-resource --help",
+          "foldseek-resource --version",
+          "python3 -B /opt/foldseek/smoke.py help",
+          "python3 -B /opt/foldseek/smoke.py search",
+          "python3 -B /opt/foldseek/smoke.py cluster",
+          "python3 -B /opt/foldseek/smoke.py rbh",
+          "python3 -B /opt/foldseek/smoke.py database",
+          "python3 -B /opt/foldseek/smoke.py html",
+          "python3 -B /opt/foldseek/smoke.py resource"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-14T06:12:27Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:26Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+            "image_digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+            "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:27Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+            "image_digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+            "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-14T06:12:25Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+            "image_digest": "sha256:2b28379860f31ef2aef5c468dcc8113ca98050fdec6440bceeef3b3e24af23a6",
+            "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-14T06:06:42Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/foldseek",
+        "ref": "v11-r1",
+        "commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
+        "html_url": "https://github.com/taffish/foldseek/tree/v11-r1"
+      },
+      "upstream": {
+        "name": "Foldseek",
+        "type": "github",
+        "homepage": "https://github.com/steineggerlab/foldseek",
+        "repository": "steineggerlab/foldseek",
+        "release_url": "https://github.com/steineggerlab/foldseek/releases/tag/11-b853a93",
+        "version": "11-b853a93",
+        "license": "GPL-3.0",
+        "citation": "van Kempen et al. 2023; Barrio-Hernandez et al. 2023; Kim et al. 2025; Reifenrath et al. 2026; Strom et al. 2026; Jang et al. 2026",
+        "doi": "10.1038/s41587-023-01773-0; 10.1038/s41586-023-06510-w; 10.1038/s41592-025-02593-7; 10.1038/s41592-026-03249-w; 10.64898/2026.08.24.746585; 10.64898/2026.03.17.712308"
       }
     }
   }
