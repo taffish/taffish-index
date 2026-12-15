@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-14T06:06:42Z",
+  "generated_at": "2026-12-15T03:36:46Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 642,
+    "versions": 644,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -52091,14 +52091,187 @@
     },
     "megahit": {
       "name": "megahit",
-      "latest": "1.2.9-r1",
-      "recent_version": "1.2.9-r1",
-      "recent_at": "2026-06-06T04:36:42Z",
+      "latest": "1.2.10-r1",
+      "recent_version": "1.2.10-r1",
+      "recent_at": "2026-12-14T16:04:13Z",
       "repository_url": "https://github.com/taffish/megahit",
       "command": {
         "name": "taf-megahit"
       },
       "versions": {
+        "1.2.10-r1": {
+          "name": "megahit",
+          "kind": "tool",
+          "version": "1.2.10",
+          "release": 1,
+          "version_id": "1.2.10-r1",
+          "tag": "v1.2.10-r1",
+          "published_at": "2026-12-14T16:04:13Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/megahit",
+          "repository_slug": "taffish/megahit",
+          "command": {
+            "name": "taf-megahit"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "genome-assembly",
+              "de-novo-assembly",
+              "short-read"
+            ],
+            "keywords": [
+              "megahit",
+              "metagenome assembly",
+              "short reads",
+              "de bruijn graph",
+              "fastq",
+              "fasta",
+              "paired-end",
+              "interleaved reads",
+              "contigs",
+              "fastg"
+            ],
+            "summary": "Command-line assembler for paired, interleaved or single short reads, with a bundled test and FASTG export.",
+            "description": "Command-line assembler for paired, interleaved or single short reads, with a bundled test and FASTG export."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/megahit:1.2.10-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.2.10-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:535c3e6a95ab4a152ed988ebbc32b2314adce96f4da8bf5b87389ba43098c504",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:19c1192496e8c07fc79adb6460e24c97825628ffd8a09f2bbbcbfe9898a0ffa3",
+              "linux/arm64": "sha256:09fe2e9f8d57b9835a7f637f956b2dd95c4beb300a203f7cbfaa8e05a3b2859a"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "megahit",
+              "megahit_core",
+              "megahit_core_popcnt",
+              "megahit_core_no_hw_accel",
+              "megahit_toolkit",
+              "python3",
+              "gzip",
+              "bzip2",
+              "bash",
+              "cat",
+              "ldd"
+            ],
+            "test": [
+              "python3 -IB /opt/megahit/smoke.py tools",
+              "python3 -IB /opt/megahit/smoke.py files"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-15T03:43:23Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-15T03:44:09Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "49ce399c4cb1faa1fd786bd2ee26f79b22c93588",
+                "image_digest": "sha256:535c3e6a95ab4a152ed988ebbc32b2314adce96f4da8bf5b87389ba43098c504",
+                "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-15T03:43:23Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "49ce399c4cb1faa1fd786bd2ee26f79b22c93588",
+                "image_digest": "sha256:535c3e6a95ab4a152ed988ebbc32b2314adce96f4da8bf5b87389ba43098c504",
+                "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-15T03:43:44Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "49ce399c4cb1faa1fd786bd2ee26f79b22c93588",
+                "image_digest": "sha256:535c3e6a95ab4a152ed988ebbc32b2314adce96f4da8bf5b87389ba43098c504",
+                "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-15T03:36:46Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/megahit",
+            "ref": "v1.2.10-r1",
+            "commit": "49ce399c4cb1faa1fd786bd2ee26f79b22c93588",
+            "html_url": "https://github.com/taffish/megahit/tree/v1.2.10-r1"
+          },
+          "upstream": {
+            "name": "MEGAHIT",
+            "type": "github",
+            "homepage": "https://github.com/voutcn/megahit",
+            "repository": "voutcn/megahit",
+            "release_url": "https://github.com/voutcn/megahit/releases/tag/1.2.10",
+            "version": "1.2.10",
+            "license": "GPL-3.0-or-later",
+            "citation": "Li et al. 2015; Li et al. 2016",
+            "doi": "10.1093/bioinformatics/btv033; 10.1016/j.ymeth.2016.02.020",
+            "pmid": "25609793"
+          }
+        },
         "1.2.9-r1": {
           "name": "megahit",
           "kind": "tool",
@@ -65436,9 +65609,9 @@
     },
     "ngenomesyn": {
       "name": "ngenomesyn",
-      "latest": "1.50-r1",
-      "recent_version": "1.50-r1",
-      "recent_at": "2026-10-04T16:45:46Z",
+      "latest": "1.50B-r1",
+      "recent_version": "1.50B-r1",
+      "recent_at": "2026-12-14T16:04:44Z",
       "repository_url": "https://github.com/taffish/ngenomesyn",
       "command": {
         "name": "taf-ngenomesyn"
@@ -65814,6 +65987,210 @@
             "repository": "hewm2008/NGenomeSyn",
             "release_url": "https://github.com/hewm2008/NGenomeSyn/releases/tag/v1.50",
             "version": "1.50",
+            "license": "MIT",
+            "citation": "He et al. 2023",
+            "doi": "10.1093/bioinformatics/btad121",
+            "pmid": "36883694"
+          }
+        },
+        "1.50B-r1": {
+          "name": "ngenomesyn",
+          "kind": "tool",
+          "version": "1.50B",
+          "release": 1,
+          "version_id": "1.50B-r1",
+          "tag": "v1.50B-r1",
+          "published_at": "2026-12-14T16:04:44Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/ngenomesyn",
+          "repository_slug": "taffish/ngenomesyn",
+          "command": {
+            "name": "taf-ngenomesyn"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "comparative-genomics",
+            "categories": [
+              "comparative-genomics",
+              "synteny",
+              "genome-visualization",
+              "publication-graphics"
+            ],
+            "keywords": [
+              "ngenomesyn",
+              "synteny",
+              "svg",
+              "png",
+              "pdf",
+              "gui",
+              "minimap2",
+              "mummer"
+            ],
+            "summary": "NGenomeSyn synteny plotting CLI and official desktop GUI with SVG/PNG/PDF preview and pairwise link preparation.",
+            "description": "NGenomeSyn synteny plotting CLI and official desktop GUI with SVG/PNG/PDF preview and pairwise link preparation."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/ngenomesyn:1.50B-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.50B-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:6135c24b229a244c6ea7a0bf60299e105b55580fcfb3a838a712841a5a065437",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:a3db8d8393ba150c0411eb6a2ab972253494544e99a3842eb9106d70d44d0f1e",
+              "linux/arm64": "sha256:97a742b63030dbc5525782f01d7a697a19b11e133e6e80b7282d6d4152a76a4c"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 240,
+            "exist": [
+              "NGenomeSyn",
+              "GetTwoGenomeSyn.pl",
+              "GetTwoGenomeSyn",
+              "ngenomesyn-gui",
+              "ngenomesyn-smoke",
+              "perl",
+              "convert",
+              "rsvg-convert",
+              "minimap2",
+              "nucmer",
+              "delta-filter",
+              "show-coords",
+              "gzip",
+              "gnuplot",
+              "python3",
+              "Xvfb",
+              "openbox",
+              "x11vnc",
+              "websockify",
+              "xdotool",
+              "xdpyinfo",
+              "xprop",
+              "mupdf",
+              "xdg-open"
+            ],
+            "test": [
+              "ngenomesyn-smoke identity",
+              "ngenomesyn-smoke imports",
+              "ngenomesyn-smoke plot",
+              "ngenomesyn-smoke png-failure",
+              "ngenomesyn-smoke links",
+              "ngenomesyn-smoke mapping",
+              "ngenomesyn-gui --help",
+              "ngenomesyn-smoke gui-export",
+              "ngenomesyn-smoke gui-session",
+              "ngenomesyn-smoke gui-term",
+              "ngenomesyn-smoke gui-early",
+              "ngenomesyn-smoke gui-wm-start-fail",
+              "ngenomesyn-smoke gui-wm-stop-fail",
+              "ngenomesyn-smoke gui-port-occupied",
+              "ngenomesyn-smoke gui-endpoint-occupied",
+              "ngenomesyn-smoke gui-early-term",
+              "ngenomesyn-smoke gui-xvfb-forced",
+              "ngenomesyn-smoke gui-rfb-negative",
+              "ngenomesyn-smoke gui-hup",
+              "ngenomesyn-smoke gui-restart",
+              "ngenomesyn-smoke gui-geometry-min",
+              "ngenomesyn-smoke gui-geometry-invalid"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-15T03:43:23Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-15T03:44:09Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "b54e3a20c3ea7d39e30a70878a79e68d759d3acf",
+                "image_digest": "sha256:6135c24b229a244c6ea7a0bf60299e105b55580fcfb3a838a712841a5a065437",
+                "smoke_sha256": "634d7fcc9b3bc1a9f0dbdbfe847adf3127f1f51dbd0dcb455069057a174d6eb0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-15T03:43:23Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "b54e3a20c3ea7d39e30a70878a79e68d759d3acf",
+                "image_digest": "sha256:6135c24b229a244c6ea7a0bf60299e105b55580fcfb3a838a712841a5a065437",
+                "smoke_sha256": "634d7fcc9b3bc1a9f0dbdbfe847adf3127f1f51dbd0dcb455069057a174d6eb0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-15T03:43:44Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "b54e3a20c3ea7d39e30a70878a79e68d759d3acf",
+                "image_digest": "sha256:6135c24b229a244c6ea7a0bf60299e105b55580fcfb3a838a712841a5a065437",
+                "smoke_sha256": "634d7fcc9b3bc1a9f0dbdbfe847adf3127f1f51dbd0dcb455069057a174d6eb0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-15T03:36:46Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/ngenomesyn",
+            "ref": "v1.50B-r1",
+            "commit": "b54e3a20c3ea7d39e30a70878a79e68d759d3acf",
+            "html_url": "https://github.com/taffish/ngenomesyn/tree/v1.50B-r1"
+          },
+          "upstream": {
+            "name": "NGenomeSyn",
+            "type": "github",
+            "homepage": "https://github.com/hewm2008/NGenomeSyn",
+            "repository": "hewm2008/NGenomeSyn",
+            "release_url": "https://github.com/hewm2008/NGenomeSyn/releases/tag/v1.50B",
+            "version": "1.50B",
             "license": "MIT",
             "citation": "He et al. 2023",
             "doi": "10.1093/bioinformatics/btad121",
@@ -115470,7 +115847,7 @@
     },
     "taf-megahit": {
       "package": "megahit",
-      "version": "1.2.9-r1"
+      "version": "1.2.10-r1"
     },
     "taf-meme-suite": {
       "package": "meme-suite",
@@ -115570,7 +115947,7 @@
     },
     "taf-ngenomesyn": {
       "package": "ngenomesyn",
-      "version": "1.50-r1"
+      "version": "1.50B-r1"
     },
     "taf-ngs-qc-flow": {
       "package": "ngs-qc-flow",
