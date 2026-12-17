@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-16T04:32:30Z",
+  "generated_at": "2026-12-17T07:22:21Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 644,
+    "versions": 646,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -67031,9 +67031,9 @@
     },
     "openms": {
       "name": "openms",
-      "latest": "3.5.0-r1",
-      "recent_version": "3.5.0-r1",
-      "recent_at": "2026-08-13T16:03:13Z",
+      "latest": "3.6.0-r1",
+      "recent_version": "3.6.0-r1",
+      "recent_at": "2026-12-16T08:23:01Z",
       "repository_url": "https://github.com/taffish/openms",
       "command": {
         "name": "taf-openms"
@@ -67229,6 +67229,205 @@
             "repository": "OpenMS/OpenMS",
             "release_url": "https://github.com/OpenMS/OpenMS/releases/tag/release/3.5.0",
             "version": "3.5.0",
+            "license": "BSD-3-Clause",
+            "citation": "Pfeuffer J, Bielow C, Wein S, et al. OpenMS 3 enables reproducible analysis of large-scale mass spectrometry data. Nature Methods 21, 365-367 (2024).",
+            "doi": "10.1038/s41592-024-02197-7"
+          }
+        },
+        "3.6.0-r1": {
+          "name": "openms",
+          "kind": "tool",
+          "version": "3.6.0",
+          "release": 1,
+          "version_id": "3.6.0-r1",
+          "tag": "v3.6.0-r1",
+          "published_at": "2026-12-16T08:23:01Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/openms",
+          "repository_slug": "taffish/openms",
+          "command": {
+            "name": "taf-openms"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "proteomics",
+            "categories": [
+              "proteomics",
+              "metabolomics",
+              "mass-spectrometry",
+              "data-analysis",
+              "visualization"
+            ],
+            "keywords": [
+              "openms",
+              "topp",
+              "toppview",
+              "toppas",
+              "lc-ms",
+              "mass spectrometry",
+              "proteomics",
+              "metabolomics",
+              "mzml",
+              "openswath",
+              "novnc"
+            ],
+            "summary": "OpenMS 3.6.0 TOPP command suite, for mass spectrometry, with noVNC access to TOPPView, TOPPAS and INIFileEditor.",
+            "description": "OpenMS 3.6.0 TOPP command suite, for mass spectrometry, with noVNC access to TOPPView, TOPPAS and INIFileEditor."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/openms:3.6.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "3.6.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:30a0322995312eb9d3b5ca93608bb9bcc8ce2124e1b70e659730f51b40352d20",
+              "linux/arm64": "sha256:443241e9ba84329c26673377972051f0fd76d5a37a9052788ed38ed753553dc7"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 420,
+            "exist": [
+              "OpenMSInfo",
+              "FileConverter",
+              "FileInfo",
+              "PeakPickerHiRes",
+              "IonMobilityBinning",
+              "DigestorMotif",
+              "SimpleSearchEngine",
+              "OpenSwathWorkflow",
+              "TOPPView",
+              "TOPPAS",
+              "INIFileEditor",
+              "FLASHDeconv",
+              "openms-raw",
+              "dotnet",
+              "openms-gui",
+              "openms-smoke",
+              "java",
+              "mono",
+              "R",
+              "Rscript",
+              "python3",
+              "Xvfb",
+              "xvfb-run",
+              "x11vnc",
+              "websockify",
+              "openbox",
+              "dbus-run-session",
+              "dbus-daemon",
+              "curl",
+              "timeout",
+              "ldd"
+            ],
+            "test": [
+              "openms-smoke identity",
+              "openms-smoke core",
+              "openms-smoke adapters",
+              "openms-smoke raw",
+              "openms-smoke gui",
+              "openms-smoke gui-interrupt",
+              "openms-smoke errors"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-17T07:27:58Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-17T07:27:56Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+                "image_digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+                "smoke_sha256": "0efbd0a8774319927012171f88e36302173f41c253fb33a068365e43848ce9a3",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-17T07:27:58Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+                "image_digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+                "smoke_sha256": "0efbd0a8774319927012171f88e36302173f41c253fb33a068365e43848ce9a3",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-17T07:27:53Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+                "image_digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+                "smoke_sha256": "0efbd0a8774319927012171f88e36302173f41c253fb33a068365e43848ce9a3",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-17T07:22:21Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/openms",
+            "ref": "v3.6.0-r1",
+            "commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+            "html_url": "https://github.com/taffish/openms/tree/v3.6.0-r1"
+          },
+          "upstream": {
+            "name": "OpenMS",
+            "type": "github",
+            "homepage": "https://www.openms.org/",
+            "repository": "OpenMS/OpenMS",
+            "release_url": "https://github.com/OpenMS/OpenMS/releases/tag/v3.6.0",
+            "version": "3.6.0",
             "license": "BSD-3-Clause",
             "citation": "Pfeuffer J, Bielow C, Wein S, et al. OpenMS 3 enables reproducible analysis of large-scale mass spectrometry data. Nature Methods 21, 365-367 (2024).",
             "doi": "10.1038/s41592-024-02197-7"
@@ -99932,9 +100131,9 @@
     },
     "spatialdata": {
       "name": "spatialdata",
-      "latest": "0.8.0-r1",
-      "recent_version": "0.8.0-r1",
-      "recent_at": "2026-08-14T04:40:48Z",
+      "latest": "0.9.0-r1",
+      "recent_version": "0.9.0-r1",
+      "recent_at": "2026-12-16T16:19:34Z",
       "repository_url": "https://github.com/taffish/spatialdata",
       "command": {
         "name": "taf-spatialdata"
@@ -100127,6 +100326,203 @@
             "repository": "https://github.com/scverse/spatialdata",
             "release_url": "https://github.com/scverse/spatialdata/releases/tag/v0.8.0",
             "version": "0.8.0",
+            "license": "BSD-3-Clause",
+            "citation": "Marconato et al. SpatialData: an open and universal data framework for spatial omics. Nature Methods 21, 58-62 (2024).",
+            "doi": "10.1038/s41592-024-02212-x"
+          }
+        },
+        "0.9.0-r1": {
+          "name": "spatialdata",
+          "kind": "tool",
+          "version": "0.9.0",
+          "release": 1,
+          "version_id": "0.9.0-r1",
+          "tag": "v0.9.0-r1",
+          "published_at": "2026-12-16T16:19:34Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/spatialdata",
+          "repository_slug": "taffish/spatialdata",
+          "command": {
+            "name": "taf-spatialdata"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "spatial-omics",
+            "categories": [
+              "spatial-omics",
+              "data-model",
+              "python",
+              "scverse",
+              "ome-ngff",
+              "visualization"
+            ],
+            "keywords": [
+              "spatialdata",
+              "spatial omics",
+              "ome-ngff",
+              "zarr",
+              "napari",
+              "napari-spatialdata",
+              "spatialdata-io",
+              "spatialdata-plot",
+              "novnc",
+              "images",
+              "labels",
+              "points",
+              "shapes",
+              "tables"
+            ],
+            "summary": "SpatialData 0.9.0 Python runtime, upstream peek CLI, official IO/plot extensions, and browser-accessible napari-spatialdata GUI for multimodal spatial omics data.",
+            "description": "SpatialData 0.9.0 Python runtime, upstream peek CLI, official IO/plot extensions, and browser-accessible napari-spatialdata GUI for multimodal spatial omics data."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/spatialdata:0.9.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.9.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:67cb32c42798358aac48b70ad1fdf5c51652d4f07ca59cf7e462429be1233369",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:4b41c36afd4cce1ceed0809d4787fde315cb199bcd4692dfa6c47920a69ba2c5",
+              "linux/arm64": "sha256:c58ac425d34a59b2f5a575eae82cca58078089991bf3e6fc87f619ef6dd5b341"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 900,
+            "exist": [
+              "python",
+              "python3",
+              "pip",
+              "bash",
+              "sh",
+              "spatialdata-gui",
+              "spatialdata-gui-launcher",
+              "spatialdata-gui-smoke",
+              "Xvfb",
+              "xvfb-run",
+              "x11vnc",
+              "websockify",
+              "openbox",
+              "xdpyinfo",
+              "xprop",
+              "xauth",
+              "dbus-run-session",
+              "dbus-daemon",
+              "xdotool",
+              "curl",
+              "timeout",
+              "ldd"
+            ],
+            "test": [
+              "python -m pip check && python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" identity && grep -Fx 'wheel_sha256=34ad035b4c5eae20aa8de69c5376aeea05672503d01c9ad6788b67556cf0ac57' /opt/spatialdata/share/doc/spatialdata/SOURCE && grep -Fx 'constraints_sha256=2ff23c2ae95be5ad837fad93076c42a3ffe74639835e17dbc00898f05ebd93ee' /opt/spatialdata/share/doc/spatialdata/SOURCE",
+              "python -m spatialdata --help && python -m spatialdata peek --help && spatialdata-gui --help && spatialdata-gui-launcher --help && websockify --help",
+              "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" roundtrip data.zarr",
+              "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" fixture data.zarr && python -m spatialdata peek data.zarr images labels points shapes table > peek.txt && grep -F Images peek.txt && grep -F Tables peek.txt",
+              "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" operations result.json",
+              "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; xvfb-run -a -s '-screen 0 1440x900x24' python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" gui-export screenshot.png",
+              "spatialdata-gui-smoke gui",
+              "spatialdata-gui-smoke gui-interrupt",
+              "spatialdata-gui-smoke errors",
+              "spatialdata-gui-smoke geometry-min"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-17T07:27:58Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-17T07:27:56Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e842685fa158ede94a9b2967f3dd8a5f0906293c",
+                "image_digest": "sha256:67cb32c42798358aac48b70ad1fdf5c51652d4f07ca59cf7e462429be1233369",
+                "smoke_sha256": "49e7932789bbd82997a23bfd064e143693d9e4c28577df523c84e1aebb0c7e01",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-17T07:27:58Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e842685fa158ede94a9b2967f3dd8a5f0906293c",
+                "image_digest": "sha256:67cb32c42798358aac48b70ad1fdf5c51652d4f07ca59cf7e462429be1233369",
+                "smoke_sha256": "49e7932789bbd82997a23bfd064e143693d9e4c28577df523c84e1aebb0c7e01",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-17T07:27:53Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e842685fa158ede94a9b2967f3dd8a5f0906293c",
+                "image_digest": "sha256:67cb32c42798358aac48b70ad1fdf5c51652d4f07ca59cf7e462429be1233369",
+                "smoke_sha256": "49e7932789bbd82997a23bfd064e143693d9e4c28577df523c84e1aebb0c7e01",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-17T07:22:21Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/spatialdata",
+            "ref": "v0.9.0-r1",
+            "commit": "e842685fa158ede94a9b2967f3dd8a5f0906293c",
+            "html_url": "https://github.com/taffish/spatialdata/tree/v0.9.0-r1"
+          },
+          "upstream": {
+            "name": "SpatialData",
+            "type": "github",
+            "homepage": "https://spatialdata.scverse.org/en/stable/",
+            "repository": "https://github.com/scverse/spatialdata",
+            "release_url": "https://github.com/scverse/spatialdata/releases/tag/0.9.0",
+            "version": "0.9.0",
             "license": "BSD-3-Clause",
             "citation": "Marconato et al. SpatialData: an open and universal data framework for spatial omics. Nature Methods 21, 58-62 (2024).",
             "doi": "10.1038/s41592-024-02212-x"
@@ -115967,7 +116363,7 @@
     },
     "taf-openms": {
       "package": "openms",
-      "version": "3.5.0-r1"
+      "version": "3.6.0-r1"
     },
     "taf-orthofinder": {
       "package": "orthofinder",
@@ -116275,7 +116671,7 @@
     },
     "taf-spatialdata": {
       "package": "spatialdata",
-      "version": "0.8.0-r1"
+      "version": "0.9.0-r1"
     },
     "taf-sqanti3": {
       "package": "sqanti3",

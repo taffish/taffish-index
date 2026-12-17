@@ -1,8 +1,8 @@
 {
   "name": "openms",
-  "latest": "3.5.0-r1",
-  "recent_version": "3.5.0-r1",
-  "recent_at": "2026-08-13T16:03:13Z",
+  "latest": "3.6.0-r1",
+  "recent_version": "3.6.0-r1",
+  "recent_at": "2026-12-16T08:23:01Z",
   "repository_url": "https://github.com/taffish/openms",
   "command": {
     "name": "taf-openms"
@@ -198,6 +198,205 @@
         "repository": "OpenMS/OpenMS",
         "release_url": "https://github.com/OpenMS/OpenMS/releases/tag/release/3.5.0",
         "version": "3.5.0",
+        "license": "BSD-3-Clause",
+        "citation": "Pfeuffer J, Bielow C, Wein S, et al. OpenMS 3 enables reproducible analysis of large-scale mass spectrometry data. Nature Methods 21, 365-367 (2024).",
+        "doi": "10.1038/s41592-024-02197-7"
+      }
+    },
+    "3.6.0-r1": {
+      "name": "openms",
+      "kind": "tool",
+      "version": "3.6.0",
+      "release": 1,
+      "version_id": "3.6.0-r1",
+      "tag": "v3.6.0-r1",
+      "published_at": "2026-12-16T08:23:01Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/openms",
+      "repository_slug": "taffish/openms",
+      "command": {
+        "name": "taf-openms"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "proteomics",
+        "categories": [
+          "proteomics",
+          "metabolomics",
+          "mass-spectrometry",
+          "data-analysis",
+          "visualization"
+        ],
+        "keywords": [
+          "openms",
+          "topp",
+          "toppview",
+          "toppas",
+          "lc-ms",
+          "mass spectrometry",
+          "proteomics",
+          "metabolomics",
+          "mzml",
+          "openswath",
+          "novnc"
+        ],
+        "summary": "OpenMS 3.6.0 TOPP command suite, for mass spectrometry, with noVNC access to TOPPView, TOPPAS and INIFileEditor.",
+        "description": "OpenMS 3.6.0 TOPP command suite, for mass spectrometry, with noVNC access to TOPPView, TOPPAS and INIFileEditor."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/openms:3.6.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "3.6.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:30a0322995312eb9d3b5ca93608bb9bcc8ce2124e1b70e659730f51b40352d20",
+          "linux/arm64": "sha256:443241e9ba84329c26673377972051f0fd76d5a37a9052788ed38ed753553dc7"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 420,
+        "exist": [
+          "OpenMSInfo",
+          "FileConverter",
+          "FileInfo",
+          "PeakPickerHiRes",
+          "IonMobilityBinning",
+          "DigestorMotif",
+          "SimpleSearchEngine",
+          "OpenSwathWorkflow",
+          "TOPPView",
+          "TOPPAS",
+          "INIFileEditor",
+          "FLASHDeconv",
+          "openms-raw",
+          "dotnet",
+          "openms-gui",
+          "openms-smoke",
+          "java",
+          "mono",
+          "R",
+          "Rscript",
+          "python3",
+          "Xvfb",
+          "xvfb-run",
+          "x11vnc",
+          "websockify",
+          "openbox",
+          "dbus-run-session",
+          "dbus-daemon",
+          "curl",
+          "timeout",
+          "ldd"
+        ],
+        "test": [
+          "openms-smoke identity",
+          "openms-smoke core",
+          "openms-smoke adapters",
+          "openms-smoke raw",
+          "openms-smoke gui",
+          "openms-smoke gui-interrupt",
+          "openms-smoke errors"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-17T07:27:58Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-17T07:27:56Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+            "image_digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+            "smoke_sha256": "0efbd0a8774319927012171f88e36302173f41c253fb33a068365e43848ce9a3",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-17T07:27:58Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+            "image_digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+            "smoke_sha256": "0efbd0a8774319927012171f88e36302173f41c253fb33a068365e43848ce9a3",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-17T07:27:53Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+            "image_digest": "sha256:5512fa08de2d9d08b92b529dc4084b12f41e3ce055fd877d3b2b72b194938d94",
+            "smoke_sha256": "0efbd0a8774319927012171f88e36302173f41c253fb33a068365e43848ce9a3",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-17T07:22:21Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/openms",
+        "ref": "v3.6.0-r1",
+        "commit": "2cf7d6dc08c3e1f38110b63894e1584887da83a6",
+        "html_url": "https://github.com/taffish/openms/tree/v3.6.0-r1"
+      },
+      "upstream": {
+        "name": "OpenMS",
+        "type": "github",
+        "homepage": "https://www.openms.org/",
+        "repository": "OpenMS/OpenMS",
+        "release_url": "https://github.com/OpenMS/OpenMS/releases/tag/v3.6.0",
+        "version": "3.6.0",
         "license": "BSD-3-Clause",
         "citation": "Pfeuffer J, Bielow C, Wein S, et al. OpenMS 3 enables reproducible analysis of large-scale mass spectrometry data. Nature Methods 21, 365-367 (2024).",
         "doi": "10.1038/s41592-024-02197-7"
