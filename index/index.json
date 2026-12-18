@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-17T07:22:21Z",
+  "generated_at": "2026-12-18T06:42:08Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 646,
+    "versions": 651,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -32725,9 +32725,9 @@
     },
     "foldseek": {
       "name": "foldseek",
-      "latest": "11-r1",
-      "recent_version": "11-r1",
-      "recent_at": "2026-12-14T04:14:26Z",
+      "latest": "11-r2",
+      "recent_version": "11-r2",
+      "recent_at": "2026-12-17T07:26:47Z",
       "repository_url": "https://github.com/taffish/foldseek",
       "command": {
         "name": "taf-foldseek"
@@ -33265,6 +33265,191 @@
             "ref": "v11-r1",
             "commit": "0df3813ec485e997b986c911dee71fb6de0b8581",
             "html_url": "https://github.com/taffish/foldseek/tree/v11-r1"
+          },
+          "upstream": {
+            "name": "Foldseek",
+            "type": "github",
+            "homepage": "https://github.com/steineggerlab/foldseek",
+            "repository": "steineggerlab/foldseek",
+            "release_url": "https://github.com/steineggerlab/foldseek/releases/tag/11-b853a93",
+            "version": "11-b853a93",
+            "license": "GPL-3.0",
+            "citation": "van Kempen et al. 2023; Barrio-Hernandez et al. 2023; Kim et al. 2025; Reifenrath et al. 2026; Strom et al. 2026; Jang et al. 2026",
+            "doi": "10.1038/s41587-023-01773-0; 10.1038/s41586-023-06510-w; 10.1038/s41592-025-02593-7; 10.1038/s41592-026-03249-w; 10.64898/2026.08.24.746585; 10.64898/2026.03.17.712308"
+          }
+        },
+        "11-r2": {
+          "name": "foldseek",
+          "kind": "tool",
+          "version": "11",
+          "release": 2,
+          "version_id": "11-r2",
+          "tag": "v11-r2",
+          "published_at": "2026-12-17T07:26:47Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/foldseek",
+          "repository_slug": "taffish/foldseek",
+          "command": {
+            "name": "taf-foldseek"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "structure-search",
+            "categories": [
+              "structure-search",
+              "protein-structure",
+              "clustering",
+              "multimer",
+              "structural-biology"
+            ],
+            "keywords": [
+              "foldseek",
+              "protein-structure",
+              "structure-search",
+              "pdb",
+              "mmcif",
+              "3di",
+              "tm-score",
+              "easy-search",
+              "easy-cluster",
+              "multimer"
+            ],
+            "summary": "Fast protein structure search, clustering, and multimer comparison for PDB/mmCIF structure datasets.",
+            "description": "Fast protein structure search, clustering, and multimer comparison for PDB/mmCIF structure datasets."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/foldseek:11-r2",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "11-r2",
+            "image_tag_matches_version": true,
+            "digest": "sha256:8e9a9f2071e511019800a40a2fa022df7dad809cb7e7bafc4c8f08c0b48547f9",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:6b5d1a1dfb351fbe097e631115c318f226e359046d8f0ee58985b93d3186e001",
+              "linux/arm64": "sha256:698839065f3eacf78d920943ecd9b5352196a577ff84bd8161445be17fd285fb"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "foldseek",
+              "bash",
+              "gawk",
+              "awk",
+              "grep",
+              "curl",
+              "wget",
+              "xargs",
+              "tar",
+              "gzip",
+              "sort",
+              "paste",
+              "mv",
+              "python3",
+              "foldseek-resource"
+            ],
+            "test": [
+              "foldseek version > /tmp/foldseek-version && test \"$(cat /tmp/foldseek-version)\" = 'b853a934220a12e4a1815dbc7640b88dc9f17c75' && test \"$(wc -c < /tmp/foldseek-version)\" -eq 41",
+              "foldseek-resource --help",
+              "foldseek-resource --version",
+              "python3 -B /opt/foldseek/smoke.py help",
+              "python3 -B /opt/foldseek/smoke.py search",
+              "python3 -B /opt/foldseek/smoke.py cluster",
+              "python3 -B /opt/foldseek/smoke.py rbh",
+              "python3 -B /opt/foldseek/smoke.py database",
+              "python3 -B /opt/foldseek/smoke.py html",
+              "python3 -B /opt/foldseek/smoke.py resource"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "fc1bb5c06ca08d2dd23d9d288282c079b33cccb6",
+                "image_digest": "sha256:8e9a9f2071e511019800a40a2fa022df7dad809cb7e7bafc4c8f08c0b48547f9",
+                "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:24Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "fc1bb5c06ca08d2dd23d9d288282c079b33cccb6",
+                "image_digest": "sha256:8e9a9f2071e511019800a40a2fa022df7dad809cb7e7bafc4c8f08c0b48547f9",
+                "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:36Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "fc1bb5c06ca08d2dd23d9d288282c079b33cccb6",
+                "image_digest": "sha256:8e9a9f2071e511019800a40a2fa022df7dad809cb7e7bafc4c8f08c0b48547f9",
+                "smoke_sha256": "0fc24d82f63d448d87de024c4426b5944ad07c1f20586f0ddaf81eddc5353e34",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:42:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/foldseek",
+            "ref": "v11-r2",
+            "commit": "fc1bb5c06ca08d2dd23d9d288282c079b33cccb6",
+            "html_url": "https://github.com/taffish/foldseek/tree/v11-r2"
           },
           "upstream": {
             "name": "Foldseek",
@@ -36008,9 +36193,9 @@
     },
     "gget": {
       "name": "gget",
-      "latest": "0.30.8-r2",
-      "recent_version": "0.30.8-r2",
-      "recent_at": "2026-09-01T05:24:14Z",
+      "latest": "0.30.9-r1",
+      "recent_version": "0.30.9-r1",
+      "recent_at": "2026-12-17T16:11:49Z",
       "repository_url": "https://github.com/taffish/gget",
       "command": {
         "name": "taf-gget"
@@ -36359,6 +36544,188 @@
             "release_url": "https://github.com/scverse/gget/releases/tag/v0.30.8",
             "version": "0.30.8",
             "license": "BSD-2-Clause; bundled third-party binaries and AlphaFold support files keep their upstream notices",
+            "citation": "Luebbert L, Pachter L. Efficient querying of genomic reference databases with gget. Bioinformatics. 2023. doi:10.1093/bioinformatics/btac836",
+            "doi": "10.1093/bioinformatics/btac836"
+          }
+        },
+        "0.30.9-r1": {
+          "name": "gget",
+          "kind": "tool",
+          "version": "0.30.9",
+          "release": 1,
+          "version_id": "0.30.9-r1",
+          "tag": "v0.30.9-r1",
+          "published_at": "2026-12-17T16:11:49Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/gget",
+          "repository_slug": "taffish/gget",
+          "command": {
+            "name": "taf-gget"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genomics",
+            "categories": [
+              "genomics",
+              "database-query",
+              "annotation",
+              "reference"
+            ],
+            "keywords": [
+              "gget",
+              "scverse",
+              "ensembl",
+              "uniprot",
+              "ncbi",
+              "enrichr",
+              "opentargets",
+              "cellxgene"
+            ],
+            "summary": "Efficient querying of genomic reference databases from the gget command-line tool and Python package.",
+            "description": "Efficient querying of genomic reference databases from the gget command-line tool and Python package."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/gget:0.30.9-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.30.9-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:fe983cee7414492b9f0367346deacdee1c14f63c31af0bec261500b4d2b943f1",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:f45c367283df69cad9f4034fda90d68b098f67c12b23550747c241e52a65d9f2"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "gget",
+              "gget-elm-resources",
+              "python",
+              "python3",
+              "sh",
+              "curl",
+              "git",
+              "grep",
+              "ldd",
+              "cat",
+              "chmod",
+              "mkdir",
+              "rm",
+              "tar",
+              "tail",
+              "mktemp",
+              "tr"
+            ],
+            "test": [
+              "/opt/gget/share/testdata/gget-smoke.sh version",
+              "/opt/gget/share/testdata/gget-smoke.sh options",
+              "python -c 'import importlib.metadata as md; import gget, pandas, numpy, requests, bs4, lxml, mysql.connector, matplotlib, bravado, openai; assert md.version(\"gget\") == \"0.30.9\" and md.version(\"bravado\") == \"12.0.1\" and md.version(\"openai\") == \"0.28.1\"; print(gget.__version__)'",
+              "/opt/gget/share/testdata/gget-smoke.sh muscle",
+              "/opt/gget/share/testdata/gget-smoke.sh diamond",
+              "/opt/gget/share/testdata/gget-smoke.sh binaries",
+              "/opt/gget/share/testdata/gget-smoke.sh datasets",
+              "/opt/gget/share/testdata/gget-smoke.sh elm-contract",
+              "/opt/gget/share/testdata/gget-smoke.sh elm-fixture",
+              "/opt/gget/share/testdata/gget-smoke.sh permission-contract"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "94726ea828f3904e2d988b3de062140437fc1e32",
+                "image_digest": "sha256:fe983cee7414492b9f0367346deacdee1c14f63c31af0bec261500b4d2b943f1",
+                "smoke_sha256": "685dde40168a37e8b933de7f8c8f125b1a4d6c4ed84cf226a16dcc255d9c0dfd",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:24Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "94726ea828f3904e2d988b3de062140437fc1e32",
+                "image_digest": "sha256:fe983cee7414492b9f0367346deacdee1c14f63c31af0bec261500b4d2b943f1",
+                "smoke_sha256": "685dde40168a37e8b933de7f8c8f125b1a4d6c4ed84cf226a16dcc255d9c0dfd",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:36Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "94726ea828f3904e2d988b3de062140437fc1e32",
+                "image_digest": "sha256:fe983cee7414492b9f0367346deacdee1c14f63c31af0bec261500b4d2b943f1",
+                "smoke_sha256": "685dde40168a37e8b933de7f8c8f125b1a4d6c4ed84cf226a16dcc255d9c0dfd",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:42:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/gget",
+            "ref": "v0.30.9-r1",
+            "commit": "94726ea828f3904e2d988b3de062140437fc1e32",
+            "html_url": "https://github.com/taffish/gget/tree/v0.30.9-r1"
+          },
+          "upstream": {
+            "name": "gget",
+            "type": "github",
+            "homepage": "https://pachterlab.github.io/gget",
+            "repository": "scverse/gget",
+            "release_url": "https://github.com/scverse/gget/releases/tag/v0.30.9",
+            "version": "0.30.9",
+            "license": "BSD-2-Clause; bundled helper binaries, AlphaFold support files, bundled Python client dependencies and MySQL Connector/Python retain their separate terms",
             "citation": "Luebbert L, Pachter L. Efficient querying of genomic reference databases with gget. Bioinformatics. 2023. doi:10.1093/bioinformatics/btac836",
             "doi": "10.1093/bioinformatics/btac836"
           }
@@ -48228,9 +48595,9 @@
     },
     "kraken2": {
       "name": "kraken2",
-      "latest": "2.17.2-r1",
-      "recent_version": "2.17.2-r1",
-      "recent_at": "2026-12-13T17:00:45Z",
+      "latest": "2.17.2-r2",
+      "recent_version": "2.17.2-r2",
+      "recent_at": "2026-12-17T07:28:05Z",
       "repository_url": "https://github.com/taffish/kraken2",
       "command": {
         "name": "taf-kraken2"
@@ -48615,6 +48982,203 @@
             "ref": "v2.17.2-r1",
             "commit": "24023b32a4e36a981e3ff35e6a8fb3a545ea91ca",
             "html_url": "https://github.com/taffish/kraken2/tree/v2.17.2-r1"
+          },
+          "upstream": {
+            "name": "Kraken 2",
+            "type": "github",
+            "homepage": "https://github.com/DerrickWood/kraken2",
+            "repository": "DerrickWood/kraken2",
+            "release_url": "https://github.com/DerrickWood/kraken2/releases/tag/2.17.2",
+            "version": "2.17.2",
+            "license": "MIT",
+            "citation": "Wood et al. 2019",
+            "doi": "10.1186/s13059-019-1891-0",
+            "pmid": "31779668"
+          }
+        },
+        "2.17.2-r2": {
+          "name": "kraken2",
+          "kind": "tool",
+          "version": "2.17.2",
+          "release": 2,
+          "version_id": "2.17.2-r2",
+          "tag": "v2.17.2-r2",
+          "published_at": "2026-12-17T07:28:05Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/kraken2",
+          "repository_slug": "taffish/kraken2",
+          "command": {
+            "name": "taf-kraken2"
+          },
+          "runtime": {
+            "pipe": false,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "taxonomy-classification",
+              "sequence-analysis",
+              "microbiome",
+              "kmer"
+            ],
+            "keywords": [
+              "kraken2",
+              "kraken",
+              "k2",
+              "taxonomic-classification",
+              "metagenomics",
+              "microbiome",
+              "k-mer",
+              "minimizer",
+              "ncbi-taxonomy",
+              "database"
+            ],
+            "summary": "Kraken 2.17.2 runtime for taxonomic classification of sequencing reads against user-provided Kraken 2 databases.",
+            "description": "Kraken 2.17.2 runtime for taxonomic classification of sequencing reads against user-provided Kraken 2 databases."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/kraken2:2.17.2-r2",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.17.2-r2",
+            "image_tag_matches_version": true,
+            "digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:2801ab1243c30aeed11278691192a4a19aabb7c6d6cb220cbec2fe8152e7faa3",
+              "linux/arm64": "sha256:a93cd2b4be8e74544dedec86fb6ba3dcd46a8e6def7f5f462d9d41bd1bcd6ca9"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "kraken2",
+              "kraken2-build",
+              "kraken2-inspect",
+              "k2",
+              "kraken2-db",
+              "merge",
+              "classify",
+              "build_db",
+              "estimate_capacity",
+              "dump_table",
+              "lookup_accession_numbers",
+              "k2mask",
+              "blast_to_fasta",
+              "python3",
+              "perl",
+              "bash",
+              "wget",
+              "rsync",
+              "gzip",
+              "bzip2",
+              "xz",
+              "tar",
+              "find",
+              "xargs",
+              "sed",
+              "grep",
+              "awk",
+              "segmasker",
+              "dustmasker"
+            ],
+            "test": [
+              "python3 -IB /opt/kraken2/smoke.py identity",
+              "python3 -IB /opt/kraken2/smoke.py tools",
+              "python3 -IB /opt/kraken2/smoke.py files",
+              "python3 -IB /opt/kraken2/smoke.py inspect",
+              "python3 -IB /opt/kraken2/smoke.py compressed",
+              "python3 -IB /opt/kraken2/smoke.py merge",
+              "python3 -IB /opt/kraken2/smoke.py resources"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+                "image_digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+                "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:24Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+                "image_digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+                "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:36Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+                "image_digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+                "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:42:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/kraken2",
+            "ref": "v2.17.2-r2",
+            "commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+            "html_url": "https://github.com/taffish/kraken2/tree/v2.17.2-r2"
           },
           "upstream": {
             "name": "Kraken 2",
@@ -52091,9 +52655,9 @@
     },
     "megahit": {
       "name": "megahit",
-      "latest": "1.2.10-r1",
-      "recent_version": "1.2.10-r1",
-      "recent_at": "2026-12-14T16:04:13Z",
+      "latest": "1.2.10-r2",
+      "recent_version": "1.2.10-r2",
+      "recent_at": "2026-12-17T07:29:01Z",
       "repository_url": "https://github.com/taffish/megahit",
       "command": {
         "name": "taf-megahit"
@@ -52258,6 +52822,179 @@
             "ref": "v1.2.10-r1",
             "commit": "49ce399c4cb1faa1fd786bd2ee26f79b22c93588",
             "html_url": "https://github.com/taffish/megahit/tree/v1.2.10-r1"
+          },
+          "upstream": {
+            "name": "MEGAHIT",
+            "type": "github",
+            "homepage": "https://github.com/voutcn/megahit",
+            "repository": "voutcn/megahit",
+            "release_url": "https://github.com/voutcn/megahit/releases/tag/1.2.10",
+            "version": "1.2.10",
+            "license": "GPL-3.0-or-later",
+            "citation": "Li et al. 2015; Li et al. 2016",
+            "doi": "10.1093/bioinformatics/btv033; 10.1016/j.ymeth.2016.02.020",
+            "pmid": "25609793"
+          }
+        },
+        "1.2.10-r2": {
+          "name": "megahit",
+          "kind": "tool",
+          "version": "1.2.10",
+          "release": 2,
+          "version_id": "1.2.10-r2",
+          "tag": "v1.2.10-r2",
+          "published_at": "2026-12-17T07:29:01Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/megahit",
+          "repository_slug": "taffish/megahit",
+          "command": {
+            "name": "taf-megahit"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "genome-assembly",
+              "de-novo-assembly",
+              "short-read"
+            ],
+            "keywords": [
+              "megahit",
+              "metagenome assembly",
+              "short reads",
+              "de bruijn graph",
+              "fastq",
+              "fasta",
+              "paired-end",
+              "interleaved reads",
+              "contigs",
+              "fastg"
+            ],
+            "summary": "Command-line assembler for paired, interleaved or single short reads, with a bundled test and FASTG export.",
+            "description": "Command-line assembler for paired, interleaved or single short reads, with a bundled test and FASTG export."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/megahit:1.2.10-r2",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.2.10-r2",
+            "image_tag_matches_version": true,
+            "digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:2ba9f4b274fdb00e114423f0322c07a7722b2c159c36f6b79cc696a63f3fa27b",
+              "linux/arm64": "sha256:656390664cec4ecc9cc560dc0540420d6da66414cd7cf13411045825e90d172f"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "megahit",
+              "megahit_core",
+              "megahit_core_popcnt",
+              "megahit_core_no_hw_accel",
+              "megahit_toolkit",
+              "python3",
+              "gzip",
+              "bzip2",
+              "bash",
+              "cat",
+              "ldd"
+            ],
+            "test": [
+              "python3 -IB /opt/megahit/smoke.py tools",
+              "python3 -IB /opt/megahit/smoke.py files"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+                "image_digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+                "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:24Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+                "image_digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+                "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:36Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+                "image_digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+                "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:42:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/megahit",
+            "ref": "v1.2.10-r2",
+            "commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+            "html_url": "https://github.com/taffish/megahit/tree/v1.2.10-r2"
           },
           "upstream": {
             "name": "MEGAHIT",
@@ -74838,9 +75575,9 @@
     },
     "ppanggolin": {
       "name": "ppanggolin",
-      "latest": "2.3.2-r1",
-      "recent_version": "2.3.2-r1",
-      "recent_at": "2026-09-30T19:15:50Z",
+      "latest": "2.3.3-r1",
+      "recent_version": "2.3.3-r1",
+      "recent_at": "2026-12-17T16:32:43Z",
       "repository_url": "https://github.com/taffish/ppanggolin",
       "command": {
         "name": "taf-ppanggolin"
@@ -75205,6 +75942,189 @@
             "repository": "labgem/PPanGGOLiN",
             "release_url": "https://github.com/labgem/PPanGGOLiN/releases/tag/2.3.2",
             "version": "2.3.2",
+            "license": "CeCILL-2.1",
+            "citation": "Gautreau G et al. PPanGGOLiN: Depicting microbial diversity via a partitioned pangenome graph. PLOS Computational Biology 16(3):e1007732 (2020).",
+            "doi": "10.1371/journal.pcbi.1007732",
+            "pmid": "32191703"
+          }
+        },
+        "2.3.3-r1": {
+          "name": "ppanggolin",
+          "kind": "tool",
+          "version": "2.3.3",
+          "release": 1,
+          "version_id": "2.3.3-r1",
+          "tag": "v2.3.3-r1",
+          "published_at": "2026-12-17T16:32:43Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/ppanggolin",
+          "repository_slug": "taffish/ppanggolin",
+          "command": {
+            "name": "taf-ppanggolin"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "pangenomics",
+            "categories": [
+              "pangenomics",
+              "comparative-genomics",
+              "genome-annotation",
+              "visualization"
+            ],
+            "keywords": [
+              "ppanggolin",
+              "bacterial pangenome",
+              "partitioned pangenome graph",
+              "rgp",
+              "panrgp",
+              "panmodule",
+              "mmseqs2",
+              "mafft",
+              "infernal",
+              "aragorn",
+              "graph-tool",
+              "plotly",
+              "bokeh"
+            ],
+            "summary": "PPanGGOLiN 2.3.3 for prokaryotic pangenome construction, partitioning, RGP/module analysis, projection, export, and interactive HTML visualization.",
+            "description": "PPanGGOLiN 2.3.3 for prokaryotic pangenome construction, partitioning, RGP/module analysis, projection, export, and interactive HTML visualization."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/ppanggolin:2.3.3-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.3.3-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:4bf14c92449ed59bda5c34255aad9350f90c11d1e022aae240675e1c23ea2566",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:0f66cfbfcc0871c8c58ebafbb97b5a79b95a162bd7ea2591e521545e687b4d44",
+              "linux/arm64": "sha256:24f8367bcac800cbbe45ead125226bc78663422d05f672ebf66785bf4c3731d4"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 1200,
+            "exist": [
+              "ppanggolin",
+              "ppanggolin-smoke",
+              "ppanggolin-smoke-fixtures.py",
+              "python",
+              "mmseqs",
+              "mafft",
+              "aragorn",
+              "cmscan",
+              "cmpress",
+              "bash",
+              "sh",
+              "grep",
+              "sha256sum"
+            ],
+            "test": [
+              "ppanggolin-smoke identity",
+              "ppanggolin-smoke interfaces",
+              "ppanggolin-smoke annotation",
+              "ppanggolin-smoke genbank",
+              "ppanggolin-smoke workflow",
+              "ppanggolin-smoke artifacts",
+              "ppanggolin-smoke all"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "deb177a91c8cb1bfb8503c5d6fc78fad1d7e4863",
+                "image_digest": "sha256:4bf14c92449ed59bda5c34255aad9350f90c11d1e022aae240675e1c23ea2566",
+                "smoke_sha256": "f4d1d11c77babab77bec00c0863e050a3c82a144b513bc3d3878ad9bf297aacf",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:24Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "deb177a91c8cb1bfb8503c5d6fc78fad1d7e4863",
+                "image_digest": "sha256:4bf14c92449ed59bda5c34255aad9350f90c11d1e022aae240675e1c23ea2566",
+                "smoke_sha256": "f4d1d11c77babab77bec00c0863e050a3c82a144b513bc3d3878ad9bf297aacf",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-18T06:48:36Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "deb177a91c8cb1bfb8503c5d6fc78fad1d7e4863",
+                "image_digest": "sha256:4bf14c92449ed59bda5c34255aad9350f90c11d1e022aae240675e1c23ea2566",
+                "smoke_sha256": "f4d1d11c77babab77bec00c0863e050a3c82a144b513bc3d3878ad9bf297aacf",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:42:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/ppanggolin",
+            "ref": "v2.3.3-r1",
+            "commit": "deb177a91c8cb1bfb8503c5d6fc78fad1d7e4863",
+            "html_url": "https://github.com/taffish/ppanggolin/tree/v2.3.3-r1"
+          },
+          "upstream": {
+            "name": "PPanGGOLiN",
+            "type": "github",
+            "homepage": "https://labgem.genoscope.cns.fr/2023/04/27/ppanggolin/",
+            "repository": "labgem/PPanGGOLiN",
+            "release_url": "https://github.com/labgem/PPanGGOLiN/releases/tag/2.3.3",
+            "version": "2.3.3",
             "license": "CeCILL-2.1",
             "citation": "Gautreau G et al. PPanGGOLiN: Depicting microbial diversity via a partitioned pangenome graph. PLOS Computational Biology 16(3):e1007732 (2020).",
             "doi": "10.1371/journal.pcbi.1007732",
@@ -116055,7 +116975,7 @@
     },
     "taf-foldseek": {
       "package": "foldseek",
-      "version": "11-r1"
+      "version": "11-r2"
     },
     "taf-fpocket": {
       "package": "fpocket",
@@ -116095,7 +117015,7 @@
     },
     "taf-gget": {
       "package": "gget",
-      "version": "0.30.8-r2"
+      "version": "0.30.9-r1"
     },
     "taf-goatools": {
       "package": "goatools",
@@ -116203,7 +117123,7 @@
     },
     "taf-kraken2": {
       "package": "kraken2",
-      "version": "2.17.2-r1"
+      "version": "2.17.2-r2"
     },
     "taf-krona": {
       "package": "krona",
@@ -116243,7 +117163,7 @@
     },
     "taf-megahit": {
       "package": "megahit",
-      "version": "1.2.10-r1"
+      "version": "1.2.10-r2"
     },
     "taf-meme-suite": {
       "package": "meme-suite",
@@ -116435,7 +117355,7 @@
     },
     "taf-ppanggolin": {
       "package": "ppanggolin",
-      "version": "2.3.2-r1"
+      "version": "2.3.3-r1"
     },
     "taf-pqsfinder": {
       "package": "pqsfinder",

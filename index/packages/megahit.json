@@ -1,8 +1,8 @@
 {
   "name": "megahit",
-  "latest": "1.2.10-r1",
-  "recent_version": "1.2.10-r1",
-  "recent_at": "2026-12-14T16:04:13Z",
+  "latest": "1.2.10-r2",
+  "recent_version": "1.2.10-r2",
+  "recent_at": "2026-12-17T07:29:01Z",
   "repository_url": "https://github.com/taffish/megahit",
   "command": {
     "name": "taf-megahit"
@@ -167,6 +167,179 @@
         "ref": "v1.2.10-r1",
         "commit": "49ce399c4cb1faa1fd786bd2ee26f79b22c93588",
         "html_url": "https://github.com/taffish/megahit/tree/v1.2.10-r1"
+      },
+      "upstream": {
+        "name": "MEGAHIT",
+        "type": "github",
+        "homepage": "https://github.com/voutcn/megahit",
+        "repository": "voutcn/megahit",
+        "release_url": "https://github.com/voutcn/megahit/releases/tag/1.2.10",
+        "version": "1.2.10",
+        "license": "GPL-3.0-or-later",
+        "citation": "Li et al. 2015; Li et al. 2016",
+        "doi": "10.1093/bioinformatics/btv033; 10.1016/j.ymeth.2016.02.020",
+        "pmid": "25609793"
+      }
+    },
+    "1.2.10-r2": {
+      "name": "megahit",
+      "kind": "tool",
+      "version": "1.2.10",
+      "release": 2,
+      "version_id": "1.2.10-r2",
+      "tag": "v1.2.10-r2",
+      "published_at": "2026-12-17T07:29:01Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/megahit",
+      "repository_slug": "taffish/megahit",
+      "command": {
+        "name": "taf-megahit"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "genome-assembly",
+          "de-novo-assembly",
+          "short-read"
+        ],
+        "keywords": [
+          "megahit",
+          "metagenome assembly",
+          "short reads",
+          "de bruijn graph",
+          "fastq",
+          "fasta",
+          "paired-end",
+          "interleaved reads",
+          "contigs",
+          "fastg"
+        ],
+        "summary": "Command-line assembler for paired, interleaved or single short reads, with a bundled test and FASTG export.",
+        "description": "Command-line assembler for paired, interleaved or single short reads, with a bundled test and FASTG export."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/megahit:1.2.10-r2",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.2.10-r2",
+        "image_tag_matches_version": true,
+        "digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:2ba9f4b274fdb00e114423f0322c07a7722b2c159c36f6b79cc696a63f3fa27b",
+          "linux/arm64": "sha256:656390664cec4ecc9cc560dc0540420d6da66414cd7cf13411045825e90d172f"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "megahit",
+          "megahit_core",
+          "megahit_core_popcnt",
+          "megahit_core_no_hw_accel",
+          "megahit_toolkit",
+          "python3",
+          "gzip",
+          "bzip2",
+          "bash",
+          "cat",
+          "ldd"
+        ],
+        "test": [
+          "python3 -IB /opt/megahit/smoke.py tools",
+          "python3 -IB /opt/megahit/smoke.py files"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-18T06:48:24Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+            "image_digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+            "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+            "image_digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+            "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:36Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+            "image_digest": "sha256:ecfdd6ed9d3d76690ffed813ab9fda9d8ba6f5f52e94784eba1077396a77b9cf",
+            "smoke_sha256": "5ce9e5f88f544acf426ffc23b8072600b1558bec2c163a2e342a42befe23cc2d",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-18T06:42:08Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/megahit",
+        "ref": "v1.2.10-r2",
+        "commit": "4116f6b58b8634cbc0ff6a12dfa37664498bca42",
+        "html_url": "https://github.com/taffish/megahit/tree/v1.2.10-r2"
       },
       "upstream": {
         "name": "MEGAHIT",

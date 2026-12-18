@@ -1,8 +1,8 @@
 {
   "name": "kraken2",
-  "latest": "2.17.2-r1",
-  "recent_version": "2.17.2-r1",
-  "recent_at": "2026-12-13T17:00:45Z",
+  "latest": "2.17.2-r2",
+  "recent_version": "2.17.2-r2",
+  "recent_at": "2026-12-17T07:28:05Z",
   "repository_url": "https://github.com/taffish/kraken2",
   "command": {
     "name": "taf-kraken2"
@@ -387,6 +387,203 @@
         "ref": "v2.17.2-r1",
         "commit": "24023b32a4e36a981e3ff35e6a8fb3a545ea91ca",
         "html_url": "https://github.com/taffish/kraken2/tree/v2.17.2-r1"
+      },
+      "upstream": {
+        "name": "Kraken 2",
+        "type": "github",
+        "homepage": "https://github.com/DerrickWood/kraken2",
+        "repository": "DerrickWood/kraken2",
+        "release_url": "https://github.com/DerrickWood/kraken2/releases/tag/2.17.2",
+        "version": "2.17.2",
+        "license": "MIT",
+        "citation": "Wood et al. 2019",
+        "doi": "10.1186/s13059-019-1891-0",
+        "pmid": "31779668"
+      }
+    },
+    "2.17.2-r2": {
+      "name": "kraken2",
+      "kind": "tool",
+      "version": "2.17.2",
+      "release": 2,
+      "version_id": "2.17.2-r2",
+      "tag": "v2.17.2-r2",
+      "published_at": "2026-12-17T07:28:05Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/kraken2",
+      "repository_slug": "taffish/kraken2",
+      "command": {
+        "name": "taf-kraken2"
+      },
+      "runtime": {
+        "pipe": false,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "taxonomy-classification",
+          "sequence-analysis",
+          "microbiome",
+          "kmer"
+        ],
+        "keywords": [
+          "kraken2",
+          "kraken",
+          "k2",
+          "taxonomic-classification",
+          "metagenomics",
+          "microbiome",
+          "k-mer",
+          "minimizer",
+          "ncbi-taxonomy",
+          "database"
+        ],
+        "summary": "Kraken 2.17.2 runtime for taxonomic classification of sequencing reads against user-provided Kraken 2 databases.",
+        "description": "Kraken 2.17.2 runtime for taxonomic classification of sequencing reads against user-provided Kraken 2 databases."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/kraken2:2.17.2-r2",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.17.2-r2",
+        "image_tag_matches_version": true,
+        "digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:2801ab1243c30aeed11278691192a4a19aabb7c6d6cb220cbec2fe8152e7faa3",
+          "linux/arm64": "sha256:a93cd2b4be8e74544dedec86fb6ba3dcd46a8e6def7f5f462d9d41bd1bcd6ca9"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "kraken2",
+          "kraken2-build",
+          "kraken2-inspect",
+          "k2",
+          "kraken2-db",
+          "merge",
+          "classify",
+          "build_db",
+          "estimate_capacity",
+          "dump_table",
+          "lookup_accession_numbers",
+          "k2mask",
+          "blast_to_fasta",
+          "python3",
+          "perl",
+          "bash",
+          "wget",
+          "rsync",
+          "gzip",
+          "bzip2",
+          "xz",
+          "tar",
+          "find",
+          "xargs",
+          "sed",
+          "grep",
+          "awk",
+          "segmasker",
+          "dustmasker"
+        ],
+        "test": [
+          "python3 -IB /opt/kraken2/smoke.py identity",
+          "python3 -IB /opt/kraken2/smoke.py tools",
+          "python3 -IB /opt/kraken2/smoke.py files",
+          "python3 -IB /opt/kraken2/smoke.py inspect",
+          "python3 -IB /opt/kraken2/smoke.py compressed",
+          "python3 -IB /opt/kraken2/smoke.py merge",
+          "python3 -IB /opt/kraken2/smoke.py resources"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-18T06:48:24Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+            "image_digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+            "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:24Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+            "image_digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+            "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-18T06:48:36Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+            "image_digest": "sha256:3ff07d3d8fbe832071b02de063a3fd2347fd9c388e7db9d0b2674efa1025d510",
+            "smoke_sha256": "e1b5f2c752172fcc2e2c7df40fc0258203bdc958d361e61e09d0f48840cb64c8",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-18T06:42:08Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/kraken2",
+        "ref": "v2.17.2-r2",
+        "commit": "71e2fef9e8b3885bd0e748c4caf0c3bb9827310a",
+        "html_url": "https://github.com/taffish/kraken2/tree/v2.17.2-r2"
       },
       "upstream": {
         "name": "Kraken 2",
