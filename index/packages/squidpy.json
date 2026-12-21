@@ -1,8 +1,8 @@
 {
   "name": "squidpy",
-  "latest": "1.8.4-r1",
-  "recent_version": "1.8.4-r1",
-  "recent_at": "2026-11-04T15:54:48Z",
+  "latest": "1.8.5-r1",
+  "recent_version": "1.8.5-r1",
+  "recent_at": "2026-12-20T16:34:28Z",
   "repository_url": "https://github.com/taffish/squidpy",
   "command": {
     "name": "taf-squidpy"
@@ -353,6 +353,184 @@
         "repository": "https://github.com/scverse/squidpy",
         "release_url": "https://github.com/scverse/squidpy/releases/tag/v1.8.4",
         "version": "1.8.4",
+        "license": "BSD-3-Clause",
+        "citation": "Palla et al. Squidpy: a scalable framework for spatial omics analysis. Nature Methods 19, 171-178 (2022).",
+        "doi": "10.1038/s41592-021-01358-2",
+        "pmid": "35102346"
+      }
+    },
+    "1.8.5-r1": {
+      "name": "squidpy",
+      "kind": "tool",
+      "version": "1.8.5",
+      "release": 1,
+      "version_id": "1.8.5-r1",
+      "tag": "v1.8.5-r1",
+      "published_at": "2026-12-20T16:34:28Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/squidpy",
+      "repository_slug": "taffish/squidpy",
+      "command": {
+        "name": "taf-squidpy"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "spatial-omics",
+        "categories": [
+          "spatial-omics",
+          "spatial-transcriptomics",
+          "image-analysis",
+          "python",
+          "scverse",
+          "visualization"
+        ],
+        "keywords": [
+          "squidpy",
+          "spatial omics",
+          "spatial transcriptomics",
+          "anndata",
+          "spatial graph",
+          "moran's i",
+          "ligand-receptor",
+          "imagecontainer",
+          "spatialdata",
+          "scanpy",
+          "spatialleiden"
+        ],
+        "summary": "Squidpy 1.8.5 Python runtime for scalable spatial-omics graph statistics, ligand-receptor analysis, microscopy image processing, static plotting, landmark alignment and the official Leiden and JAX CPU extras.",
+        "description": "Squidpy 1.8.5 Python runtime for scalable spatial-omics graph statistics, ligand-receptor analysis, microscopy image processing, static plotting, landmark alignment and the official Leiden and JAX CPU extras."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/squidpy:1.8.5-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.8.5-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:6951da52c4074e8c688a3f82002c626ef45183b029666721975921617fa51ee6",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:dcb2c3cfdfd0f6a6ae8835604c91249e852b4e3e1f6ee4cc879bc1ad1672a9bb",
+          "linux/arm64": "sha256:d5233418bd2a8fd0d4eea8d8c519e77e2395ca37af5c512eaf7c47f8202bf9b7"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "python",
+          "python3",
+          "pip",
+          "bash",
+          "sh",
+          "fc-list",
+          "curl",
+          "squidpy-data",
+          "mahotas-features"
+        ],
+        "test": [
+          "python -m pip check && output=$(python -c 'from importlib.metadata import version; print(version(\"squidpy\"))') && test \"$output\" = 1.8.5 && help=$(python --help) && printf %s \"$help\" | grep -F 'usage:' >/dev/null && python /opt/squidpy/share/testdata/squidpy_smoke.py identity && grep -Fx 'upstream_commit=9a25c6687c19be800b69658afa3a03de4423b234' /opt/squidpy/share/doc/squidpy/SOURCE && grep -Fx 'wheel_sha256=8ed8d1be319875b1507b0eb62cec82eb3d8d4f975338cc842a34240743de7ada' /opt/squidpy/share/doc/squidpy/SOURCE && grep -Fx 'docrep_source_sha256=ed8a17e201abd829ef8da78a0b6f4d51fb99a4cbd0554adbed3309297f964314' /opt/squidpy/share/doc/squidpy/SOURCE && grep -Fx 'constraints_sha256=56ed036bb6751fd4a0a1b02b6252c4f49ddd9c301050dd969bdf9f352c9936bc' /opt/squidpy/share/doc/squidpy/SOURCE",
+          "d=$(mktemp -d) && python /opt/squidpy/share/testdata/squidpy_smoke.py graph \"$d/out\" && test -s \"$d/out/squidpy_graph.h5ad\" && test -s \"$d/out/nhood_enrichment.png\" && test -s \"$d/out/moran.tsv\" && test -s \"$d/out/centrality.tsv\" && grep -F spatialleiden \"$d/out/versions.tsv\" && test -s \"$d/out/aligned.tsv\"",
+          "d=$(mktemp -d) && python /opt/squidpy/share/testdata/squidpy_smoke.py ligrec \"$d/out\" && test -s \"$d/out/ligrec-means.tsv\" && test -s \"$d/out/ligrec-pvalues.tsv\" && test -s \"$d/out/local-interactions.tsv\" && grep -F local-dataframe \"$d/out/ligrec-summary.tsv\"",
+          "d=$(mktemp -d) && python /opt/squidpy/share/testdata/squidpy_smoke.py image \"$d/out\" && test -s \"$d/out/input.tiff\" && test -s \"$d/out/image.png\" && test -d \"$d/out/image.zarr\" && grep -F segmentation_max \"$d/out/image-summary.tsv\"",
+          "d=$(mktemp -d) && python /opt/squidpy/share/testdata/squidpy_smoke.py features \"$d/out\" && test -s \"$d/out/features.h5ad\" && test -s \"$d/out/gray8.tiff\" && test -s \"$d/out/gray16.tiff\"",
+          "v=$(squidpy-data --version) && test \"$v\" = 'squidpy-data 1.8.5-r1' && squidpy-data install --dataset visium_fluo_adata_crop --dry-run && python /opt/squidpy/share/testdata/squidpy_smoke.py resource"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-21T07:26:09Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-21T07:26:02Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "bb089a51f504d8b6806233323a718374e6894337",
+            "image_digest": "sha256:6951da52c4074e8c688a3f82002c626ef45183b029666721975921617fa51ee6",
+            "smoke_sha256": "33deb3f3a9fa9644f48116da8558e38e2b7961dea468f2b528e379e3ff6716ab",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-21T07:26:09Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "bb089a51f504d8b6806233323a718374e6894337",
+            "image_digest": "sha256:6951da52c4074e8c688a3f82002c626ef45183b029666721975921617fa51ee6",
+            "smoke_sha256": "33deb3f3a9fa9644f48116da8558e38e2b7961dea468f2b528e379e3ff6716ab",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-21T07:25:53Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "bb089a51f504d8b6806233323a718374e6894337",
+            "image_digest": "sha256:6951da52c4074e8c688a3f82002c626ef45183b029666721975921617fa51ee6",
+            "smoke_sha256": "33deb3f3a9fa9644f48116da8558e38e2b7961dea468f2b528e379e3ff6716ab",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-21T07:20:43Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/squidpy",
+        "ref": "v1.8.5-r1",
+        "commit": "bb089a51f504d8b6806233323a718374e6894337",
+        "html_url": "https://github.com/taffish/squidpy/tree/v1.8.5-r1"
+      },
+      "upstream": {
+        "name": "Squidpy",
+        "type": "github",
+        "homepage": "https://squidpy.scverse.org/",
+        "repository": "https://github.com/scverse/squidpy",
+        "release_url": "https://github.com/scverse/squidpy/releases/tag/v1.8.5",
+        "version": "1.8.5",
         "license": "BSD-3-Clause",
         "citation": "Palla et al. Squidpy: a scalable framework for spatial omics analysis. Nature Methods 19, 171-178 (2022).",
         "doi": "10.1038/s41592-021-01358-2",
