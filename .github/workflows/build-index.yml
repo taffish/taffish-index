@@ -93,7 +93,10 @@ jobs:
     needs: interval
     if: needs.interval.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.catalog_only || (!inputs.retry_failed && inputs.backfill_limit == ''))
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
+    outputs:
+      attempt: ${{ github.run_attempt }}
+      digest: ${{ steps.verify.outputs.digest }}
     permissions:
       contents: read
     steps:
@@ -112,22 +115,27 @@ jobs:
           ruby tests/catalog-workflow.rb
           python3 -B tests/test_interface_catalog.py
 
-      - name: Verify the GitHub snapshot
+      - name: Verify the pinned GitHub catalog
         id: verify
         continue-on-error: ${{ !inputs.catalog_only }}
-        run: python3 -B scripts/check-interface-catalog.py --output "$RUNNER_TEMP/interface-catalog-observation.json"
-
-      - name: Record the verified manifest URL
-        if: steps.verify.outcome == 'success'
+        env:
+          TAFFISH_INTERFACE_REF: ${{ vars.TAFFISH_INTERFACE_REF || 'main' }}
+          GH_TOKEN: ${{ github.token }}
+          FULL: ${{ inputs.catalog_only && 'true' || 'false' }}
         run: |
-          url="$(jq -er '.manifest_url' "$RUNNER_TEMP/interface-catalog-observation.json")"
-          printf 'GitHub snapshot verified: %s\n\nObservation only; no production pointer is advanced.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          observation="$RUNNER_TEMP/interface-catalog-observation.json"
+          args=()
+          if [[ "$FULL" == true ]]; then args+=(--full); fi
+          python3 -B scripts/check-interface-catalog.py --output "$observation" "${args[@]}"
+          jq -er '.source | "Verified Catalog: `\(.ref)` at `\(.commit)` · manifest SHA-256 `\(.manifest.sha256)`"' "$observation" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum "$observation" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
-      - name: Upload the observation (not a production input)
+      - name: Upload the verified observation
         if: steps.verify.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
-          name: interface-catalog-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          name: index-catalog-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/interface-catalog-observation.json
           if-no-files-found: error
           retention-days: 7
@@ -148,6 +156,7 @@ jobs:
     outputs:
       route: ${{ steps.route.outputs.route }}
       attempt: ${{ github.run_attempt }}
+      bundles: ${{ steps.bundles.outputs.digest }}
     steps:
       - name: Checkout index repository
         uses: actions/checkout@v6
@@ -170,6 +179,7 @@ jobs:
           sbcl --script tests/pipeline.lisp
           sbcl --script tests/reliability.lisp
           python3 -B tests/test_index_bundle.py
+          python3 -B tests/test_interface_catalog.py
           ruby tests/catalog-workflow.rb --empty-plan
 
       - name: Check the previous index before planning
@@ -184,6 +194,13 @@ jobs:
           BACKFILL_LIMIT_INPUT: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.backfill_limit || '' }}
           RETRY_FAILED_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.retry_failed && 'true' || 'false' }}
         run: bash scripts/action-plan.sh
+
+      - name: Observe bundled help at immutable App commits
+        id: bundles
+        run: |
+          set -euo pipefail
+          python3 -B scripts/check-interface-catalog.py --plan work/plan.json --output work/bundles.json
+          echo "digest=$(sha256sum work/bundles.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Choose runners by container task count
         id: route
@@ -227,7 +244,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: index-plan-${{ github.run_id }}-${{ github.run_attempt }}
-          path: work/plan.json
+          path: |
+            work/plan.json
+            work/bundles.json
           if-no-files-found: error
           retention-days: 1
 
@@ -377,6 +396,7 @@ jobs:
   aggregate:
     name: Aggregate and publish index
     needs:
+      - interface-catalog
       - plan
       - inspect
       - smoke
@@ -470,6 +490,13 @@ jobs:
           name: index-smoke-apptainer-${{ github.run_id }}-${{ needs.smoke.outputs.apptainer }}
           path: work/results
 
+      - name: Download the verified catalog
+        if: needs.interface-catalog.result == 'success' && needs.interface-catalog.outputs.digest != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: index-catalog-${{ github.run_id }}-${{ needs.interface-catalog.outputs.attempt }}
+          path: work/catalog
+
       - name: Snapshot the previous index for comparison
         run: |
           if [[ -d index ]]; then
@@ -478,14 +505,26 @@ jobs:
           fi
 
       - name: Aggregate index
+        env:
+          BUNDLES: ${{ needs.plan.outputs.bundles }}
+          CATALOG: ${{ needs.interface-catalog.outputs.digest }}
+          OBSERVER: ${{ needs.interface-catalog.result }}
         run: |
+          set -euo pipefail
+          args=(--observations work/bundles.json "$BUNDLES")
+          if [[ "$OBSERVER" == success && -n "$CATALOG" ]]; then
+            args+=(--catalog work/catalog/interface-catalog-observation.json "$CATALOG")
+          elif [[ "$OBSERVER" != skipped ]]; then
+            echo "::warning::Keeping the previous Interface source."
+            args+=(--catalog-unavailable)
+          fi
           sbcl --script scripts/index-phase.lisp aggregate \
             --plan work/plan.json \
             --manifest work/manifest.json \
             --result work/results/docker.json \
             --result work/results/podman.json \
             --result work/results/apptainer.json \
-            --index-dir index
+            --index-dir index "${args[@]}"
 
       - name: Verify the full index before publication
         shell: bash

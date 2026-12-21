@@ -1,5 +1,5 @@
-# Offline workflow contract: the observer may report to the maintainer, never
-# feed a candidate URL to the App publisher. Ruby's YAML parser is stdlib.
+# Offline workflow contract: only verified, run-scoped artifacts feed the
+# single writer. Ruby's YAML parser is stdlib.
 require 'yaml'
 require 'open3'
 require 'tempfile'
@@ -8,6 +8,7 @@ require 'time'
 require 'tmpdir'
 require 'fileutils'
 require 'shellwords'
+require 'digest'
 
 workflow = YAML.safe_load(File.read(File.join(__dir__, '../.github/workflows/build-index.yml')))
 # Psych using YAML 1.1 parses the unquoted trigger key "on" as true.
@@ -116,9 +117,13 @@ raise 'failed verifier must fail catalog-only runs, remain advisory on ordinary 
   verify.fetch('continue-on-error') == app_mode && !observer.key?('continue-on-error')
 raise 'all modes must run the same verifier without masking its exit code' unless
   !verify.key?('if') &&
-  verify.fetch('run').strip == 'python3 -B scripts/check-interface-catalog.py --output "$RUNNER_TEMP/interface-catalog-observation.json"'
+  verify.fetch('run').include?('python3 -B scripts/check-interface-catalog.py --output') &&
+  verify['run'].include?('args+=(--full)') && verify['run'].include?('sha256sum') &&
+  verify.dig('env', 'TAFFISH_INTERFACE_REF') == "${{ vars.TAFFISH_INTERFACE_REF || 'main' }}" &&
+  verify.dig('env', 'FULL') == "${{ inputs.catalog_only && 'true' || 'false' }}" &&
+  observer.dig('outputs', 'digest') == '${{ steps.verify.outputs.digest }}'
 upload = steps.find { |s| s['uses'].to_s.start_with?('actions/upload-artifact@') }
-raise 'upload only the checked URL, only on success' unless
+raise 'upload only a verified observation, only on success' unless
   upload.fetch('if') == "steps.verify.outcome == 'success'" &&
   upload.fetch('with').fetch('if-no-files-found') == 'error' &&
   upload.fetch('with').fetch('path') == '$' + '{{ runner.temp }}/interface-catalog-observation.json' &&
@@ -135,7 +140,8 @@ raise 'report a rejected catalog even after a hard step failure' unless
   end
 end
 app_jobs = jobs.reject { |name, _| %w[interface-catalog interval].include?(name) }
-needs = { 'plan' => %w[interval], 'inspect' => %w[plan], 'smoke' => %w[inspect], 'aggregate' => %w[plan inspect smoke] }
+needs = { 'plan' => %w[interval], 'inspect' => %w[plan], 'smoke' => %w[inspect],
+          'aggregate' => %w[interface-catalog plan inspect smoke] }
 aggregate_mode = "${{ !cancelled() && needs.plan.result == 'success' && " \
                  "((needs.plan.outputs.route == 'empty' && needs.inspect.result == 'skipped' && needs.smoke.result == 'skipped') || " \
                  "(needs.plan.outputs.route == 'matrix' && needs.inspect.result == 'success' && needs.smoke.result == 'success')) }}"
@@ -159,7 +165,7 @@ end
 
 # The receiving job's run_attempt is not necessarily the producer's. Keep
 # distinct outputs for the matrix cells and explicit names for every input.
-%w[plan inspect].each do |producer|
+%w[plan inspect interface-catalog].each do |producer|
   raise "missing #{producer} attempt" unless jobs[producer].dig('outputs', 'attempt') == '${{ github.run_attempt }}'
 end
 backends = %w[docker podman apptainer]
@@ -186,10 +192,17 @@ expected = [[plan_name, 'work', nil], [plan_name.sub('index-plan', 'index-empty'
 backends.each do |backend|
   expected << ["index-smoke-#{backend}-${{ github.run_id }}-${{ needs.smoke.outputs.#{backend} }}", 'work/results', matrix]
 end
+expected << ['index-catalog-${{ github.run_id }}-${{ needs.interface-catalog.outputs.attempt }}',
+             'work/catalog', "needs.interface-catalog.result == 'success' && needs.interface-catalog.outputs.digest != ''"]
 raise 'aggregate must retrieve the exact producer attempts for the selected route' unless
   downloads.call('aggregate').map { |s| [s['with']['name'], s['with']['path'], s['if']] } == expected
 
 plan = jobs.fetch('plan')
+bundle_step = plan['steps'].find { |s| s['id'] == 'bundles' }
+raise 'plan must carry observations bound to its digest' unless
+  plan.dig('outputs', 'bundles') == '${{ steps.bundles.outputs.digest }}' &&
+  plan['steps'].last.dig('with', 'path').lines.map(&:strip) == %w[work/plan.json work/bundles.json] &&
+  bundle_step['run'].include?('--plan work/plan.json --output work/bundles.json')
 preflight = plan['steps'].find_index { |s| s['run'].to_s.include?('scripts/check-index-bundle.py index --require-staged') }
 raise 'check the previous publication before scanning' unless
   preflight && preflight < plan['steps'].find_index { |s| s['run'] == 'bash scripts/action-plan.sh' } &&
@@ -279,9 +292,39 @@ Dir.mktmpdir('index-routes') do |root|
       raise "invalid empty #{backend} result" unless
         doc['backend'] == backend && doc['results'] == [] && doc['workers_used'] == 0 && doc['runtime_version'] == 'not-run'
     end
+    File.write(output, '')
+    run.call(bundle_step['run'])
+    env['BUNDLES'] = File.read(output).strip.split('=').last
+    env['OBSERVER'] = 'skipped'
+    env['CATALOG'] = ''
     run.call(snapshot['run'])
+    env['BUNDLES'] = '0' * 64
+    run.call(build['run'], false)
+    raise 'corrupt observation promoted' if File.exist?(File.join(root, 'index', 'index.json'))
+    env['BUNDLES'] = File.read(output).strip.split('=').last
+    # Simulate an authenticated producer receipt without network access.
+    pin = 'b' * 40
+    catalog = JSON.generate(schema_version: 2, profile: 'help-v1', entries: [])
+    observation = {
+      policy: 'taffish.index/interface-v1', base: nil, manifest: catalog,
+      source: { repository: 'https://github.com/taffish/interface-catalog',
+                ref: 'refs/tags/v1', commit: pin, committed_at: '2026-12-20T08:30:00Z',
+                version: 'v1', schema_version: 2,
+                profile: 'help-v1', manifest: { path: 'catalog.json', bytes: catalog.bytesize,
+                                               sha256: Digest::SHA256.hexdigest(catalog) } }
+    }
+    FileUtils.mkdir(File.join(work, 'catalog'))
+    artifact = File.join(work, 'catalog', 'interface-catalog-observation.json')
+    File.write(artifact, JSON.generate(observation))
+    env['OBSERVER'] = 'success'
+    env['CATALOG'] = '0' * 64
+    run.call(build['run'], false)
+    raise 'corrupt catalog promoted' if File.exist?(File.join(root, 'index', 'index.json'))
+    env['CATALOG'] = Digest::SHA256.file(artifact).hexdigest
     run.call(build['run'])
     run.call(validate['run'])
+    published = JSON.parse(File.read(File.join(root, 'index', 'index.json')))
+    raise 'catalog did not advance on the empty route' unless published.dig('interface_source', 'commit') == pin
     gate_path = File.join(root, 'index', 'gate-state.json')
     gate = JSON.parse(File.read(gate_path))
     File.write(gate_path, JSON.generate(gate.merge('results' => 'broken-cache')))
@@ -296,6 +339,6 @@ Dir.mktmpdir('index-routes') do |root|
     run.call(validate['run'], false)
     File.write(File.join(work, 'results', 'docker.json'), '{}')
     run.call(build['run'], false)
-    puts 'OK: real empty plan, inspect, three no-engine results, aggregate, bundle comparison and corrupt-input rejection'
+    puts 'OK: empty plan, inspect, three no-engine results, pinned catalog, bundle comparison and corrupt-input rejection'
   end
 end

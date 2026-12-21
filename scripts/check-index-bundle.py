@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import sys
 
+import interface_state
+
 
 C0_ESCAPES = {json.dumps(chr(i))[1:-1]: f"\\u{i:04X}" for i in range(32) if i not in (9, 10, 13)}
 
@@ -356,16 +358,18 @@ def check_bundle(root, require_staged=False, *, baseline=False):
             for row in gate[field]:
                 task = row if field == "retry_tasks" else row["task_id"]
                 require(task not in retired, f"rejected task remains in {field}: {task}")
-    return index, history, records, rejected, pins, gate
+    entries, state = interface_state.validate(root, index, report)
+    return index, history, records, rejected, pins, gate, entries, state, report.get("interfaces")
 
 
 def compare(previous, current):
-    old, old_history, old_records, _, _, old_gate = previous
-    index, history, records, rejected, _, gate = current
+    old, old_history, old_records, _, _, old_gate, old_entries, old_state, _ = previous
+    index, history, records, rejected, _, gate, entries, state, stats = current
     require(old["organization"] == index["organization"], "organization changed")
     require(old["generated_at"] <= index["generated_at"], "Index generation moved backwards")
-    require(old.get("interface_catalog") == index.get("interface_catalog"),
-            "App aggregation changed the interface catalog pointer")
+    interface_state.compare(old, old_entries, old_state, index, entries, state)
+    if stats and stats["mode"] != "verified":
+        require(index["interface_source"] == old.get("interface_source"), "unverified catalog change")
     for filename, digest in old_history.items():
         require(history.get(filename) == digest, f"changed or lost historical report {filename}")
     # Retry may fill missing evidence. The ledger also protects unaccepted
@@ -413,7 +417,12 @@ def compare(previous, current):
 
 
 def summary(bundle):
-    index, history, records, _, pins, gate = bundle
+    index, history, records, _, pins, gate, _, _, stats = bundle
+    interfaces = ""
+    if stats:
+        source = index["interface_source"]
+        interfaces = (f"- Interface source ({stats['mode']}): `{source['ref']}` at `{source['commit']}`\n"
+                      f"- Interface: {', '.join(f'{v} {k}' for k, v in stats['counts'].items())}\n")
     counts = index["counts"]
     defaults = sum(pkg["latest"] is not None for pkg in index["packages"].values())
     return (f"### Index bundle verified · {index['generated_at']}\n\n"
@@ -424,7 +433,8 @@ def summary(bundle):
             f"- Advisory failures: {counts.get('advisory_failed', 'n/a')} "
             f"(current: {counts.get('latest_advisory_failed', 'n/a')}, "
             f"historical: {counts.get('historical_advisory_failed', 'n/a')})\n"
-            f"- {len(history)} dated reports, {len(gate.get('observations', []))} observations\n")
+            f"- {len(history)} dated reports, {len(gate.get('observations', []))} observations\n"
+            f"{interfaces}")
 
 
 def main():

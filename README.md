@@ -72,6 +72,7 @@ index/packages/<package>.json
 index/commands/<command>.json
 index/gate-state.json
 index/default-selection.json
+index/interface-state.json
 index/reports/latest.json
 index/reports/<timestamp>.json
 ```
@@ -131,11 +132,7 @@ Top-level fields include:
 | `commands` | Command lookup records keyed by base command name. |
 | `repositories` | Repository lookup records keyed by `owner/repo`. |
 | `warnings` | Non-fatal scan or validation warnings. |
-| `interface_catalog` (optional) | Only `manifest_url`: the commit-pinned release manifest of the last approved interface catalog. If absent, there is no catalog pointer in this index. |
-
-The App index remains `taffish.index/v1`. The manifest, not each App record,
-describes the ZIP and its SHA-256. Missing catalog metadata does not change
-App discovery, default versions or installation.
+| `interface_source` (optional) | Verified, pinned help-v1 catalog source; see below. |
 
 Each package record contains a `versions` object keyed by version id, such as
 `0.1.0-r1`. The `latest` field is the default install recommendation, selected
@@ -147,6 +144,39 @@ Each version record contains package metadata, runtime flags, dependency
 metadata, platform constraints, optional human-facing meta fields, source ref
 information, optional publication time metadata, optional container metadata,
 optional smoke metadata, trust status, and optional upstream metadata.
+
+### One interface per App release
+
+The Index stays `taffish.index/v1`. Clients can ignore the new fields.
+An old Index may omit interface data or contain only `interface_catalog.manifest_url`.
+The first successful Catalog v2 join replaces that legacy pointer; the two formats never mix.
+Interface availability does not affect App admission, defaults, dependency pins or smoke.
+
+- `interface_source` identifies a single Catalog snapshot: `repository`, `schema_version: 2`,
+  `profile: "help-v1"`, `ref`, `version` (null for main, otherwise the tag), `commit` (full SHA)
+  with `committed_at` (UTC commit time), and `manifest` (`path: "catalog.json"`, `bytes`, `sha256`).
+  The Index generation time is not a Catalog version.
+- `packages.<name>.versions.<version_id>.interface` (also in the package shard) has one
+  selection. Resolve a shard with the global source **from the same Index snapshot**.
+
+| Value | Meaning and retrieval |
+| --- | --- |
+| `source: "bundled"` | Use `docs/interface.cwl` from the App's `repository_url` at its own `source.commit`. |
+| `source: "catalog"` | Get only this revision's `interface.zip` from the global repository at `interface_source.commit`. |
+| `null` | Confirmed missing from both sources. |
+| `{"status":"unknown"}` / `{"status":"conflict"}` | Unresolved bundled observation / contradictory evidence. No usable selection. A missing field in older data is not proof of absence either. |
+
+Both selections include the positive integer `revision`, repository-relative `path`, byte count
+`bytes` and lowercase `sha256`. For a Catalog selection, `members` maps `interface.cwl` and
+`review.json` to their individual `bytes` and `sha256`. Use
+`https://raw.githubusercontent.com/<owner>/<repo>/<commit>/<path>` with URL-encoded path
+segments. Verify the payload before decoding, then both members before use. Neither a branch nor
+a tag is a download pin. The client need not download the whole catalog or resolve a Release.
+
+Match repository, App, full version including `-rN`, wrapper command and App release commit.
+Within that identity choose the higher description revision. On a tie prefer bundled only for
+identical CWL. A mismatch prevents promotion of the candidate snapshot. Unindexed entries
+are counted, never attached to adjacent versions. A network error is not a missing description.
 
 ### Default install recommendation
 
@@ -590,17 +620,39 @@ unexplained removals, lost platform digests or residual state for rejected tasks
 block publication. The aggregate summary shows failures, rejections, warnings,
 pending retries and the publication outcome.
 
-The independent, read-only catalog check follows `main/latest.json` to a pinned release manifest.
-With `locations_version: 1`, it reads the whole ZIP and App source anchors from the official repository
-using the declared commit and relative paths. Both must share one commit and release directory, which may
-belong to an earlier generation. For legacy manifests, the files remain in the manifest's pinned directory.
-The [observer](scripts/check-interface-catalog.py) checks sizes, hashes and ZIP members; it does not access mirrors or parts.
+### Choose a Catalog source
 
-To see which snapshot passed, open the **Observe interface catalog (GitHub only)**
-job summary or read `manifest_url` in the `interface-catalog-observation-…` artifact.
-Only successful checks upload that artifact. The check never advances the production pointer.
-The App builder preserves an already approved pointer and leaves it absent in older indexes.
-A catalog change does not trigger App smoke.
+Set the Actions repository variable `TAFFISH_INTERFACE_REF` (or use the observer's
+`--ref` option). Switching sources needs no code change.
+
+| Value | Resolution |
+| --- | --- |
+| unset, `main` or `refs/heads/main` | Track the default Catalog branch. |
+| `refs/tags/v1.0` (example) | Pin that exact lightweight or annotated tag. |
+| `latest-release` | Resolve GitHub's latest published full Release to its tag. No draft, prerelease or fallback to main. |
+
+Every mode resolves to a commit first. A Release must tag the same Catalog v2 layout,
+not supply a separate Release asset. Use `catalog_only` to check a switch before publishing.
+The [observer](scripts/check-interface-catalog.py) verifies the pinned schema and manifest,
+release identity, ready English help-v1 metadata, review identity, originals and exact ZIP
+contents (8 MiB ZIP, 32 MiB per member). This is a distribution check, not a repeat of
+author acceptance. A normal run reuses verified files only when the manifest row and
+all three Git blobs agree. Catalog-only reads every delivery without scanning Apps.
+
+In parallel, the plan job checks bundled help by App commit. The internal
+`index/interface-state.json` caches the exact manifest and bundled observations, including
+confirmed absences. Unresolved reads are retried. The only writer verifies the producer
+digests, previous Index hash and plan identity and joins accepted versions before the atomic
+directory swap. Even the zero-container route can advance the Catalog. A change to help alone
+does not trigger smoke. Retry/backfill hold the pin. Without observation inputs, a local
+staged rebuild keeps the existing source and marks new, unobserved releases unknown.
+
+A failed lookup, moved pinned tag, identity conflict, removed entry, revision rollback or
+same-revision rewrite retains the previous snapshot as a unit; before the first successful
+join the legacy Index shape remains intact. A corrupt or stale build artifact stops the writer.
+The observer summary identifies its candidate; the published source and
+`reports/latest.json.interfaces` show the actual decision (`verified`, `retained` or
+`unavailable`) and counts, including unindexed entries.
 
 The configured bounded concurrency is:
 
@@ -716,6 +768,12 @@ sbcl --script scripts/index-phase.lisp plan \
   --policy-generation multibackend-1 \
   --platform linux/amd64
 
+# Read both observations against the same Index copy.
+python3 -B scripts/check-interface-catalog.py --index-dir work/index \
+  --plan work/plan.json --output work/bundles.json
+python3 -B scripts/check-interface-catalog.py --index-dir work/index \
+  --output work/catalog.json
+
 # 2. Inspect immutable image identities.
 sbcl --script scripts/index-phase.lisp inspect \
   --plan work/plan.json \
@@ -740,7 +798,9 @@ sbcl --script scripts/index-phase.lisp aggregate \
   --result work/results/docker.json \
   --result work/results/podman.json \
   --result work/results/apptainer.json \
-  --index-dir work/index
+  --index-dir work/index \
+  --observations work/bundles.json "$(sha256sum work/bundles.json | cut -d' ' -f1)" \
+  --catalog work/catalog.json "$(sha256sum work/catalog.json | cut -d' ' -f1)"
 python3 -B scripts/check-index-bundle.py work/index --require-staged --previous index
 ```
 
@@ -762,6 +822,7 @@ plan      --jobs <1-8> --backends <CSV> --policy-generation <ID>
 inspect   --plan <PATH> --output <PATH> --jobs <1-4>
 smoke     --manifest <PATH> --backend <NAME> --output <PATH> --jobs <N>
 aggregate --plan <PATH> --manifest <PATH> --result <PATH>... --index-dir <DIR>
+          [--observations <PATH> <SHA256> [--catalog <PATH> <SHA256> | --catalog-unavailable]]
 ```
 
 `--backfill` includes unchanged historical records while reusing exact passed

@@ -1562,6 +1562,9 @@
                       rejected-releases-file)
   (when (or (probe-file (merge-pathnames "gate-state.json"
                                          (uiop:ensure-directory-pathname output-dir)))
+            (probe-file (merge-pathnames "interface-state.json"
+                                         (uiop:ensure-directory-pathname output-dir)))
+            (json-ref (read-optional-index-object output-dir "index.json") "interface_source")
             (json-ref (read-optional-index-object output-dir "reports/latest.json") "policy"))
     (error "staged output is reserved for scripts/index-phase.lisp (gate-state.json). Use --output build/local-index."))
   (let* ((output (uiop:ensure-directory-pathname output-dir))

@@ -69,6 +69,7 @@ index/packages/<package>.json
 index/commands/<command>.json
 index/gate-state.json
 index/default-selection.json
+index/interface-state.json
 index/reports/latest.json
 index/reports/<timestamp>.json
 ```
@@ -124,10 +125,7 @@ trust-gate 失败分开报告。
 | `commands` | 以基础 command name 为 key 的 command 查询记录。 |
 | `repositories` | 以 `owner/repo` 为 key 的 repository 查询记录。 |
 | `warnings` | 非致命扫描或校验 warning。 |
-| `interface_catalog`（可选） | 只有 `manifest_url`，指向上一次获准采用的参数库发布清单，按完整提交固定。缺少该字段表示本索引没有参数库指针。 |
-
-App 索引仍是 `taffish.index/v1`。ZIP 和 SHA-256 由发布清单说明，不在各 App
-条目中重复。缺少参数库字段不改变 App 发现、默认版本或安装。
+| `interface_source`（可选） | 本次验证采用的 help-v1 参数库固定来源，见下文。 |
 
 每个 package 记录中包含一个 `versions` object，以 version id 为 key，例如
 `0.1.0-r1`。`latest` 字段表示按下述 Release 策略选择的默认安装推荐版本。
@@ -138,6 +136,35 @@ release，用于网页展示和排序。
 platform 约束、可选的人类可读 meta 字段、source ref 信息、可选发布时间
 元数据、可选 container 元数据、可选 smoke 元数据、trust 状态和可选 upstream
 元数据。
+
+### 每个 App 发行版本只选一份 Interface
+
+Index 仍为 `taffish.index/v1`，旧客户端可忽略新增字段。旧索引可能没有参数库字段，
+或只含 `interface_catalog.manifest_url`。首次成功合入 Catalog v2 后替换旧指针，两种格式不会并存。
+描述是否可用不影响 App 收录、默认版本、依赖锁定或 smoke。
+
+- 全局 `interface_source` 定位一份 Catalog：`repository`、`schema_version: 2`、
+  `profile: "help-v1"`、`ref`、`version`（main 为 null，其他为 Tag 名）、
+  `commit`（完整 SHA）、`committed_at`（提交的 UTC 时间）及 `manifest`（`path: "catalog.json"`、`bytes`、`sha256`）。
+  Index 生成时间不是 Catalog 版本。
+- `packages.<name>.versions.<version_id>.interface` 和对应 package 分片只给一个选择。
+  读取分片时使用**同一份 Index 快照**的全局来源。
+
+| 取值 | 含义和获取方式 |
+| --- | --- |
+| `source: "bundled"` | 用 App 自身 `repository_url` 和 `source.commit` 下的 `docs/interface.cwl`。 |
+| `source: "catalog"` | 用全局仓库和 `interface_source.commit`，只取本修订的 `interface.zip`。 |
+| `null` | 已确认两个来源都没有。 |
+| `{"status":"unknown"}` / `{"status":"conflict"}` | 随包核对未决 / 证据冲突。均无可用绑定；旧索引缺字段也不代表确认缺件。 |
+
+两种有效绑定都有正整数 `revision`、仓库相对路径 `path`、字节数 `bytes` 及小写 `sha256`。
+Catalog 绑定还在 `members` 中分别给出 `interface.cwl`、`review.json` 的 `bytes` 和 `sha256`。
+按 `https://raw.githubusercontent.com/<owner>/<repo>/<commit>/<path>` 逐段编码路径取件；
+先验传输文件，再验两个成员。客户端不跟随浮动分支或标签，无须下载整个参数库或解析 Release。
+
+按仓库、App、完整版本（含 `-rN`）、包装命令和 App 发行提交精确匹配。同一身份下选较高的描述修订号；
+同修订仅在 CWL 摘要相同时优先随包，否则不切换至候选快照。未收录的发行版本单独计数，不借给相邻版本。
+网络失败不等于缺件。
 
 ### 默认安装推荐
 
@@ -510,15 +537,33 @@ App 索引由 `scripts/index-phase.lisp` 分四个阶段构建：
 同名归属冲突、重复版本、无明确拒绝依据的移除、已知平台摘要丢失或已拒绝任务残留都会阻止发布。
 校验成功后可在聚合任务摘要中查看失败、拒绝、警告、重试及发布结果。
 
-独立的参数库检查以只读方式从 `main/latest.json` 找到固定发布清单。
-对 `locations_version: 1`，它按清单声明的提交和相对路径，从官方仓库读取整包和 App 来源锚点；
-两者须在同一提交、同一发布目录，可以来自较早一代。旧清单仍从清单所在的固定目录取件。
-[检查脚本](scripts/check-interface-catalog.py)核对大小、摘要及包内成员，不访问镜像或分片。
+### 选择参数库来源
 
-要确认哪份快照通过了校验，可查看 **Observe interface catalog (GitHub only)** 的任务摘要，
-或读取 `interface-catalog-observation-…` 产物中的 `manifest_url`。
-只有校验成功才上传这个产物；校验本身不推进生产指针。
-App 构建只保留已获准的指针；旧索引没有该字段时仍省略。参数库变化不会触发 App smoke。
+通过 Actions 仓库变量 `TAFFISH_INTERFACE_REF` 或检查脚本的 `--ref` 切换，无须改代码。
+
+| 设置 | 解析方式 |
+| --- | --- |
+| 未设置、`main` 或 `refs/heads/main` | 跟随参数库 main。 |
+| `refs/tags/v1.0`（示例） | 指定一个轻量或附注 Tag。 |
+| `latest-release` | 取 GitHub 最新正式 Release 的 Tag，排除草稿和预发布，失败不回退到 main。 |
+
+三种方式都先解析到固定提交。Release 的 Tag 应保留同一套 Catalog v2 仓库布局，
+不从 Release 附件取件。切换时可先用 `catalog_only` 核验。
+[检查脚本](scripts/check-interface-catalog.py)核对固定的 Schema 和清单、发行身份、
+英文 ready help-v1 元数据、审核件身份、原件及 ZIP 内容（ZIP 上限 8 MiB，每个成员上限 32 MiB）。
+这是分发检查，不重复作者验收。日常检查只复用清单条目和三份 Git 文件对象均未变的已验结果；
+仅校验模式重验所有交付物，不扫描 App。
+
+并行的 plan 任务按 App 提交检查随包描述。内部 `index/interface-state.json` 缓存清单原文和
+随包结果（包括确认缺件）；未决项会重试。唯一写入端核对产物摘要、上一份 Index 摘要和
+计划身份，在原子替换目录前只给最终收录的版本绑定。容器任务为零也能更新参数库，
+仅描述变化不触发 smoke。重试和回填保留原来源。本地分阶段重建若未提供观察文件，
+沿用原来源，未观察的新版本标为未决。
+
+获取失败、已固定的同名 Tag 移动、身份冲突、删项、修订回退或同修订改写时，整体保留上一份快照；
+首次成功合入前保留旧索引结构。构建产物损坏或基线不匹配会停止写入。检查任务摘要显示候选来源；
+最终采用情况以发布的全局来源及 `reports/latest.json` 中的 `interfaces` 为准，
+其中有状态（`verified`、`retained`、`unavailable`）与各类数量，包括尚未收录的条目。
 
 配置的有界并发如下：
 
@@ -625,6 +670,12 @@ sbcl --script scripts/index-phase.lisp plan \
   --policy-generation multibackend-1 \
   --platform linux/amd64
 
+# 只读获取两份观察结果，使用同一份 Index 副本。
+python3 -B scripts/check-interface-catalog.py --index-dir work/index \
+  --plan work/plan.json --output work/bundles.json
+python3 -B scripts/check-interface-catalog.py --index-dir work/index \
+  --output work/catalog.json
+
 # 2. Inspect：解析不可变镜像 identity。
 sbcl --script scripts/index-phase.lisp inspect \
   --plan work/plan.json \
@@ -649,7 +700,9 @@ sbcl --script scripts/index-phase.lisp aggregate \
   --result work/results/docker.json \
   --result work/results/podman.json \
   --result work/results/apptainer.json \
-  --index-dir work/index
+  --index-dir work/index \
+  --observations work/bundles.json "$(sha256sum work/bundles.json | cut -d' ' -f1)" \
+  --catalog work/catalog.json "$(sha256sum work/catalog.json | cut -d' ' -f1)"
 python3 -B scripts/check-index-bundle.py work/index --require-staged --previous index
 ```
 
@@ -671,6 +724,7 @@ plan      --jobs <1-8> --backends <CSV> --policy-generation <ID>
 inspect   --plan <PATH> --output <PATH> --jobs <1-4>
 smoke     --manifest <PATH> --backend <NAME> --output <PATH> --jobs <N>
 aggregate --plan <PATH> --manifest <PATH> --result <PATH>... --index-dir <DIR>
+          [--observations <PATH> <SHA256> [--catalog <PATH> <SHA256> | --catalog-unavailable]]
 ```
 
 `--backfill` 会纳入未变化的历史记录，同时复用精确匹配的已通过 cache；增加

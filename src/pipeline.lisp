@@ -2398,8 +2398,24 @@
                (merge-pathnames
                 (file-namestring report) destination)))))))))
 
+(defun stage-interface-bindings (staging output plan-id inputs)
+  ;; The two read-only producers cannot choose accepted releases. Join their
+  ;; observations here, offline, before the existing atomic directory swap.
+  (multiple-value-bind (ok out err)
+      (run-command "python3"
+                   (append (list "-B" (namestring (merge-pathnames
+                                                   "scripts/interface_state.py"
+                                                   *pipeline-repository-root*))
+                                 (namestring staging) (namestring output) plan-id)
+                           inputs))
+    (unless ok
+      (pipeline-error "interface projection failed: ~A" (diagnostic-excerpt err)))
+    (write-string err *error-output*)
+    (write-string out)
+    (json-file (merge-pathnames "index.json" staging))))
+
 (defun write-index-bundle-transactionally
-    (index-dir index report gate-state generated-at &optional selection-state)
+    (index-dir index report gate-state generated-at &optional selection-state plan-id interface-inputs)
   (let* ((output (absolute-directory-pathname index-dir))
          (staging
            (path-with-suffix-directory
@@ -2420,17 +2436,22 @@
            (when selection-state
              (write-json-file (merge-pathnames "default-selection.json" staging)
                               selection-state))
+           (when (or interface-inputs
+                     (probe-file (merge-pathnames "interface-state.json" output))
+                     (json-ref (read-optional-index-object output "index.json") "interface_source"))
+             (setf index (stage-interface-bindings staging output plan-id interface-inputs)))
            (dolist (relative '("index.json" "reports/latest.json"
                                "gate-state.json"))
              (unless (file-exists-p (merge-pathnames relative staging))
                (pipeline-error "staging output is missing ~A" relative)))
-           (promote-directory-transactionally staging output generated-at))
+           (promote-directory-transactionally staging output generated-at)
+           index)
       (when (probe-file staging)
         (uiop:delete-directory-tree
          staging :validate t :if-does-not-exist :ignore)))))
 
 (defun aggregate-pipeline (plan manifest result-documents index-dir
-                           &key (current-head (current-source-head)))
+                           &key (current-head (current-source-head)) interface-inputs)
   (multiple-value-bind (plan-id manifest-id)
       (validate-manifest-against-plan plan manifest)
     (let ((planned-head (json-ref plan "source_head")))
@@ -2620,14 +2641,14 @@
                      :organization organization
                      :generated-at generated-at)))
               (write-index-bundle-transactionally
-               index-dir index report gate-state generated-at selection-state)
-              index)))))))
+               index-dir index report gate-state generated-at selection-state
+               plan-id interface-inputs))))))))
 
-(defun aggregate-pipeline-files (plan-path manifest-path result-paths index-dir)
+(defun aggregate-pipeline-files (plan-path manifest-path result-paths index-dir &optional interface-inputs)
   (let* ((plan (json-file plan-path))
          (manifest (json-file manifest-path))
          (documents (mapcar #'json-file result-paths))
-         (index (aggregate-pipeline plan manifest documents index-dir)))
+         (index (aggregate-pipeline plan manifest documents index-dir :interface-inputs interface-inputs)))
     (format t
             "[taffish-index] aggregated index: ~A packages, ~A versions, ~A failed, ~A advisory failed~%"
             (json-ref (json-ref index "counts") "packages")
@@ -2680,6 +2701,9 @@ Aggregate options:
   --manifest <PATH>              Manifest JSON path
   --result <PATH>                Backend result JSON (repeatable)
   --index-dir <DIR>              Transactionally replaced index directory
+  --observations <PATH> <SHA256> Bundled help observations for this plan
+  --catalog <PATH> <SHA256>      Verified Catalog observation for this baseline
+  --catalog-unavailable          Report failed observation and retain the previous pin
 
   -h, --help                     Show this help")
 
@@ -2800,6 +2824,7 @@ Aggregate options:
 
 (defun parse-simple-phase-options (stage args)
   (let ((plan nil)
+        (interfaces nil)
         (manifest nil)
         (backend nil)
         (output nil)
@@ -2825,6 +2850,17 @@ Aggregate options:
           ((string= option "--index-dir")
            (setf index-dir (pipeline-next-argument args option)
                  args (cddr args)))
+          ((and (string= stage "aggregate")
+                (member option '("--observations" "--catalog") :test #'string=))
+           (when (member option interfaces :test #'string=)
+             (pipeline-error "duplicate ~A" option))
+           (let ((path (pipeline-next-argument args option))
+                 (sha (pipeline-next-argument (cdr args) option)))
+             (setf interfaces (append interfaces (list option path sha))
+                   args (cdddr args))))
+          ((and (string= stage "aggregate") (string= option "--catalog-unavailable"))
+           (push "--unavailable" interfaces)
+           (pop args))
           ((string= option "--result")
            (push (pipeline-next-argument args option) result-paths)
            (setf args (cddr args)))
@@ -2854,7 +2890,10 @@ Aggregate options:
        (unless (and plan manifest result-paths index-dir)
          (pipeline-error
           "aggregate requires --plan, --manifest, --result, and --index-dir"))
+       (when (and interfaces (not (member "--observations" interfaces :test #'string=)))
+         (pipeline-error "interface projection requires --observations"))
        (list :plan plan :manifest manifest
+             :interface-inputs interfaces
              :result-paths (nreverse result-paths)
              :index-dir index-dir))
       (t
@@ -2915,7 +2954,8 @@ Aggregate options:
                 (plist-ref options :plan)
                 (plist-ref options :manifest)
                 (plist-ref options :result-paths)
-                (plist-ref options :index-dir))))
+                (plist-ref options :index-dir)
+                (plist-ref options :interface-inputs))))
             (t
              (pipeline-error "unknown pipeline stage: ~A" stage))))
         0)
