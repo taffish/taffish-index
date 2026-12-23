@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-23T04:34:43Z",
+  "generated_at": "2026-12-23T10:02:29Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 660,
+    "versions": 662,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -412,9 +412,9 @@
     },
     "alevin-fry": {
       "name": "alevin-fry",
-      "latest": "0.19.0-r1",
-      "recent_version": "0.19.0-r1",
-      "recent_at": "2026-10-28T16:02:54Z",
+      "latest": "0.20.0-r1",
+      "recent_version": "0.20.0-r1",
+      "recent_at": "2026-12-23T05:43:49Z",
       "repository_url": "https://github.com/taffish/alevin-fry",
       "command": {
         "name": "taf-alevin-fry"
@@ -1902,6 +1902,220 @@
                 "sha256": "1cd683f8b966bf30492675b34d72cc8c73d5c8462c84405d412c27e365483f33"
               }
             }
+          }
+        },
+        "0.20.0-r1": {
+          "name": "alevin-fry",
+          "kind": "tool",
+          "version": "0.20.0",
+          "release": 1,
+          "version_id": "0.20.0-r1",
+          "tag": "v0.20.0-r1",
+          "published_at": "2026-12-23T05:43:49Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/alevin-fry",
+          "repository_slug": "taffish/alevin-fry",
+          "command": {
+            "name": "taf-alevin-fry"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "single-cell",
+            "categories": [
+              "single-cell",
+              "single-nucleus",
+              "transcriptomics",
+              "gene-expression",
+              "chromatin-accessibility"
+            ],
+            "keywords": [
+              "alevin-fry",
+              "scrna-seq",
+              "snrna-seq",
+              "scatac-seq",
+              "rad",
+              "cell barcode",
+              "umi",
+              "usa mode",
+              "rna velocity",
+              "quantification"
+            ],
+            "summary": "Alevin-fry 0.20.0 for RAD processing, barcode correction, sc/snRNA-seq quantification, cell calling, equivalence-class inference and scATAC-seq processing, with QCatch 0.2.14 for offline QC reports.",
+            "description": "Alevin-fry 0.20.0 for RAD processing, barcode correction, sc/snRNA-seq quantification, cell calling, equivalence-class inference and scATAC-seq processing, with QCatch 0.2.14 for offline QC reports."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/alevin-fry:0.20.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.20.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:ccd059b631e90e4d316b19ba0e5d93b9009f9eb83bc8557fc8bf98aeba64dca3",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:93deedfc03c9ceca5218ccdc42fb0b48501da7b2cf236a4c7db72972a54029f9",
+              "linux/arm64": "sha256:3b26529655c751b5eedc1d8120a5327f7eb8dc4dc07108fa591d761ecbc80510"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "alevin-fry",
+              "sh",
+              "grep",
+              "gzip",
+              "ldd",
+              "tr",
+              "tail",
+              "awk",
+              "cmp",
+              "mktemp",
+              "ln",
+              "alevin-fry-allowlist",
+              "sha256sum",
+              "stat",
+              "df",
+              "cp",
+              "mv",
+              "chmod",
+              "chgrp",
+              "mkdir",
+              "rmdir",
+              "rm",
+              "wc",
+              "date",
+              "cat",
+              "env",
+              "od",
+              "sort",
+              "sed",
+              "qcatch",
+              "qcatch-offline",
+              "qcatch-gene-map",
+              "python3"
+            ],
+            "test": [
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh identity",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh interfaces",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh rad",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh rna",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh tiny",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh infer",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh streaming",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh chunks",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh allowlist",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh release019",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh release020",
+              "qcatch --version",
+              "/opt/alevin-fry/share/testdata/qcatch-smoke.py"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-23T10:09:19Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-23T10:09:38Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "198b34d6e4f68b4e0a87a50e433bd931685cc3b7",
+                "image_digest": "sha256:ccd059b631e90e4d316b19ba0e5d93b9009f9eb83bc8557fc8bf98aeba64dca3",
+                "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-23T10:09:19Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "198b34d6e4f68b4e0a87a50e433bd931685cc3b7",
+                "image_digest": "sha256:ccd059b631e90e4d316b19ba0e5d93b9009f9eb83bc8557fc8bf98aeba64dca3",
+                "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-23T10:09:21Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "198b34d6e4f68b4e0a87a50e433bd931685cc3b7",
+                "image_digest": "sha256:ccd059b631e90e4d316b19ba0e5d93b9009f9eb83bc8557fc8bf98aeba64dca3",
+                "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-23T10:02:29Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/alevin-fry",
+            "ref": "v0.20.0-r1",
+            "commit": "198b34d6e4f68b4e0a87a50e433bd931685cc3b7",
+            "html_url": "https://github.com/taffish/alevin-fry/tree/v0.20.0-r1"
+          },
+          "upstream": {
+            "name": "alevin-fry",
+            "type": "github",
+            "homepage": "https://github.com/COMBINE-lab/alevin-fry",
+            "repository": "COMBINE-lab/alevin-fry",
+            "release_url": "https://github.com/COMBINE-lab/alevin-fry/releases/tag/v0.20.0",
+            "version": "0.20.0",
+            "license": "BSD-3-Clause",
+            "citation": "He D, Zakeri M, Sarkar H, Soneson C, Srivastava A, Patro R. Alevin-fry unlocks rapid, accurate and memory-frugal quantification of single-cell RNA-seq data. Nature Methods. 2022;19:316-322.",
+            "doi": "10.1038/s41592-022-01408-3",
+            "pmid": "35277707"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 387346,
+            "sha256": "bd3e92f1b7c3d2bf2a80e1be68496ef62a35d798a7af04edeb2385ea58cec8a0"
           }
         }
       }
@@ -10758,7 +10972,23 @@
             "doi": "10.1186/1471-2105-10-421",
             "pmid": "20003500"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/blast/2.17.0-r1/rev-1/interface.zip",
+            "bytes": 272399,
+            "sha256": "e56b71f9e1482b4bbd2c806c9737363b4e009589cde677fcd4cc6ea437154a22",
+            "members": {
+              "interface.cwl": {
+                "bytes": 2311338,
+                "sha256": "92564c4b5c52ba03851e14f27707745533e139b6bb7a76a4f5c514540347927f"
+              },
+              "review.json": {
+                "bytes": 2217,
+                "sha256": "1c8ba64b6cb0dc9e971df2b9b4f7738ed3f5430722419daa0e93b56698566e6a"
+              }
+            }
+          }
         }
       }
     },
@@ -10998,15 +11228,31 @@
             "commit": "d947d850f05f0127f75be0b7f4693a4462e97a64",
             "html_url": "https://github.com/taffish/blast-flow/tree/v0.3.0-r1"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/flows/blast-flow/0.3.0-r1/rev-1/interface.zip",
+            "bytes": 10654,
+            "sha256": "181dfc3a154cd15b6ae9bd2838c6773be5d30a2e4f183cfa78ca794dea250eaf",
+            "members": {
+              "interface.cwl": {
+                "bytes": 47315,
+                "sha256": "2bda9264fd82698e0f4610c8cd63b8a6afb8b3872fedf6c5ea2e920d8359c5b1"
+              },
+              "review.json": {
+                "bytes": 1630,
+                "sha256": "bbf412b490874e0e3a5b22945f3fa141395e943dbf0a73e953f6c8ad385ce2a1"
+              }
+            }
+          }
         }
       }
     },
     "blobtoolkit": {
       "name": "blobtoolkit",
-      "latest": "4.5.5-r1",
-      "recent_version": "4.5.5-r1",
-      "recent_at": "2026-08-06T10:20:34Z",
+      "latest": "4.6.0-r1",
+      "recent_version": "4.6.0-r1",
+      "recent_at": "2026-12-23T09:52:46Z",
       "repository_url": "https://github.com/taffish/blobtoolkit",
       "command": {
         "name": "taf-blobtoolkit"
@@ -11365,6 +11611,198 @@
             "doi": "10.1534/g3.119.400908; 10.1101/2025.11.20.689594"
           },
           "interface": null
+        },
+        "4.6.0-r1": {
+          "name": "blobtoolkit",
+          "kind": "tool",
+          "version": "4.6.0",
+          "release": 1,
+          "version_id": "4.6.0-r1",
+          "tag": "v4.6.0-r1",
+          "published_at": "2026-12-23T09:52:46Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/blobtoolkit",
+          "repository_slug": "taffish/blobtoolkit",
+          "command": {
+            "name": "taf-blobtoolkit"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genome-assembly",
+            "categories": [
+              "genome-assembly",
+              "assembly-qc",
+              "contamination",
+              "blobdir",
+              "visualization"
+            ],
+            "keywords": [
+              "blobtoolkit",
+              "blobtools2",
+              "blobtools",
+              "blobdir",
+              "assembly qc",
+              "contamination",
+              "cobiont",
+              "snail plot",
+              "genome assembly"
+            ],
+            "summary": "BlobToolKit BlobTools2 command-line runtime for genome assembly QC, BlobDir creation/filtering/validation, and local viewer assets.",
+            "description": "BlobToolKit BlobTools2 command-line runtime for genome assembly QC, BlobDir creation/filtering/validation, and local viewer assets."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/blobtoolkit:4.6.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "4.6.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:2d16f91f703894cdbd24cd0510088b661b1e54dcc14ae7aa860ada6762be2bac",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:4ae92f38dba88bc8a8b71a97e62f435fa9faeb3c3c986eb79ff0d76027bc2614"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 240,
+            "exist": [
+              "blobtools",
+              "btk",
+              "blobtoolkit-api",
+              "blobtoolkit-viewer",
+              "firefox",
+              "geckodriver",
+              "Xvfb",
+              "python",
+              "python3",
+              "sh",
+              "grep",
+              "cat",
+              "gzip",
+              "blobtoolkit-host",
+              "blobtoolkit-serve",
+              "blobtk"
+            ],
+            "test": [
+              "blobtools --version 2>&1 | grep -Fx 'blobtoolkit v4.6.0' >/dev/null && btk --version 2>&1 | grep -Fx 'blobtoolkit v4.6.0' >/dev/null",
+              "blobtools --help 2>&1 | grep -F 'BlobTools2 - assembly exploration' >/dev/null && { btk 2>&1 || true; } | grep -F 'BlobToolKit - assembly exploration' >/dev/null",
+              "blobtools create --help 2>&1 | grep -F 'Add data to a BlobDir' >/dev/null && blobtools filter --help 2>&1 | grep -F 'Filter a BlobDir' >/dev/null && blobtools validate --help 2>&1 | grep -F 'Validate a BlobDir' >/dev/null && blobtools view --help 2>&1 | grep -F 'Generate plots using BlobToolKit Viewer' >/dev/null && blobtools host --help 2>&1 | grep -F 'Deprecated. Host a collection of BlobDirs' >/dev/null",
+              "python -c 'import importlib.metadata as md; import blobtools, btk, selenium, pyvirtualdisplay, ujson, yaml; from blobtoolkit_host import host; assert md.version(\"blobtoolkit\") == \"4.6.0\"; assert md.version(\"blobtoolkit-host\") == \"4.6.0\"; print(blobtools.__version__)' | grep -Fx 'blobtoolkit v4.6.0' >/dev/null",
+              "test -x /usr/local/bin/blobtoolkit-api && test -x /usr/local/bin/blobtoolkit-viewer && test -x \"$(command -v firefox)\" && geckodriver --version 2>&1 | grep -iF 'geckodriver' >/dev/null && test -x \"$(command -v Xvfb)\"",
+              "/opt/blobtoolkit/share/testdata/blobtoolkit-smoke-blobdir.sh",
+              "blobtoolkit-serve --help | grep -F -- \"--host-api-port\" >/dev/null",
+              "blobtoolkit-host --version 2>&1 | grep -Fx \"blobtoolkit-host v4.6.0\" >/dev/null",
+              "python /opt/blobtoolkit/share/testdata/check-viewer.py missing",
+              "python /opt/blobtoolkit/share/testdata/check-viewer.py ready",
+              "python /opt/blobtoolkit/share/testdata/check-viewer.py interrupt",
+              "python /opt/blobtoolkit/share/testdata/check-viewer.py failure"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-23T10:09:19Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-23T10:09:38Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "04ef0c2e673a132eb46d9376b187f7cb6a8eccee",
+                "image_digest": "sha256:2d16f91f703894cdbd24cd0510088b661b1e54dcc14ae7aa860ada6762be2bac",
+                "smoke_sha256": "6aa96aba6fc40afa6cdf49531b0be555ae607758685e6df2b670bfcd941644ff",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-23T10:09:19Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "04ef0c2e673a132eb46d9376b187f7cb6a8eccee",
+                "image_digest": "sha256:2d16f91f703894cdbd24cd0510088b661b1e54dcc14ae7aa860ada6762be2bac",
+                "smoke_sha256": "6aa96aba6fc40afa6cdf49531b0be555ae607758685e6df2b670bfcd941644ff",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-23T10:09:21Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "04ef0c2e673a132eb46d9376b187f7cb6a8eccee",
+                "image_digest": "sha256:2d16f91f703894cdbd24cd0510088b661b1e54dcc14ae7aa860ada6762be2bac",
+                "smoke_sha256": "6aa96aba6fc40afa6cdf49531b0be555ae607758685e6df2b670bfcd941644ff",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-23T10:02:29Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/blobtoolkit",
+            "ref": "v4.6.0-r1",
+            "commit": "04ef0c2e673a132eb46d9376b187f7cb6a8eccee",
+            "html_url": "https://github.com/taffish/blobtoolkit/tree/v4.6.0-r1"
+          },
+          "upstream": {
+            "name": "BlobToolKit",
+            "type": "github",
+            "homepage": "https://blobtoolkit.genomehubs.org/",
+            "repository": "genomehubs/blobtoolkit",
+            "release_url": "https://github.com/genomehubs/blobtoolkit/tree/4.6.0",
+            "version": "4.6.0",
+            "license": "MIT",
+            "citation": "Challis et al. 2020, BlobToolKit: Interactive quality assessment of genome assemblies; Challis and Blaxter 2025, Snail plots are badges of genome assembly quality",
+            "doi": "10.1534/g3.119.400908; 10.1101/2025.11.20.689594"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 761427,
+            "sha256": "c4e698ef35953acefc0396fe515c26eb7f4780751af4f2a8cdba391d76a6ecd0"
+          }
         }
       }
     },
@@ -119460,7 +119898,7 @@
     },
     "taf-alevin-fry": {
       "package": "alevin-fry",
-      "version": "0.19.0-r1"
+      "version": "0.20.0-r1"
     },
     "taf-amrfinderplus": {
       "package": "amrfinderplus",
@@ -119552,7 +119990,7 @@
     },
     "taf-blobtoolkit": {
       "package": "blobtoolkit",
-      "version": "4.5.5-r1"
+      "version": "4.6.0-r1"
     },
     "taf-boltz": {
       "package": "boltz",
@@ -122219,13 +122657,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "a71b58a594ff79bfbbb3bffbc9d2b35bdf31e305",
-    "committed_at": "2026-12-23T04:10:57Z",
+    "commit": "a7a7d9362f6e636e77efc5048cbaf666f03da6f3",
+    "committed_at": "2026-12-23T09:57:47Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 20325,
-      "sha256": "a9aea99fd6e3400c1a751efea4e40b02817dca202e84c8e097705e7e1c41a3e0"
+      "bytes": 22158,
+      "sha256": "dc2e9609a7a0478bbc84b08937cb3d1731fe168ac32666386565aa541b669793"
     }
   }
 }
