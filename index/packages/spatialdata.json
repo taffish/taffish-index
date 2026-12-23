@@ -1,8 +1,8 @@
 {
   "name": "spatialdata",
-  "latest": "0.9.0-r1",
-  "recent_version": "0.9.0-r1",
-  "recent_at": "2026-12-16T16:19:34Z",
+  "latest": "0.9.1-r1",
+  "recent_version": "0.9.1-r1",
+  "recent_at": "2026-12-22T16:08:24Z",
   "repository_url": "https://github.com/taffish/spatialdata",
   "command": {
     "name": "taf-spatialdata"
@@ -403,6 +403,211 @@
         "path": "docs/interface.cwl",
         "bytes": 73297,
         "sha256": "a60ed40525c1acec272fc0cbdf847e20a435fd62f129cf90fd665ee16605c962"
+      }
+    },
+    "0.9.1-r1": {
+      "name": "spatialdata",
+      "kind": "tool",
+      "version": "0.9.1",
+      "release": 1,
+      "version_id": "0.9.1-r1",
+      "tag": "v0.9.1-r1",
+      "published_at": "2026-12-22T16:08:24Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/spatialdata",
+      "repository_slug": "taffish/spatialdata",
+      "command": {
+        "name": "taf-spatialdata"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "spatial-omics",
+        "categories": [
+          "spatial-omics",
+          "data-model",
+          "python",
+          "scverse",
+          "ome-ngff",
+          "visualization"
+        ],
+        "keywords": [
+          "spatialdata",
+          "spatial omics",
+          "ome-ngff",
+          "zarr",
+          "napari",
+          "napari-spatialdata",
+          "spatialdata-io",
+          "spatialdata-plot",
+          "novnc",
+          "images",
+          "labels",
+          "points",
+          "shapes",
+          "tables"
+        ],
+        "summary": "SpatialData 0.9.1 Python runtime, upstream peek CLI, official IO/plot extensions, and browser-accessible napari-spatialdata GUI for multimodal spatial omics data.",
+        "description": "SpatialData 0.9.1 Python runtime, upstream peek CLI, official IO/plot extensions, and browser-accessible napari-spatialdata GUI for multimodal spatial omics data."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/spatialdata:0.9.1-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.9.1-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:8e8192ec4a5efa327a329770a5a913643c0077acc86bcedc03610bd63f571746",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:69d86864946c51f53ea316329df6b335a5624401ecd7481d9d2d6a96e38688c6",
+          "linux/arm64": "sha256:bfcff95317c7922ca3d4e8f91a873a1317f4841a508ce731a931380b33326170"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 900,
+        "exist": [
+          "python",
+          "python3",
+          "pip",
+          "bash",
+          "sh",
+          "spatialdata-gui",
+          "spatialdata-gui-launcher",
+          "spatialdata-gui-smoke",
+          "Xvfb",
+          "xvfb-run",
+          "x11vnc",
+          "websockify",
+          "openbox",
+          "xdpyinfo",
+          "xprop",
+          "xauth",
+          "dbus-run-session",
+          "dbus-daemon",
+          "xdotool",
+          "curl",
+          "timeout",
+          "ldd"
+        ],
+        "test": [
+          "python -m pip check && python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" identity && grep -Fx 'wheel_sha256=821df01e5183ed92e4ff6247dd8e8c99ef7337b0148568e7d3b47a3d745c4d8e' /opt/spatialdata/share/doc/spatialdata/SOURCE && grep -Fx 'constraints_sha256=4af213cec3bed087a46d63b7b8e2168b57b2d4016a05a7f2dc5730d4246471af' /opt/spatialdata/share/doc/spatialdata/SOURCE",
+          "python -m spatialdata_io generic --help && python -m spatialdata --help && python -m spatialdata peek --help && spatialdata-gui --help && spatialdata-gui-launcher --help && websockify --help",
+          "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" roundtrip data.zarr",
+          "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" fixture data.zarr && python -m spatialdata peek data.zarr > all.txt && grep -E '^[├└]── Images$' all.txt && grep -E '^[├└]── Tables$' all.txt && python -m spatialdata peek data.zarr images labels points shapes table > peek.txt && grep -E '^[├└]── Images$' peek.txt && grep -E '^[├└]── Labels$' peek.txt && grep -E '^[├└]── Points$' peek.txt && grep -E '^[├└]── Shapes$' peek.txt",
+          "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" operations result.json",
+          "set -eu; tmp=$(mktemp -d /tmp/spatialdata.XXXXXXXX); case \"$tmp\" in /tmp/spatialdata.????????) ;; *) exit 2;; esac; trap 'rm -rf -- \"$tmp\"' EXIT; cd \"$tmp\"; xvfb-run -a -s '-screen 0 1440x900x24' python \"$SPATIALDATA_TESTDATA/spatialdata_smoke.py\" gui-export screenshot.png",
+          "spatialdata-gui-smoke gui",
+          "spatialdata-gui-smoke gui-interrupt",
+          "spatialdata-gui-smoke errors",
+          "spatialdata-gui-smoke geometry-min"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-23T04:39:16Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-23T04:39:39Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "1cc7e5e7ecc606b524bb23fb65f267331a2a9319",
+            "image_digest": "sha256:8e8192ec4a5efa327a329770a5a913643c0077acc86bcedc03610bd63f571746",
+            "smoke_sha256": "129b40777e45b9a04dcb06c366d2f6106f1bcd0b597f7aa235e757e5f047fece",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-23T04:39:16Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "1cc7e5e7ecc606b524bb23fb65f267331a2a9319",
+            "image_digest": "sha256:8e8192ec4a5efa327a329770a5a913643c0077acc86bcedc03610bd63f571746",
+            "smoke_sha256": "129b40777e45b9a04dcb06c366d2f6106f1bcd0b597f7aa235e757e5f047fece",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-23T04:39:22Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "1cc7e5e7ecc606b524bb23fb65f267331a2a9319",
+            "image_digest": "sha256:8e8192ec4a5efa327a329770a5a913643c0077acc86bcedc03610bd63f571746",
+            "smoke_sha256": "129b40777e45b9a04dcb06c366d2f6106f1bcd0b597f7aa235e757e5f047fece",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-23T04:34:43Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/spatialdata",
+        "ref": "v0.9.1-r1",
+        "commit": "1cc7e5e7ecc606b524bb23fb65f267331a2a9319",
+        "html_url": "https://github.com/taffish/spatialdata/tree/v0.9.1-r1"
+      },
+      "upstream": {
+        "name": "SpatialData",
+        "type": "github",
+        "homepage": "https://spatialdata.scverse.org/en/stable/",
+        "repository": "https://github.com/scverse/spatialdata",
+        "release_url": "https://github.com/scverse/spatialdata/releases/tag/v0.9.1",
+        "version": "0.9.1",
+        "license": "BSD-3-Clause",
+        "citation": "Marconato et al. SpatialData: an open and universal data framework for spatial omics. Nature Methods 22(1), 58-62 (2025).",
+        "doi": "10.1038/s41592-024-02212-x",
+        "pmid": "38509327"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 154883,
+        "sha256": "2ed45c5616d3af7a1c258533a5d09b959358f0928055da0ea34ca3e2a8f642cb"
       }
     }
   }
