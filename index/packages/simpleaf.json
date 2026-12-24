@@ -1,8 +1,8 @@
 {
   "name": "simpleaf",
-  "latest": "0.32.0-r1",
-  "recent_version": "0.32.0-r1",
-  "recent_at": "2026-10-28T16:09:47Z",
+  "latest": "0.33.0-r1",
+  "recent_version": "0.33.0-r1",
+  "recent_at": "2026-12-24T00:58:08Z",
   "repository_url": "https://github.com/taffish/simpleaf",
   "command": {
     "name": "taf-simpleaf"
@@ -943,6 +943,207 @@
         "license": "BSD-3-Clause"
       },
       "interface": null
+    },
+    "0.33.0-r1": {
+      "name": "simpleaf",
+      "kind": "tool",
+      "version": "0.33.0",
+      "release": 1,
+      "version_id": "0.33.0-r1",
+      "tag": "v0.33.0-r1",
+      "published_at": "2026-12-24T00:58:08Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/simpleaf",
+      "repository_slug": "taffish/simpleaf",
+      "command": {
+        "name": "taf-simpleaf"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "single-cell",
+        "categories": [
+          "single-cell",
+          "single-nucleus",
+          "transcriptomics",
+          "chromatin-accessibility",
+          "workflow"
+        ],
+        "keywords": [
+          "simpleaf",
+          "piscem",
+          "alevin-fry",
+          "macs3",
+          "scrna-seq",
+          "snrna-seq",
+          "scatac-seq",
+          "10x",
+          "barcode",
+          "umi",
+          "quantification",
+          "multiplex"
+        ],
+        "summary": "Simpleaf 0.33.0 with piscem 0.26.0, alevin-fry 0.19.0 with zstd, MACS3, chemistry detection, in-memory seqproc, versioned shared resources and Flex probe-level AnnData output.",
+        "description": "Simpleaf 0.33.0 with piscem 0.26.0, alevin-fry 0.19.0 with zstd, MACS3, chemistry detection, in-memory seqproc, versioned shared resources and Flex probe-level AnnData output."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/simpleaf:0.33.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.33.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:0b71b817d36f97e62afa9ad673852f7e3e5f1ea64b06e1b25dcafdb2e13112dc",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:a743a08724d745b5c4bea77159ad7c109c10200d40d19834a7b2d3a22c4e1e01",
+          "linux/arm64": "sha256:53b22bcf465fa80f86c7086b6a5328c2dbdf2c4621ee9c5393e98802e0cdad04"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 900,
+        "exist": [
+          "simpleaf",
+          "simpleaf-resources",
+          "piscem",
+          "alevin-fry",
+          "macs3",
+          "python",
+          "python3",
+          "bash",
+          "sh",
+          "awk",
+          "grep",
+          "sed",
+          "tail",
+          "gzip",
+          "gunzip",
+          "unzip",
+          "wget",
+          "curl",
+          "ldd",
+          "find",
+          "xargs",
+          "mktemp",
+          "cp",
+          "touch"
+        ],
+        "test": [
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh identity",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh interfaces",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh registry",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh index",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh quant",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh flex",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh atac",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh workflow",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh macs",
+          "/opt/simpleaf/share/testdata/simpleaf-smoke.sh resources"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-24T06:40:16Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:38Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4f59b224736d70a43c515fb4c0e8812777463417",
+            "image_digest": "sha256:0b71b817d36f97e62afa9ad673852f7e3e5f1ea64b06e1b25dcafdb2e13112dc",
+            "smoke_sha256": "f6b9ed5cabf3e747806e45fc621e5e5f2e4e669d08fafcc3b9271ed0767243be",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:16Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4f59b224736d70a43c515fb4c0e8812777463417",
+            "image_digest": "sha256:0b71b817d36f97e62afa9ad673852f7e3e5f1ea64b06e1b25dcafdb2e13112dc",
+            "smoke_sha256": "f6b9ed5cabf3e747806e45fc621e5e5f2e4e669d08fafcc3b9271ed0767243be",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4f59b224736d70a43c515fb4c0e8812777463417",
+            "image_digest": "sha256:0b71b817d36f97e62afa9ad673852f7e3e5f1ea64b06e1b25dcafdb2e13112dc",
+            "smoke_sha256": "f6b9ed5cabf3e747806e45fc621e5e5f2e4e669d08fafcc3b9271ed0767243be",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-24T06:35:35Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/simpleaf",
+        "ref": "v0.33.0-r1",
+        "commit": "4f59b224736d70a43c515fb4c0e8812777463417",
+        "html_url": "https://github.com/taffish/simpleaf/tree/v0.33.0-r1"
+      },
+      "upstream": {
+        "name": "simpleaf",
+        "type": "github",
+        "homepage": "https://combine-lab.github.io/simpleaf/",
+        "repository": "COMBINE-lab/simpleaf",
+        "release_url": "https://github.com/COMBINE-lab/simpleaf/releases/tag/v0.33.0",
+        "version": "0.33.0",
+        "license": "BSD-3-Clause"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 516955,
+        "sha256": "917599c84ca4eeb6ab341035892304079c5a3cdf3fb76eb7e7d21f17f3a829f0"
+      }
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": "salmon",
-  "latest": "2.13.0-r1",
-  "recent_version": "2.13.0-r1",
-  "recent_at": "2026-12-14T04:14:10Z",
+  "latest": "2.14.0-r1",
+  "recent_version": "2.14.0-r1",
+  "recent_at": "2026-12-24T06:20:36Z",
   "repository_url": "https://github.com/taffish/salmon",
   "command": {
     "name": "taf-salmon"
@@ -1299,6 +1299,217 @@
         "path": "docs/interface.cwl",
         "bytes": 133091,
         "sha256": "1718507ceff9c78186ed144090dd2db8fa70a2478989eb4e2b859b729858ee56"
+      }
+    },
+    "2.14.0-r1": {
+      "name": "salmon",
+      "kind": "tool",
+      "version": "2.14.0",
+      "release": 1,
+      "version_id": "2.14.0-r1",
+      "tag": "v2.14.0-r1",
+      "published_at": "2026-12-24T06:20:36Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/salmon",
+      "repository_slug": "taffish/salmon",
+      "command": {
+        "name": "taf-salmon"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "rna-seq",
+        "categories": [
+          "rna-seq",
+          "transcriptomics",
+          "quantification",
+          "alignment",
+          "indexing"
+        ],
+        "keywords": [
+          "salmon",
+          "rna-seq",
+          "transcript abundance",
+          "selective alignment",
+          "sketch",
+          "sshash",
+          "canonical k-mer",
+          "piscem",
+          "quant",
+          "quantmerge",
+          "adaptive threading",
+          "fifo",
+          "streaming",
+          "posterior sampling",
+          "nuts"
+        ],
+        "summary": "Salmon transcript-level RNA-seq quantification with the Salmon 2 Rust CLI, index-format-v3 canonical k-mer dictionaries, selective-alignment and sketch modes, RAD workflows, mapping export, alignment-based quantification, and quantification merging.",
+        "description": "Salmon transcript-level RNA-seq quantification with the Salmon 2 Rust CLI, index-format-v3 canonical k-mer dictionaries, selective-alignment and sketch modes, RAD workflows, mapping export, alignment-based quantification, and quantification merging."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/salmon:2.14.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.14.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:67b2a996774647bdca1fd201666ea2c77bd2b828108616035be88d4dfc123fd4",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:a078ee7712b8ce56084c07718ae54d4f7a19915564698e58c7537b6746f5f260",
+          "linux/arm64": "sha256:d1ec1c7656029307acb3b5df53c75e937e667db99ce567422b0fd48934427b73"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "salmon",
+          "ldd",
+          "locale",
+          "ps",
+          "gzip",
+          "od",
+          "awk",
+          "cmp",
+          "cp",
+          "sed",
+          "find",
+          "wc",
+          "sh",
+          "mktemp",
+          "tail",
+          "mkfifo"
+        ],
+        "test": [
+          "sh /opt/salmon/share/salmon-smoke.sh interfaces",
+          "sh /opt/salmon/share/salmon-smoke.sh index",
+          "sh /opt/salmon/share/salmon-smoke.sh compatibility",
+          "sh /opt/salmon/share/salmon-smoke.sh quant",
+          "sh /opt/salmon/share/salmon-smoke.sh pool",
+          "sh /opt/salmon/share/salmon-smoke.sh sketch",
+          "sh /opt/salmon/share/salmon-smoke.sh merge",
+          "sh /opt/salmon/share/salmon-smoke.sh alevin",
+          "sh /opt/salmon/share/salmon-smoke.sh alignment",
+          "sh /opt/salmon/share/salmon-smoke.sh genome",
+          "sh /opt/salmon/share/salmon-smoke.sh accel",
+          "sh /opt/salmon/share/salmon-smoke.sh bam",
+          "sh /opt/salmon/share/salmon-smoke.sh rad",
+          "sh /opt/salmon/share/salmon-smoke.sh radv2",
+          "sh /opt/salmon/share/salmon-smoke.sh deterministic",
+          "sh /opt/salmon/share/salmon-smoke.sh skip",
+          "sh /opt/salmon/share/salmon-smoke.sh streams",
+          "sh /opt/salmon/share/salmon-smoke.sh validation",
+          "sh /opt/salmon/share/salmon-smoke.sh alignment-streams",
+          "sh /opt/salmon/share/salmon-smoke.sh release212",
+          "sh /opt/salmon/share/salmon-smoke.sh release213",
+          "sh /opt/salmon/share/salmon-smoke.sh release214"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-24T06:40:16Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:38Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "95c7ee37bdacc03ef9c168e558c48e8bdd5a004c",
+            "image_digest": "sha256:67b2a996774647bdca1fd201666ea2c77bd2b828108616035be88d4dfc123fd4",
+            "smoke_sha256": "0a68cb886090fe1f5efb76b88b82e72fd1611ff2b31e0ee1bd7636206ca19f2b",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:16Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "95c7ee37bdacc03ef9c168e558c48e8bdd5a004c",
+            "image_digest": "sha256:67b2a996774647bdca1fd201666ea2c77bd2b828108616035be88d4dfc123fd4",
+            "smoke_sha256": "0a68cb886090fe1f5efb76b88b82e72fd1611ff2b31e0ee1bd7636206ca19f2b",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "95c7ee37bdacc03ef9c168e558c48e8bdd5a004c",
+            "image_digest": "sha256:67b2a996774647bdca1fd201666ea2c77bd2b828108616035be88d4dfc123fd4",
+            "smoke_sha256": "0a68cb886090fe1f5efb76b88b82e72fd1611ff2b31e0ee1bd7636206ca19f2b",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-24T06:35:35Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/salmon",
+        "ref": "v2.14.0-r1",
+        "commit": "95c7ee37bdacc03ef9c168e558c48e8bdd5a004c",
+        "html_url": "https://github.com/taffish/salmon/tree/v2.14.0-r1"
+      },
+      "upstream": {
+        "name": "Salmon",
+        "type": "github",
+        "homepage": "https://combine-lab.github.io/salmon/",
+        "repository": "COMBINE-lab/salmon",
+        "release_url": "https://github.com/COMBINE-lab/salmon/releases/tag/v2.14.0",
+        "version": "2.14.0",
+        "license": "BSD-3-Clause",
+        "citation": "Patro et al. 2017, Nature Methods",
+        "doi": "10.1038/nmeth.4197",
+        "pmid": "28263959"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 337674,
+        "sha256": "7b97949e632f913d30117370481784b30ec5b3a740f7d41662ea1d18cae6e17e"
       }
     },
     "2.2.1-r1": {

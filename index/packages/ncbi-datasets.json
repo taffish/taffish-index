@@ -1,8 +1,8 @@
 {
   "name": "ncbi-datasets",
-  "latest": "18.44.0-r1",
-  "recent_version": "18.44.0-r1",
-  "recent_at": "2026-12-21T14:58:26Z",
+  "latest": "18.44.1-r1",
+  "recent_version": "18.44.1-r1",
+  "recent_at": "2026-12-24T06:19:54Z",
   "repository_url": "https://github.com/taffish/ncbi-datasets",
   "command": {
     "name": "taf-ncbi-datasets"
@@ -2174,11 +2174,21 @@
         "doi": "10.1038/s41597-024-03571-y"
       },
       "interface": {
-        "source": "bundled",
-        "revision": 1,
-        "path": "docs/interface.cwl",
-        "bytes": 268331,
-        "sha256": "c13ba31f993d5c231de1dbe497dc457a80aff254b6561e3cfb827c57a34dae03"
+        "source": "catalog",
+        "revision": 2,
+        "path": "entries/bio/tools/ncbi-datasets/18.43.0-r1/rev-2/interface.zip",
+        "bytes": 144939,
+        "sha256": "e89448bf249b6469602bc70a1a869668f2e846c92f2f8b046d991d8a73cbd56c",
+        "members": {
+          "interface.cwl": {
+            "bytes": 1574326,
+            "sha256": "559f71530d66836853c6ef3208af9c70af92e1523a6561f553730ceb226f0815"
+          },
+          "review.json": {
+            "bytes": 1833,
+            "sha256": "fe6fd91fbd8811ac4b787ffe677cc4ebf4d40c6b614ed9e1db970b240ecbf65b"
+          }
+        }
       }
     },
     "18.44.0-r1": {
@@ -2371,6 +2381,198 @@
         "path": "docs/interface.cwl",
         "bytes": 778327,
         "sha256": "644fe8ca85b8edf709641c48b45ee9707e1016be391309ab9cb5e2bbc6c031c9"
+      }
+    },
+    "18.44.1-r1": {
+      "name": "ncbi-datasets",
+      "kind": "tool",
+      "version": "18.44.1",
+      "release": 1,
+      "version_id": "18.44.1-r1",
+      "tag": "v18.44.1-r1",
+      "published_at": "2026-12-24T06:19:54Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/ncbi-datasets",
+      "repository_slug": "taffish/ncbi-datasets",
+      "command": {
+        "name": "taf-ncbi-datasets"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "genomics",
+        "categories": [
+          "genomics",
+          "data-retrieval",
+          "database-query",
+          "metadata"
+        ],
+        "keywords": [
+          "ncbi datasets",
+          "datasets",
+          "dataformat",
+          "ncbi",
+          "genome",
+          "gene",
+          "taxonomy",
+          "virus",
+          "metadata",
+          "data package"
+        ],
+        "summary": "NCBI Datasets 18.44.1 CLI runtime for querying and downloading NCBI biological data packages and formatting their metadata.",
+        "description": "NCBI Datasets 18.44.1 CLI runtime for querying and downloading NCBI biological data packages and formatting their metadata."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/ncbi-datasets:18.44.1-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "18.44.1-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:c767f3a9f8658d38399677f9b01d1ca5d3c391e5e009c94ced8894dae03ea868",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:79142c53437bb7405f6ef0ff1fb47ab727275e5f614fc9c8be665414a98f0f06",
+          "linux/arm64": "sha256:4cb4350f65ee5b600710c060659003301c71ab119b3494483062500522432e82"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 120,
+        "exist": [
+          "datasets",
+          "dataformat",
+          "sh",
+          "grep",
+          "sed",
+          "wc",
+          "tr",
+          "head",
+          "cut",
+          "mkdir",
+          "rm",
+          "mktemp",
+          "unzip",
+          "tail",
+          "sha256sum",
+          "find",
+          "busybox"
+        ],
+        "test": [
+          "/opt/ncbi-datasets/share/testdata/check-runtime.sh && grep -Fx 'upstream_version=18.44.1' /opt/ncbi-datasets/share/doc/ncbi-datasets/source.txt >/dev/null && test -s /etc/ssl/certs/ca-certificates.crt",
+          "datasets --help 2>&1 | grep -F 'Data Retrieval Commands' >/dev/null && datasets summary genome accession --help 2>&1 | grep -F -- '--as-json-lines' >/dev/null && datasets summary genome accession --help 2>&1 | grep -F -- '--pretty' >/dev/null && datasets summary taxonomy taxon --help 2>&1 | grep -F -- '--as-json-lines' >/dev/null && datasets download genome accession --help 2>&1 | grep -F -- '--dehydrated' >/dev/null && datasets download gene gene-id --help 2>&1 | grep -F 'include all file types' >/dev/null && datasets download virus genome taxon --help 2>&1 | grep -F 'include all reports and sequence data' >/dev/null && datasets rehydrate --help 2>&1 | grep -F -- '--directory' >/dev/null && dataformat --help 2>&1 | grep -F 'Formatting Commands' >/dev/null && dataformat tsv genome --help 2>&1 | grep -F -- '--fields' >/dev/null && dataformat tsv sequence --help 2>&1 | grep -F -- '--list-templates' >/dev/null && dataformat tsv sequence --list-templates 2>&1 | grep -F 'summary-no-query' >/dev/null && dataformat excel genome --help 2>&1 | grep -F -- '--outputfile' >/dev/null",
+          "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh tsv",
+          "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh sequence",
+          "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh taxonomy",
+          "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh excel",
+          "/opt/ncbi-datasets/share/testdata/ncbi-datasets-smoke.sh invalid",
+          "/opt/ncbi-datasets/share/testdata/ncbi-datasets-pretty-smoke.sh",
+          "datasets download taxonomy taxon --help 2>&1 | grep -F -- '--include' >/dev/null && dataformat --version > /dev/null"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-24T06:40:16Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:38Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "98808e8a611e5807178956da9cb6263f594088f6",
+            "image_digest": "sha256:c767f3a9f8658d38399677f9b01d1ca5d3c391e5e009c94ced8894dae03ea868",
+            "smoke_sha256": "cd34643904268c8d07da319786c0105e9b9867018e1a4f47e4f53849791faada",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:16Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "98808e8a611e5807178956da9cb6263f594088f6",
+            "image_digest": "sha256:c767f3a9f8658d38399677f9b01d1ca5d3c391e5e009c94ced8894dae03ea868",
+            "smoke_sha256": "cd34643904268c8d07da319786c0105e9b9867018e1a4f47e4f53849791faada",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-24T06:40:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "98808e8a611e5807178956da9cb6263f594088f6",
+            "image_digest": "sha256:c767f3a9f8658d38399677f9b01d1ca5d3c391e5e009c94ced8894dae03ea868",
+            "smoke_sha256": "cd34643904268c8d07da319786c0105e9b9867018e1a4f47e4f53849791faada",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-24T06:35:35Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/ncbi-datasets",
+        "ref": "v18.44.1-r1",
+        "commit": "98808e8a611e5807178956da9cb6263f594088f6",
+        "html_url": "https://github.com/taffish/ncbi-datasets/tree/v18.44.1-r1"
+      },
+      "upstream": {
+        "name": "NCBI Datasets",
+        "type": "github",
+        "homepage": "https://www.ncbi.nlm.nih.gov/datasets/",
+        "repository": "ncbi/datasets",
+        "release_url": "https://github.com/ncbi/datasets/releases/tag/v18.44.1",
+        "version": "18.44.1",
+        "license": "Public Domain / United States Government Work",
+        "citation": "O'Leary NA et al. Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. Scientific Data. 2024;11:732.",
+        "doi": "10.1038/s41597-024-03571-y"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 1657664,
+        "sha256": "f15f2fcf54b94317fc76d823271f22031987c78c1dd5b344d4d22ce535324292"
       }
     }
   }
