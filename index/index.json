@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-25T09:50:13Z",
+  "generated_at": "2026-12-25T18:43:30Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 668,
+    "versions": 669,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -10157,7 +10157,23 @@
             "doi": "10.1093/bioinformatics/btr167",
             "pmid": "21493656"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/bismark/3.3.0-r1/rev-1/interface.zip",
+            "bytes": 157719,
+            "sha256": "86b8586acdf430b0a0619194952adc858ff6b3d23c8a56cd15a4f0a394115850",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1326464,
+                "sha256": "8f141d2f7440064615059e344fd34c3789c2e188020342aab684250aae4af40d"
+              },
+              "review.json": {
+                "bytes": 4802,
+                "sha256": "76640bb1cbc5003f0fcdb2768a323ac96a6af2e54a2c077d4e3e71b42c44f41e"
+              }
+            }
+          }
         },
         "3.4.0-r1": {
           "name": "bismark",
@@ -10356,7 +10372,23 @@
             "doi": "10.1093/bioinformatics/btr167",
             "pmid": "21493656"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/bismark/3.4.0-r1/rev-1/interface.zip",
+            "bytes": 437416,
+            "sha256": "d228a09f2bf01059153e3c8282c8e69d5f9ab69a1352859553773176e0879c2c",
+            "members": {
+              "interface.cwl": {
+                "bytes": 5804544,
+                "sha256": "401724179cf86980ff3925f324a1cdc55a839927adf6629781e972911643d0ed"
+              },
+              "review.json": {
+                "bytes": 4597,
+                "sha256": "54b75335c945736177dddbded3b94ddfb0b0b33d3000b6415611ff1443bcf7b2"
+              }
+            }
+          }
         },
         "3.5.0-r1": {
           "name": "bismark",
@@ -14801,9 +14833,9 @@
     },
     "cellpose": {
       "name": "cellpose",
-      "latest": "4.2.1.1-r1",
-      "recent_version": "4.2.1.1-r1",
-      "recent_at": "2026-08-15T18:38:17Z",
+      "latest": "4.3-r1",
+      "recent_version": "4.3-r1",
+      "recent_at": "2026-12-25T16:15:10Z",
       "repository_url": "https://github.com/taffish/cellpose",
       "command": {
         "name": "taf-cellpose"
@@ -15000,6 +15032,207 @@
             "doi": "10.1101/2025.04.28.651001"
           },
           "interface": null
+        },
+        "4.3-r1": {
+          "name": "cellpose",
+          "kind": "tool",
+          "version": "4.3",
+          "release": 1,
+          "version_id": "4.3-r1",
+          "tag": "v4.3-r1",
+          "published_at": "2026-12-25T16:15:10Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/cellpose",
+          "repository_slug": "taffish/cellpose",
+          "command": {
+            "name": "taf-cellpose"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "bioimage-analysis",
+            "categories": [
+              "bioimage-analysis",
+              "microscopy",
+              "segmentation",
+              "machine-learning",
+              "visualization"
+            ],
+            "keywords": [
+              "cellpose",
+              "cellpose-sam",
+              "cellposedino",
+              "cell segmentation",
+              "nuclei",
+              "microscopy",
+              "2d",
+              "3d",
+              "pytorch",
+              "dask",
+              "bioimage.io",
+              "pyqt6",
+              "novnc"
+            ],
+            "summary": "Cellpose 4.3 CPU runtime with CLI, training, distributed and BioImage.IO extras, pinned DINOv3 integration, and browser-accessible official Qt GUI.",
+            "description": "Cellpose 4.3 CPU runtime with CLI, training, distributed and BioImage.IO extras, pinned DINOv3 integration, and browser-accessible official Qt GUI."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/cellpose:4.3-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "4.3-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:95a0564c2912269e16d955452bc54023930c078edd1cc61b83ec38c9970515be",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:ab7baa53b19c3de06041349bbd85bde638d3141edd6264b22c7838adf5b6db66",
+              "linux/arm64": "sha256:716afcd110094a40df407cebcf0a71620f2d9cb64a006bd5d7eb51c702610b7c"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 1200,
+            "exist": [
+              "python",
+              "python3",
+              "pip",
+              "cellpose",
+              "cellpose-gui",
+              "cellpose-gui-launcher",
+              "cellpose-gui-smoke",
+              "Xvfb",
+              "xvfb-run",
+              "x11vnc",
+              "websockify",
+              "twm",
+              "dbus-run-session",
+              "dbus-daemon",
+              "xdotool",
+              "curl",
+              "timeout",
+              "ldd",
+              "cp",
+              "env",
+              "mktemp"
+            ],
+            "test": [
+              "python -m pip check && python /opt/cellpose/share/testdata/cellpose_smoke.py identity | grep -Fx 'cellpose=4.3' >/dev/null && cellpose --version | grep -E '^cellpose version:[[:space:]]+4\\.3[[:space:]]*$' >/dev/null && cellpose --help | grep -F 'Cellpose Command Line Parameters' >/dev/null && cellpose-gui --help | grep -F 'official Cellpose Qt GUI through noVNC' >/dev/null && grep -Fx 'wheel_sha256=702f83370f3c7cdd5740da601475d5f0df469274734b8a7bc8b4cc2f6ef23ab7' /opt/cellpose/share/doc/cellpose/SOURCE >/dev/null && grep -Fx 'dinov3_source_sha256=c990614a09f0d2021a40f535e0f645d058b5c7be00cf3498fe04d58f16fa93c3' /opt/cellpose/share/doc/cellpose/SOURCE >/dev/null && grep -Fx 'constraints_sha256=9cd8652a61dbd5a89bd080212f5bdad105c8d14b73bca5c3fbe655c08e5f3e24' /opt/cellpose/share/doc/cellpose/SOURCE >/dev/null",
+              "tmp=$(mktemp -d /tmp/taf-cellpose-core-XXXXXXXX) || exit 1; python /opt/cellpose/share/testdata/cellpose_smoke.py core \"$tmp\" && test -s \"$tmp/core.json\" && grep -F '\"mask_count\": 2' \"$tmp/core.json\" >/dev/null && test -s \"$tmp/synthetic_cp_masks.png\" && rm -rf \"$tmp\"",
+              "tmp=$(mktemp -d /tmp/taf-cellpose-distributed-XXXXXXXX) || exit 1; python /opt/cellpose/share/testdata/cellpose_smoke.py distributed \"$tmp/data.zarr\" && test -d \"$tmp/data.zarr\" && rm -rf \"$tmp\"",
+              "tmp=$(mktemp -d /tmp/taf-cellpose-formats-XXXXXXXX) || exit 1; python /opt/cellpose/share/testdata/cellpose_smoke.py formats \"$tmp\" && test -s \"$tmp/volume.nrrd\" && test -s \"$tmp/volume.tif\" && rm -rf \"$tmp\"",
+              "tmp=$(mktemp -d /tmp/taf-cellpose-gui-export-XXXXXXXX) || exit 1; xvfb-run -a -s '-screen 0 1440x1000x24' python /opt/cellpose/share/testdata/cellpose_smoke.py gui-export \"$tmp\" && test -s \"$tmp/cellpose-gui.png\" && test \"$(wc -c < \"$tmp/cellpose-gui.png\")\" -gt 10000 && test -s \"$tmp/gui-image_cp_masks.png\" && test -s \"$tmp/gui-image_seg.npy\" && rm -rf \"$tmp\"",
+              "cellpose-gui-smoke gui2d",
+              "cellpose-gui-smoke gui3d",
+              "cellpose-gui-smoke gui-interrupt",
+              "cellpose-gui-smoke errors",
+              "cellpose-gui-smoke gui-failure"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-25T18:48:39Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-25T18:48:57Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1e8cfa94a7f909055fa8d8a16f389aee7a1e8cd6",
+                "image_digest": "sha256:95a0564c2912269e16d955452bc54023930c078edd1cc61b83ec38c9970515be",
+                "smoke_sha256": "30c2bc8f6732b6aabdf15f495ceeb97e4386ba01c54ecf20c813295c1c9a17fe",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-25T18:48:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1e8cfa94a7f909055fa8d8a16f389aee7a1e8cd6",
+                "image_digest": "sha256:95a0564c2912269e16d955452bc54023930c078edd1cc61b83ec38c9970515be",
+                "smoke_sha256": "30c2bc8f6732b6aabdf15f495ceeb97e4386ba01c54ecf20c813295c1c9a17fe",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-25T18:48:33Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1e8cfa94a7f909055fa8d8a16f389aee7a1e8cd6",
+                "image_digest": "sha256:95a0564c2912269e16d955452bc54023930c078edd1cc61b83ec38c9970515be",
+                "smoke_sha256": "30c2bc8f6732b6aabdf15f495ceeb97e4386ba01c54ecf20c813295c1c9a17fe",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-25T18:43:30Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/cellpose",
+            "ref": "v4.3-r1",
+            "commit": "1e8cfa94a7f909055fa8d8a16f389aee7a1e8cd6",
+            "html_url": "https://github.com/taffish/cellpose/tree/v4.3-r1"
+          },
+          "upstream": {
+            "name": "Cellpose",
+            "type": "github",
+            "homepage": "https://www.cellpose.org/",
+            "repository": "https://github.com/MouseLand/cellpose",
+            "release_url": "https://github.com/MouseLand/cellpose/releases/tag/v4.3",
+            "version": "4.3",
+            "license": "BSD-3-Clause",
+            "citation": "Pachitariu, Rariden, and Stringer. Cellpose-SAM: superhuman generalization for cellular segmentation. bioRxiv (2025).",
+            "doi": "10.1101/2025.04.28.651001"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 234578,
+            "sha256": "53690fec073993ac7f141bf3cafa6b3d4dc6457b12870c707d04ef45dde50f8b"
+          }
         }
       }
     },
@@ -95439,7 +95672,23 @@
             "doi": "10.1093/gigascience/giab008",
             "pmid": "33590861"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/samtools/1.23.1-r1/rev-1/interface.zip",
+            "bytes": 203474,
+            "sha256": "e27a1024a9e29ae536ddcc9cf1fccdde111ee181f37a57bd2de8dc0e53be3fae",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1591312,
+                "sha256": "855b3b2b0b70daa03525848115c86b0bd6fcba1786969fb686e149b7aa0f3fdc"
+              },
+              "review.json": {
+                "bytes": 2656,
+                "sha256": "5d5892a883d5502a48f4d19b8308f637885cd412f7c2e4def8d19c2e8abce36e"
+              }
+            }
+          }
         },
         "1.24-r1": {
           "name": "samtools",
@@ -121348,7 +121597,7 @@
     },
     "taf-cellpose": {
       "package": "cellpose",
-      "version": "4.2.1.1-r1"
+      "version": "4.3-r1"
     },
     "taf-cellsnp-lite": {
       "package": "cellsnp-lite",
@@ -123971,13 +124220,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "7befb983b7f9b5e66811f6fec37d68d58b377432",
-    "committed_at": "2026-12-24T07:40:09Z",
+    "commit": "2c79e573045f1fe4922a7fab7ff8d0e593f275a6",
+    "committed_at": "2026-12-25T12:13:41Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 55374,
-      "sha256": "ec5b5b244206a27ecba7ac81ddec8f90a8f59b93f0f1e18daf0c0b26c92311d2"
+      "bytes": 59983,
+      "sha256": "ac4564555b485e7bbbfa28da8f05c6bd1b4666fa9135e5c919ed7260820b1b9b"
     }
   }
 }
