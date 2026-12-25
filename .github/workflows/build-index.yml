@@ -409,6 +409,8 @@ jobs:
     permissions:
       contents: write
       packages: read
+    outputs:
+      published_commit: ${{ steps.publish.outputs.commit }}
     steps:
       - name: Check artifact producer attempts
         id: producers
@@ -537,6 +539,7 @@ jobs:
           "${check[@]}"
 
       - name: Commit generated index
+        id: publish
         run: |
           git config user.name "taffish-index[bot]"
           git config user.email "taffish-index[bot]@users.noreply.github.com"
@@ -553,5 +556,43 @@ jobs:
               exit 1
             fi
             git push origin HEAD:main
-            printf 'Published index commit `%s` on main.\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+            commit=$(git rev-parse HEAD)
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+            printf 'Published index commit `%s` on main.\n' "$commit" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  notify-hub:
+    name: Request a Hub refresh
+    needs: aggregate
+    # An empty plan skips inspect and smoke, but can still publish an Index.
+    if: >-
+      ${{ !cancelled() && needs.aggregate.result == 'success' && needs.aggregate.outputs.published_commit != '' &&
+          github.repository == 'taffish/taffish-index' && github.ref == 'refs/heads/main' &&
+          vars.HUB_REFRESH_APP_CLIENT_ID != '' }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 3
+    continue-on-error: true
+    steps:
+      - name: Get a Hub-only installation token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.HUB_REFRESH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HUB_REFRESH_APP_PRIVATE_KEY }}
+          owner: taffish
+          repositories: taffish.github.io
+          permission-actions: write
+      - name: Ask Hub to check the latest Index
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          INDEX_COMMIT: ${{ needs.aggregate.outputs.published_commit }}
+        run: |
+          gh api --method POST repos/taffish/taffish.github.io/actions/workflows/hub-pages.yml/dispatches \
+            --silent -f ref=main -F 'inputs[check_only]=false' -F 'inputs[index_refresh]=true'
+          printf 'Requested a [Hub refresh](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml) after publishing `%s`.\n' "$INDEX_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report a missed notification
+        if: failure()
+        run: |
+          echo "::warning::Hub notification failed. The Index is published. Check the GitHub App configuration."
+          echo "Hub notification failed. The hourly Hub check remains enabled as a fallback." >> "$GITHUB_STEP_SUMMARY"

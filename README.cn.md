@@ -537,6 +537,27 @@ App 索引由 `scripts/index-phase.lisp` 分四个阶段构建：
 同名归属冲突、重复版本、无明确拒绝依据的移除、已知平台摘要丢失或已拒绝任务残留都会阻止发布。
 校验成功后可在聚合任务摘要中查看失败、拒绝、警告、重试及发布结果。
 
+### 发布后通知 Hub
+
+正式仓库的 `main` 成功推送新索引后，独立任务 `notify-hub` 请求
+[Hub 工作流](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml)
+检查最新 Index。跳过、仅校验参数库、无变更或推送失败时不通知。没有容器任务但确实发布了
+新索引时仍会通知。Hub 自行判断内容是否变化，按原流程校验和部署。
+请求成功只表示已受理。通知失败不影响已发布的 Index，Hub 每小时第 43 分钟的检查继续兜底。
+
+维护者只需配置一次，先让 Hub 的 `main` 支持 `index_refresh` 并确认 `HUB_PAGES_ENABLED=true`。
+
+1. 在 `taffish` 组织注册专用私有 [GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app)，
+   关闭 Webhook。仓库权限仅需 **Actions → Read and write** 和默认元数据读取。
+   选择 **Only select repositories**，仅安装到 `taffish.github.io`。
+2. 生成该 App 的私钥。在 **taffish-index → Settings → Secrets and variables → Actions** 中，
+   将完整 PEM 存为仓库 **Secret** `HUB_REFRESH_APP_PRIVATE_KEY`。私钥只存入密钥管理处。
+3. 在同一页将 App 的 **Client ID** 存为仓库 **Variable** `HUB_REFRESH_APP_CLIENT_ID`。
+   留空或移除这个变量即可停用通知。无需个人令牌。
+
+下一次发布可对照 Index 任务摘要、Hub 的 `workflow_dispatch` 运行和
+[上线收据](https://taffish.github.io/build-receipt.json)。内容等价时允许沿用旧收据。
+
 ### 选择参数库来源
 
 通过 Actions 仓库变量 `TAFFISH_INTERFACE_REF` 或检查脚本的 `--ref` 切换，无须改代码。

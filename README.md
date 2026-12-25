@@ -620,6 +620,35 @@ unexplained removals, lost platform digests or residual state for rejected tasks
 block publication. The aggregate summary shows failures, rejections, warnings,
 pending retries and the publication outcome.
 
+### Notify Hub after publication
+
+After a successful push of a new Index from the official repository's `main`,
+the separate `notify-hub` job asks the
+[Hub workflow](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml)
+to check the latest Index. Skips, catalog-only checks, unchanged output and failed
+pushes send no request. A published update with zero container tasks still qualifies.
+Hub compares the content and runs its own validation and deployment. An accepted
+request does not confirm deployment. A failed notification leaves the Index in
+place and Hub still checks at minute 43 of each hour.
+
+For one-time setup, first deploy the workflow supporting `index_refresh` on Hub's
+`main` and confirm `HUB_PAGES_ENABLED=true`.
+
+1. Register a dedicated private [GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app)
+   under the `taffish` organization. Disable webhooks. Grant only **Actions → Read and write**
+   plus default metadata read access. Choose **Only select repositories** and install
+   the app on `taffish.github.io` alone.
+2. Generate an app private key. In **taffish-index → Settings → Secrets and variables → Actions**,
+   store the complete PEM as the repository **secret** `HUB_REFRESH_APP_PRIVATE_KEY`.
+   Keep the key out of source files and logs.
+3. On the same page, set the repository **variable** `HUB_REFRESH_APP_CLIENT_ID` to
+   the app's **Client ID**. Omit or remove this variable to disable notifications.
+   No personal token is needed.
+
+After the next publication, compare the Index job summary, Hub's `workflow_dispatch`
+run and the [live receipt](https://taffish.github.io/build-receipt.json). Equivalent
+content can retain the previous receipt.
+
 ### Choose a Catalog source
 
 Set the Actions repository variable `TAFFISH_INTERFACE_REF` (or use the observer's

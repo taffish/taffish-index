@@ -141,14 +141,17 @@ raise 'report a rejected catalog even after a hard step failure' unless
 end
 app_jobs = jobs.reject { |name, _| %w[interface-catalog interval].include?(name) }
 needs = { 'plan' => %w[interval], 'inspect' => %w[plan], 'smoke' => %w[inspect],
-          'aggregate' => %w[interface-catalog plan inspect smoke] }
+          'aggregate' => %w[interface-catalog plan inspect smoke], 'notify-hub' => %w[aggregate] }
 aggregate_mode = "${{ !cancelled() && needs.plan.result == 'success' && " \
                  "((needs.plan.outputs.route == 'empty' && needs.inspect.result == 'skipped' && needs.smoke.result == 'skipped') || " \
                  "(needs.plan.outputs.route == 'matrix' && needs.inspect.result == 'success' && needs.smoke.result == 'success')) }}"
 conditions = {
   'plan' => "needs.interval.outputs.due == 'true' && !inputs.catalog_only",
   'inspect' => "needs.plan.outputs.route == 'matrix'",
-  'aggregate' => aggregate_mode
+  'aggregate' => aggregate_mode,
+  'notify-hub' => "${{ !cancelled() && needs.aggregate.result == 'success' && needs.aggregate.outputs.published_commit != '' && " \
+                  "github.repository == 'taffish/taffish-index' && github.ref == 'refs/heads/main' && " \
+                  "vars.HUB_REFRESH_APP_CLIENT_ID != '' }}"
 }
 raise 'unaccounted-for job could run during a catalog-only check' unless app_jobs.keys.sort == needs.keys.sort
 app_jobs.each do |name, job|
@@ -233,6 +236,17 @@ raise 'the same publication checks must guard both routes' unless
   !validate['run'].include?('--preflight') &&
   commit['run'].include?('if [[ "$remote_head" != "$GITHUB_SHA" ]]') && commit['run'].include?('git push origin HEAD:main')
 
+notify = jobs.fetch('notify-hub')
+app, dispatch, warning = notify.fetch('steps')
+raise 'dispatch must be isolated from the writer and optional' unless
+  commit['id'] == 'publish' && jobs['aggregate'].dig('outputs', 'published_commit') == '${{ steps.publish.outputs.commit }}' &&
+  notify['permissions'] == {} && notify['continue-on-error'] && warning['if'] == 'failure()' &&
+  app['uses'].start_with?('actions/create-github-app-token@') && app['id'] == 'app' &&
+  app['with'] == { 'client-id' => '${{ vars.HUB_REFRESH_APP_CLIENT_ID }}',
+                   'private-key' => '${{ secrets.HUB_REFRESH_APP_PRIVATE_KEY }}',
+                   'owner' => 'taffish', 'repositories' => 'taffish.github.io', 'permission-actions' => 'write' } &&
+  dispatch.dig('env', 'GH_TOKEN') == '${{ steps.app.outputs.token }}'
+
 Dir.mktmpdir('index-routes') do |root|
   output = File.join(root, 'output')
   summary = File.join(root, 'summary')
@@ -243,6 +257,42 @@ Dir.mktmpdir('index-routes') do |root|
                                 script.gsub('scripts/', "#{scripts}/"), chdir: root)
     raise "workflow step #{script} unexpected exit #{status}: #{log}" unless status.success? == ok
   end
+  # Exercise the real publisher and dispatch scripts without a checkout or network.
+  git_stub = <<~'BASH'
+    git() {
+      case "$1" in
+        config|add|commit) return 0 ;;
+        diff) [[ "$SCENARIO" == unchanged ]] ;;
+        ls-remote) printf '%s\trefs/heads/main\n' "$REMOTE" ;;
+        push) [[ "$SCENARIO" != rejected ]] ;;
+        rev-parse) echo "$NEW_HEAD" ;;
+        *) return 99 ;;
+      esac
+    }
+  BASH
+  env['GITHUB_SHA'] = 'a' * 40
+  env['NEW_HEAD'] = 'b' * 40
+  %w[unchanged moved rejected published].each do |scenario|
+    env['SCENARIO'] = scenario
+    env['REMOTE'] = scenario == 'moved' ? 'c' * 40 : env['GITHUB_SHA']
+    File.write(output, '')
+    run.call(git_stub + commit['run'], %w[unchanged published].include?(scenario))
+    expected = scenario == 'published' ? "commit=#{env['NEW_HEAD']}\n" : ''
+    raise "wrong notification after #{scenario}" unless File.read(output) == expected
+  end
+  env['INDEX_COMMIT'] = env['NEW_HEAD']
+  File.write(summary, '')
+  run.call("gh() { echo \"$*\" > request; }\n" + dispatch['run'])
+  raise 'wrong Hub request' unless File.read(File.join(root, 'request')).strip ==
+    'api --method POST repos/taffish/taffish.github.io/actions/workflows/hub-pages.yml/dispatches ' \
+    '--silent -f ref=main -F inputs[check_only]=false -F inputs[index_refresh]=true'
+  raise 'missing published commit' unless File.read(summary).include?(env['NEW_HEAD'])
+  File.write(summary, '')
+  run.call("gh() { return 1; }\n" + dispatch['run'], false)
+  run.call(warning['run'])
+  raise 'missing hourly fallback' unless File.read(summary).include?('hourly') && !File.read(summary).include?('Requested')
+  puts 'OK: Hub refresh after publication only, non-blocking dispatch and hourly fallback'
+
   work = File.join(root, 'work')
   FileUtils.mkdir(work)
   counts = { docker: 0, podman: 1, apptainer: 2 }
