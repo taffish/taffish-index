@@ -264,7 +264,7 @@ staged 生产 pipeline 只索引不可变 release tag；分支 snapshot 不会�
   warning，直到该版本被显式加入 `rejected-releases.toml`。
 - 已接受且 source 未变化的版本进入 backfill 或重试时，会保留最后一次 accepted
   记录作为稳定 fallback，直到替代证据通过全部 required gate。Inspect 或 required
-  smoke 失败仍会进入报告；`gate-state.json.retry_tasks` 会把失败带入后续普通日更，
+  smoke 失败仍会进入报告；`gate-state.json.retry_tasks` 会把失败带入后续常规更新，
   避免下一份报告遗忘它。required gate 通过后清除 marker；显式 reject 该不可变
   release 时也会移除 marker。
 - release 不需要先进入公开 index 才开始受不可变约束。只要一次 aggregate 成功完成，
@@ -490,24 +490,18 @@ Smoke：
 
 ## GitHub 自动化
 
-[Build TAFFISH index](.github/workflows/build-index.yml) 每 **4 小时**检查一次
-（北京时间 01:17、05:17、09:17、13:17、17:17、21:17）。距上次索引发布不足 **20 小时**，
-跳过 App 流程和参数库校验；满 20 小时后，在下一次定时检查时更新。
-实际启动时间可能延迟。定时检查发现距上次发布已满 30 小时，会在任务摘要及注解中提醒，
-放行阈值仍为 20 小时。未触发的检查无法发出提醒。定时和手动请求均不会自动取消正在运行的更新。
-同组待运行请求仍可能被后续请求替换。
+[Build TAFFISH index](.github/workflows/build-index.yml) 计划在**每小时第 17 分钟**触发。
+每次定时运行都执行常规 App 更新和参数库校验，即使刚刚手动发布过索引也照常运行。
+[GitHub 定时调度](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+可能延迟或漏触发。定时和手动请求均不会取消正在运行的更新，同组待运行请求仍可能被后续请求替换。
 
-以 `main` 上最近一次修改 `index/reports/latest.json` 的提交时间为准。
-跳过、发布前失败或仅校验参数库都不重置计时。没有报告历史时直接进行首次更新；
-若查询失败或时间戳无效，本次检查报错，下次定时检查再试。
-
-通过 **Run workflow** 手动启动的所有模式都不受间隔限制。手动更新若发布了新报告，
-从此次发布重新计时。
+定时运行时，`plan` 根据 `main` 上最近一次修改 `index/reports/latest.json` 的提交时间判断发布延迟。
+若距上次发布已满 **30 小时**，工作流在任务摘要和注解中告警，更新照常进行。首次发布无需历史记录。
+查询失败或时间戳异常时仅提示，手动运行跳过这项检查。未触发的任务无法发出告警。
 
 | 运行方式 | App 索引 | 参数库 |
 | --- | --- | --- |
-| 定时，距上次发布不足 20 小时 | 跳过 | 跳过 |
-| 定时已到期，或手动默认 | 日常更新 | 校验；校验失败时给出警告，不阻塞 App 更新。 |
+| 定时或手动默认 | 常规更新 | 校验失败时给出警告，App 更新照常进行。 |
 | 手动：`catalog_only=true` | 跳过全部 App 任务，不写索引，也不取消正在运行的索引更新。 | 执行同一套校验；校验失败时，**本次运行失败**。 |
 | 手动：`backfill_limit` 填 1–50 | 按上限分批回填旧版本证据。 | 跳过。 |
 | 手动：`retry_failed=true` | 只重试最新及历史版本中与当前身份精确匹配的 failed/not-checked 记录。 | 跳过。 |
@@ -541,7 +535,7 @@ App 索引由 `scripts/index-phase.lisp` 分四个阶段构建：
 
 正式仓库的 `main` 成功推送新索引后，独立任务 `notify-hub` 请求
 [Hub 工作流](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml)
-检查最新 Index。跳过、仅校验参数库、无变更或推送失败时不通知。没有容器任务但确实发布了
+检查最新 Index。仅校验参数库、无新提交或推送失败时不通知。没有容器任务但确实发布了
 新索引时仍会通知。Hub 自行判断内容是否变化，按原流程校验和部署。
 请求成功只表示已受理。通知失败不影响已发布的 Index，Hub 每小时第 43 分钟的检查继续兜底。
 
@@ -618,7 +612,7 @@ schema、source head、policy、platform、task 覆盖、重复/缺失 backend�
 
 ## 本地测试
 
-从本仓库根目录运行。定时检查测试使用 Bash 和 `jq`，模拟 GitHub 响应并固定当前时间，
+从本仓库根目录运行。发布延迟告警测试使用 Bash 和 `jq`，模拟 GitHub 响应并固定当前时间，
 无需 GitHub 凭据。完整测试需 Git checkout、SBCL、Ruby 和 Python 3.9 或更高版本。
 最后一条命令只读核对已有分阶段快照。检查更早的存档时可省略 `--require-staged`。
 

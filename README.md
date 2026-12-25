@@ -559,27 +559,23 @@ Smoke:
 
 ## GitHub Automation
 
-[Build TAFFISH index](.github/workflows/build-index.yml) checks every **4 hours**
-(01:17, 05:17, 09:17, 13:17, 17:17 and 21:17 UTC). If the last index publication
-was less than **20 hours** ago, it skips both the App pipeline and the catalog check.
-At 20 hours or more, the next scheduled check runs the update. Actual start times
-can vary. A scheduled check reports a warning in the job summary and annotations
-at 30 hours. The update threshold remains 20 hours. A missed check cannot
-emit a warning. Neither scheduled nor manual requests cancel running updates.
-A new request may still replace a pending request in its concurrency group.
+[Build TAFFISH index](.github/workflows/build-index.yml) is scheduled for
+**minute 17 of every hour**. Each scheduled run starts a routine App update and
+catalog check, even immediately after a manual publication.
+[GitHub may delay or drop scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+Neither scheduled nor manual requests cancel running updates. A new request may
+still replace a pending request in its concurrency group.
 
-The clock starts at the latest commit on `main` that changed `index/reports/latest.json`.
-Skips, failures before publication and catalog-only checks do not reset it.
-With no report history, the first update runs. If the history lookup fails or the
-timestamp is invalid, the check fails and the next schedule tries again.
-
-**Run workflow** bypasses the interval in every manual mode. A manual update that
-publishes a new report restarts the clock.
+On scheduled runs, `plan` checks the committer timestamp of the most recent
+commit on `main` that changed `index/reports/latest.json`. If the report is at
+least **30 hours** old, the job posts a warning in its summary and annotations.
+A failed lookup or invalid timestamp also produces a warning. Updates continue
+in all cases. The first publication needs no history. Manual runs skip this
+check. A missed run cannot emit a warning.
 
 | Run | App index | Interface catalog |
 | --- | --- | --- |
-| Scheduled, less than 20 hours since publication | Skip | Skip |
-| Scheduled when due, or manual defaults | Routine update | Verify; a failed verification warns but does not block the App update. |
+| Scheduled or manual defaults | Routine update | Verify the catalog. A failed check warns and the App update continues. |
 | Manual: `catalog_only=true` | Skip all App jobs; do not write the index or cancel a running index update. | Run the same check; a failed verification **fails the run**. |
 | Manual: `backfill_limit` from 1 to 50 | Backfill a bounded batch of legacy releases. | Skip. |
 | Manual: `retry_failed=true` | Retry exact current failed/not-checked evidence across latest and historical releases. | Skip. |
@@ -625,7 +621,7 @@ pending retries and the publication outcome.
 After a successful push of a new Index from the official repository's `main`,
 the separate `notify-hub` job asks the
 [Hub workflow](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml)
-to check the latest Index. Skips, catalog-only checks, unchanged output and failed
+to check the latest Index. Catalog-only checks, runs without a new commit and failed
 pushes send no request. A published update with zero container tasks still qualifies.
 Hub compares the content and runs its own validation and deployment. An accepted
 request does not confirm deployment. A failed notification leaves the Index in
@@ -721,7 +717,7 @@ for experiments. Ordinary local builds retain old reports and unrelated files.
 
 ## Local Test
 
-Run from the repository root. The scheduling tests use Bash and `jq` with
+Run from the repository root. The publication delay tests use Bash and `jq` with
 simulated GitHub responses and a fixed clock. The full suite requires a Git
 checkout, SBCL, Ruby and Python 3.9+ and runs without GitHub credentials. The
 last command reads the existing staged snapshot. Omit `--require-staged` for older archives.

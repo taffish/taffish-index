@@ -15,7 +15,7 @@ workflow = YAML.safe_load(File.read(File.join(__dir__, '../.github/workflows/bui
 events = workflow.fetch('on') { workflow.fetch(true) }
 inputs = events.fetch('workflow_dispatch').fetch('inputs')
 raise 'keep both the scheduled and manual triggers' unless events.keys.sort == %w[schedule workflow_dispatch]
-raise 'check every four hours at minute 17' unless events.fetch('schedule') == [{ 'cron' => '17 1,5,9,13,17,21 * * *' }]
+raise 'update hourly at minute 17' unless events.fetch('schedule') == [{ 'cron' => '17 * * * *' }]
 { 'catalog_only' => ['boolean', false], 'backfill_limit' => ['string', ''],
   'retry_failed' => ['boolean', false] }.each do |key, expected|
   raise "unexpected dispatch default/type for #{key}" unless inputs.fetch(key).values_at('type', 'default') == expected
@@ -30,17 +30,13 @@ raise 'no request may cancel a running publisher' unless
 
 jobs = workflow.fetch('jobs')
 raise 'workflow defaults must not grant write access' unless workflow.fetch('permissions').values.all? { |access| access == 'read' }
-interval = jobs.fetch('interval')
-check = interval.fetch('steps').first
-raise 'interval check must be read-only, independent of checkout and available to all modes' unless
-  interval.fetch('permissions') == { 'contents' => 'read' } && interval.fetch('steps').size == 1 &&
-  !interval.key?('if') && !interval.key?('needs') && !interval.key?('continue-on-error') &&
-  !check.key?('if') && !check.key?('continue-on-error') && check['shell'] == 'bash' &&
-  check['env'] == { 'GH_TOKEN' => '${{ github.token }}' } && check['id'] == 'interval' &&
-  interval.fetch('outputs') == { 'due' => '${{ steps.interval.outputs.due }}' }
+plan = jobs.fetch('plan')
+check = plan.fetch('steps').first
+raise 'report age must be advisory and scheduled only' unless
+  check['if'] == "github.event_name == 'schedule'" && check['continue-on-error'] == true &&
+  check['shell'] == 'bash' && check['env'] == { 'GH_TOKEN' => '${{ github.token }}' }
 
-# Run the actual workflow step offline. The report commit, not its author date,
-# a workflow conclusion, or the current checkout, determines the interval.
+# Run the scheduled warning offline using the report's committer timestamp.
 stubs = <<~'BASH'
   gh() {
     echo "report lookup" >&2
@@ -58,40 +54,30 @@ publication = lambda do |age|
   JSON.generate([{commit: {committer: {date: (now - age).iso8601}, author: {date: now.iso8601}}}])
 end
 [
-  ['manual', 'error', true],
-  ['first report', '[]', true],
-  ['just published', publication.call(0), false],
-  ['one second early', publication.call(71_999), false],
-  ['exactly twenty hours', publication.call(72_000), true],
-  ['one second later', publication.call(72_001), true],
-  ['normal scheduling jitter', publication.call(107_999), true],
-  ['delay warning boundary', publication.call(108_000), true, true],
-  ['missed schedules', publication.call(172_800), true, true],
-  ['future commit', publication.call(-1), nil],
-  ['unavailable history', 'error', nil],
-  ['empty response', '', nil],
-  ['missing date', '[{"commit":{}}]', nil],
-  ['invalid date', '[{"commit":{"committer":{"date":"bad"}}}]', nil],
-  ['impossible date', '[{"commit":{"committer":{"date":"2026-02-31T01:01:01Z"}}}]', nil]
-].each do |label, response, due, delayed|
-  manual = label == 'manual'
-  Tempfile.create('interval-output') do |result|
-    Tempfile.create('interval-summary') do |summary|
-      env = { 'GITHUB_EVENT_NAME' => manual ? 'workflow_dispatch' : 'schedule',
-              'GITHUB_REPOSITORY' => 'fixture/index', 'NOW' => now.to_i.to_s, 'RESPONSE' => response,
-              'GITHUB_OUTPUT' => result.path, 'GITHUB_STEP_SUMMARY' => summary.path }
-      log, status = Open3.capture2e(env, 'bash', '-e', '-o', 'pipefail', '-c', stubs + check.fetch('run'))
-      raise "#{label}: unexpected API access" unless log.scan('report lookup').size == (manual ? 0 : 1)
-      if due.nil?
-        raise "#{label}: must fail without a decision" unless !status.success? && result.read.empty? && log.include?('::error::')
-      else
-        reason = manual ? 'Manual dispatch' : (due ? 'Run update' : 'Skip update')
-        text = summary.read
-        raise "#{label}: wrong decision or summary: #{log}" unless
-          status.success? && result.read == "due=#{due}\n" && text.include?(reason)
-        raise "#{label}: wrong publication delay warning" unless
-          log.include?('::warning::') == !!delayed && text.include?('30 hours') == !!delayed
-      end
+  ['first report', '[]', nil],
+  ['just published', publication.call(0), nil],
+  ['recent publication', publication.call(3_600), nil],
+  ['one second before warning', publication.call(107_999), nil],
+  ['delay warning boundary', publication.call(108_000), '30 hours'],
+  ['missed schedules', publication.call(172_800), '30 hours'],
+  ['future commit', publication.call(-1), 'future'],
+  ['unavailable history', 'error', 'Cannot determine'],
+  ['empty response', '', 'Cannot determine'],
+  ['missing date', '[{"commit":{}}]', 'Cannot determine'],
+  ['invalid date', '[{"commit":{"committer":{"date":"bad"}}}]', 'Cannot determine'],
+  ['impossible date', '[{"commit":{"committer":{"date":"2026-02-31T01:01:01Z"}}}]', 'Cannot determine']
+].each do |label, response, warning|
+  Tempfile.create('publication-summary') do |summary|
+    env = { 'GITHUB_EVENT_NAME' => 'schedule', 'GITHUB_REPOSITORY' => 'fixture/index',
+            'NOW' => now.to_i.to_s, 'RESPONSE' => response, 'GITHUB_STEP_SUMMARY' => summary.path,
+            'GITHUB_OUTPUT' => nil }
+    log, status = Open3.capture2e(env, 'bash', '-e', '-o', 'pipefail', '-c', stubs + check.fetch('run'))
+    raise "#{label}: the warning must not block the update" unless status.success? && log.scan('report lookup').size == 1
+    if warning
+      raise "#{label}: missing warning or summary" unless
+        log.include?('::warning::') && log.include?(warning) && summary.read.include?(warning)
+    else
+      raise "#{label}: unexpected warning" if log.include?('::warning::') || summary.read.include?('30 hours')
     end
   end
 end
@@ -99,8 +85,8 @@ end
 observer = jobs.fetch('interface-catalog')
 # Schedule and default dispatch observe; backfill/retry skip the observer.
 # Catalog-only always enters it, even when conflicting inputs need rejecting.
-raise 'unexpected observer modes or dependencies' unless observer['needs'] == 'interval' &&
-  observer.fetch('if') == "needs.interval.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.catalog_only || (!inputs.retry_failed && inputs.backfill_limit == ''))"
+raise 'unexpected observer modes or dependencies' unless !observer.key?('needs') &&
+  observer.fetch('if') == "github.event_name == 'schedule' || inputs.catalog_only || (!inputs.retry_failed && inputs.backfill_limit == '')"
 raise 'observer must not have credentials for writing' unless
   observer.fetch('permissions') == { 'contents' => 'read' } && !observer.key?('env') && !observer.to_s.include?('secrets.')
 steps = observer.fetch('steps')
@@ -139,14 +125,14 @@ raise 'report a rejected catalog even after a hard step failure' unless
       status.success? && output.start_with?("::#{level}::") && summary.read.include?('failed')
   end
 end
-app_jobs = jobs.reject { |name, _| %w[interface-catalog interval].include?(name) }
-needs = { 'plan' => %w[interval], 'inspect' => %w[plan], 'smoke' => %w[inspect],
+app_jobs = jobs.reject { |name, _| name == 'interface-catalog' }
+needs = { 'plan' => [], 'inspect' => %w[plan], 'smoke' => %w[inspect],
           'aggregate' => %w[interface-catalog plan inspect smoke], 'notify-hub' => %w[aggregate] }
 aggregate_mode = "${{ !cancelled() && needs.plan.result == 'success' && " \
                  "((needs.plan.outputs.route == 'empty' && needs.inspect.result == 'skipped' && needs.smoke.result == 'skipped') || " \
                  "(needs.plan.outputs.route == 'matrix' && needs.inspect.result == 'success' && needs.smoke.result == 'success')) }}"
 conditions = {
-  'plan' => "needs.interval.outputs.due == 'true' && !inputs.catalog_only",
+  'plan' => app_mode,
   'inspect' => "needs.plan.outputs.route == 'matrix'",
   'aggregate' => aggregate_mode,
   'notify-hub' => "${{ !cancelled() && needs.aggregate.result == 'success' && needs.aggregate.outputs.published_commit != '' && " \
@@ -200,7 +186,6 @@ expected << ['index-catalog-${{ github.run_id }}-${{ needs.interface-catalog.out
 raise 'aggregate must retrieve the exact producer attempts for the selected route' unless
   downloads.call('aggregate').map { |s| [s['with']['name'], s['with']['path'], s['if']] } == expected
 
-plan = jobs.fetch('plan')
 bundle_step = plan['steps'].find { |s| s['id'] == 'bundles' }
 raise 'plan must carry observations bound to its digest' unless
   plan.dig('outputs', 'bundles') == '${{ steps.bundles.outputs.digest }}' &&
@@ -327,7 +312,7 @@ Dir.mktmpdir('index-routes') do |root|
     raise "wrong route: #{tasks}" unless File.read(output) == (choice ? "route=#{choice}\n" : '')
     run.call(empty_steps[0]['run'], false) unless choice == 'empty'
   end
-  puts 'OK: schedule/interval/delay, manual bypass, isolated catalog observer, App routes and producer attempts'
+  puts 'OK: hourly updates, advisory publication age, isolated catalog observer, App routes and producer attempts'
 
   # The observer job has no Lisp runtime. Run the real, offline zero-task
   # pipeline only from the plan job or a maintainer's SBCL checkout.
