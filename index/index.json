@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-24T06:35:35Z",
+  "generated_at": "2026-12-25T09:50:13Z",
   "organization": "taffish",
   "counts": {
     "packages": 276,
-    "versions": 666,
+    "versions": 668,
     "commands": 276,
     "repositories": 276,
     "warnings": 0,
@@ -412,9 +412,9 @@
     },
     "alevin-fry": {
       "name": "alevin-fry",
-      "latest": "0.20.0-r1",
-      "recent_version": "0.20.0-r1",
-      "recent_at": "2026-12-23T05:43:49Z",
+      "latest": "0.21.0-r1",
+      "recent_version": "0.21.0-r1",
+      "recent_at": "2026-12-24T16:31:56Z",
       "repository_url": "https://github.com/taffish/alevin-fry",
       "command": {
         "name": "taf-alevin-fry"
@@ -2116,6 +2116,220 @@
             "path": "docs/interface.cwl",
             "bytes": 387346,
             "sha256": "bd3e92f1b7c3d2bf2a80e1be68496ef62a35d798a7af04edeb2385ea58cec8a0"
+          }
+        },
+        "0.21.0-r1": {
+          "name": "alevin-fry",
+          "kind": "tool",
+          "version": "0.21.0",
+          "release": 1,
+          "version_id": "0.21.0-r1",
+          "tag": "v0.21.0-r1",
+          "published_at": "2026-12-24T16:31:56Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/alevin-fry",
+          "repository_slug": "taffish/alevin-fry",
+          "command": {
+            "name": "taf-alevin-fry"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "single-cell",
+            "categories": [
+              "single-cell",
+              "single-nucleus",
+              "transcriptomics",
+              "gene-expression",
+              "chromatin-accessibility"
+            ],
+            "keywords": [
+              "alevin-fry",
+              "scrna-seq",
+              "snrna-seq",
+              "scatac-seq",
+              "rad",
+              "cell barcode",
+              "umi",
+              "usa mode",
+              "rna velocity",
+              "quantification"
+            ],
+            "summary": "Alevin-fry 0.21.0 for RAD processing, barcode correction, sc/snRNA-seq quantification, cell calling, equivalence-class inference and scATAC-seq processing, with QCatch 0.2.14 for offline QC reports.",
+            "description": "Alevin-fry 0.21.0 for RAD processing, barcode correction, sc/snRNA-seq quantification, cell calling, equivalence-class inference and scATAC-seq processing, with QCatch 0.2.14 for offline QC reports."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/alevin-fry:0.21.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.21.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:f5101a1ea24da6afb71212eef1d78f5fa47b9effe9b7f391c177d5f67185f537",
+              "linux/arm64": "sha256:ae8fd1d1419d51f70c2d8402a772e63088dca2333177896b941c76009842da50"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "alevin-fry",
+              "sh",
+              "grep",
+              "gzip",
+              "ldd",
+              "tr",
+              "tail",
+              "awk",
+              "cmp",
+              "mktemp",
+              "ln",
+              "alevin-fry-allowlist",
+              "sha256sum",
+              "stat",
+              "df",
+              "cp",
+              "mv",
+              "chmod",
+              "chgrp",
+              "mkdir",
+              "rmdir",
+              "rm",
+              "wc",
+              "date",
+              "cat",
+              "env",
+              "od",
+              "sort",
+              "sed",
+              "qcatch",
+              "qcatch-offline",
+              "qcatch-gene-map",
+              "python3"
+            ],
+            "test": [
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh identity",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh interfaces",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh rad",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh rna",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh tiny",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh infer",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh streaming",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh chunks",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh allowlist",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh release019",
+              "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh release020",
+              "qcatch --version",
+              "/opt/alevin-fry/share/testdata/qcatch-smoke.py"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-25T09:54:29Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-25T09:54:54Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+                "image_digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+                "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-25T09:54:29Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+                "image_digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+                "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-25T09:54:32Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+                "image_digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+                "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-25T09:50:13Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/alevin-fry",
+            "ref": "v0.21.0-r1",
+            "commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+            "html_url": "https://github.com/taffish/alevin-fry/tree/v0.21.0-r1"
+          },
+          "upstream": {
+            "name": "alevin-fry",
+            "type": "github",
+            "homepage": "https://github.com/COMBINE-lab/alevin-fry",
+            "repository": "COMBINE-lab/alevin-fry",
+            "release_url": "https://github.com/COMBINE-lab/alevin-fry/releases/tag/v0.21.0",
+            "version": "0.21.0",
+            "license": "BSD-3-Clause",
+            "citation": "He D, Zakeri M, Sarkar H, Soneson C, Srivastava A, Patro R. Alevin-fry unlocks rapid, accurate and memory-frugal quantification of single-cell RNA-seq data. Nature Methods. 2022;19:316-322.",
+            "doi": "10.1038/s41592-022-01408-3",
+            "pmid": "35277707"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 409755,
+            "sha256": "2c54529298adbc087fd0b5ba77c9fb7b4cf296d9a78d5ef470a3318bd8616e54"
           }
         }
       }
@@ -9728,7 +9942,23 @@
             "doi": "10.1093/bioinformatics/btr167",
             "pmid": "21493656"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/bismark/3.2.0-r1/rev-1/interface.zip",
+            "bytes": 164469,
+            "sha256": "08a4daf44e298359e2930785ca8e1fc659424895841c62a11ed87ae0a2d0b68c",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1369425,
+                "sha256": "5cb3dc76a25d5e71d2b2a362c45da1c489a14185bd98d4862c54b72566457eba"
+              },
+              "review.json": {
+                "bytes": 1659,
+                "sha256": "39332d6dedb975fe0506669b359bb566e19a40b7467c6d214f90f27f3edd6970"
+              }
+            }
+          }
         },
         "3.3.0-r1": {
           "name": "bismark",
@@ -14197,9 +14427,9 @@
     },
     "cellbender": {
       "name": "cellbender",
-      "latest": "0.4.0-r1",
-      "recent_version": "0.4.0-r1",
-      "recent_at": "2026-08-18T16:40:23Z",
+      "latest": "0.5.0-r1",
+      "recent_version": "0.5.0-r1",
+      "recent_at": "2026-12-25T05:02:33Z",
       "repository_url": "https://github.com/taffish/cellbender",
       "command": {
         "name": "taf-cellbender"
@@ -14382,6 +14612,190 @@
             "pmid": "37550580"
           },
           "interface": null
+        },
+        "0.5.0-r1": {
+          "name": "cellbender",
+          "kind": "tool",
+          "version": "0.5.0",
+          "release": 1,
+          "version_id": "0.5.0-r1",
+          "tag": "v0.5.0-r1",
+          "published_at": "2026-12-25T05:02:33Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/cellbender",
+          "repository_slug": "taffish/cellbender",
+          "command": {
+            "name": "taf-cellbender"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "single-cell",
+            "categories": [
+              "single-cell",
+              "scrna-seq",
+              "ambient-rna",
+              "quality-control",
+              "machine-learning"
+            ],
+            "keywords": [
+              "cellbender",
+              "remove-background",
+              "ambient rna",
+              "droplet",
+              "scrna-seq",
+              "snrna-seq",
+              "cite-seq",
+              "10x genomics",
+              "anndata",
+              "loom",
+              "pyro",
+              "pytorch",
+              "cuda",
+              "html report"
+            ],
+            "summary": "CellBender 0.5.0 runtime for CPU or NVIDIA-accelerated removal of ambient background counts from raw droplet-based single-cell matrices, with denoised matrices, checkpoints, metrics, plots, and HTML QC reports.",
+            "description": "CellBender 0.5.0 runtime for CPU or NVIDIA-accelerated removal of ambient background counts from raw droplet-based single-cell matrices, with denoised matrices, checkpoints, metrics, plots, and HTML QC reports."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/cellbender:0.5.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.5.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:1abc6be826292037cb0b88b3fcfe8c4ba9b2a61c1d2a1b21dcfabcbab57cf162",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:39a6780a0f5427758e4b82bf7dc5a86d5063e1e540eee678b57577c337fae8f5",
+              "linux/arm64": "sha256:61f3dace17ffd2bc59581e5f2fc2e9cce5d5575445e69e889de11a44f9dcd5b2"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 1800,
+            "exist": [
+              "cellbender",
+              "python",
+              "python3",
+              "pip",
+              "jupyter",
+              "jupyter-nbconvert",
+              "ldd"
+            ],
+            "test": [
+              "python -m pip check && result=$(python /opt/cellbender/share/testdata/cellbender-smoke.py identity) && printf \"%s\\n\" \"$result\" | grep -Fx 'cellbender=0.5.0' >/dev/null && result=$(cellbender --version) && printf \"%s\\n\" \"$result\" | grep -Fx '0.5.0' >/dev/null && result=$(cellbender --help) && printf \"%s\\n\" \"$result\" | grep -F 'remove-background' >/dev/null && result=$(cellbender remove-background --help) && printf \"%s\\n\" \"$result\" | grep -F -- '--total-droplets-included' >/dev/null && grep -Fx 'source_sha256=c8a720bd9db0ea32bdeb7b164f936e2505f1b591189f32a4bc358fb39d5db358' /opt/cellbender/share/doc/cellbender/SOURCE >/dev/null && grep -Fx 'constraints_sha256=b9cb2d3454717c72077606214146d9cee7329abcb8ab5df1d5093d1f804e2264' /opt/cellbender/share/doc/cellbender/SOURCE >/dev/null",
+              "result=$(python /opt/cellbender/share/testdata/cellbender-smoke.py formats) && printf \"%s\\n\" \"$result\" | grep -Fx 'formats=cellranger-h5,cellranger-mtx,dropseq-dge,bd-rhapsody,h5ad,npz,loom' >/dev/null",
+              "result=$(python /opt/cellbender/share/testdata/cellbender-smoke.py inference) && printf \"%s\\n\" \"$result\" | grep -F '\"mode\": \"full\"' >/dev/null",
+              "result=$(python /opt/cellbender/share/testdata/cellbender-smoke.py checkpoint) && printf \"%s\\n\" \"$result\" | grep -F '\"checkpoint_reused\": true' >/dev/null",
+              "result=$(python /opt/cellbender/share/testdata/cellbender-smoke.py report) && printf \"%s\\n\" \"$result\" | grep -F '\"report_bytes\":' >/dev/null"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-25T09:54:29Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-25T09:54:54Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4dd5e9979bcb72c026fb860441e1893ad943c72c",
+                "image_digest": "sha256:1abc6be826292037cb0b88b3fcfe8c4ba9b2a61c1d2a1b21dcfabcbab57cf162",
+                "smoke_sha256": "9fe45d748418cd5fd11acb9ef0a90524a81cc42c6d7c1201f47f17405d8484f8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-25T09:54:29Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4dd5e9979bcb72c026fb860441e1893ad943c72c",
+                "image_digest": "sha256:1abc6be826292037cb0b88b3fcfe8c4ba9b2a61c1d2a1b21dcfabcbab57cf162",
+                "smoke_sha256": "9fe45d748418cd5fd11acb9ef0a90524a81cc42c6d7c1201f47f17405d8484f8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-25T09:54:32Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4dd5e9979bcb72c026fb860441e1893ad943c72c",
+                "image_digest": "sha256:1abc6be826292037cb0b88b3fcfe8c4ba9b2a61c1d2a1b21dcfabcbab57cf162",
+                "smoke_sha256": "9fe45d748418cd5fd11acb9ef0a90524a81cc42c6d7c1201f47f17405d8484f8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-25T09:50:13Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/cellbender",
+            "ref": "v0.5.0-r1",
+            "commit": "4dd5e9979bcb72c026fb860441e1893ad943c72c",
+            "html_url": "https://github.com/taffish/cellbender/tree/v0.5.0-r1"
+          },
+          "upstream": {
+            "name": "CellBender",
+            "type": "github",
+            "homepage": "https://cellbender.readthedocs.io/",
+            "repository": "https://github.com/broadinstitute/CellBender",
+            "release_url": "https://github.com/broadinstitute/CellBender/releases/tag/v0.5.0",
+            "version": "0.5.0",
+            "license": "BSD-3-Clause",
+            "citation": "Fleming SJ, Chaffin MD, Arduini A, et al. Unsupervised removal of systematic background noise from droplet-based single-cell experiments using CellBender. Nature Methods. 2023;20:1323-1335.",
+            "doi": "10.1038/s41592-023-01943-7",
+            "pmid": "37550580"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 121135,
+            "sha256": "d2e942e4540a93779393a1230c0706054819508790aa8eb46775e092e53f42ca"
+          }
         }
       }
     },
@@ -120798,7 +121212,7 @@
     },
     "taf-alevin-fry": {
       "package": "alevin-fry",
-      "version": "0.20.0-r1"
+      "version": "0.21.0-r1"
     },
     "taf-amrfinderplus": {
       "package": "amrfinderplus",
@@ -120930,7 +121344,7 @@
     },
     "taf-cellbender": {
       "package": "cellbender",
-      "version": "0.4.0-r1"
+      "version": "0.5.0-r1"
     },
     "taf-cellpose": {
       "package": "cellpose",
@@ -123557,13 +123971,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "82aa44ad0ecf985b72d9c8239228b67c25bafd0f",
-    "committed_at": "2026-12-24T05:42:45Z",
+    "commit": "7befb983b7f9b5e66811f6fec37d68d58b377432",
+    "committed_at": "2026-12-24T07:40:09Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 50757,
-      "sha256": "923c781f9600f566114f1a2f2202b2c9a176e45f05604c7e2f10d010f396d3ec"
+      "bytes": 55374,
+      "sha256": "ec5b5b244206a27ecba7ac81ddec8f90a8f59b93f0f1e18daf0c0b26c92311d2"
     }
   }
 }

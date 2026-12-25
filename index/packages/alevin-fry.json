@@ -1,8 +1,8 @@
 {
   "name": "alevin-fry",
-  "latest": "0.20.0-r1",
-  "recent_version": "0.20.0-r1",
-  "recent_at": "2026-12-23T05:43:49Z",
+  "latest": "0.21.0-r1",
+  "recent_version": "0.21.0-r1",
+  "recent_at": "2026-12-24T16:31:56Z",
   "repository_url": "https://github.com/taffish/alevin-fry",
   "command": {
     "name": "taf-alevin-fry"
@@ -1704,6 +1704,220 @@
         "path": "docs/interface.cwl",
         "bytes": 387346,
         "sha256": "bd3e92f1b7c3d2bf2a80e1be68496ef62a35d798a7af04edeb2385ea58cec8a0"
+      }
+    },
+    "0.21.0-r1": {
+      "name": "alevin-fry",
+      "kind": "tool",
+      "version": "0.21.0",
+      "release": 1,
+      "version_id": "0.21.0-r1",
+      "tag": "v0.21.0-r1",
+      "published_at": "2026-12-24T16:31:56Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/alevin-fry",
+      "repository_slug": "taffish/alevin-fry",
+      "command": {
+        "name": "taf-alevin-fry"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "single-cell",
+        "categories": [
+          "single-cell",
+          "single-nucleus",
+          "transcriptomics",
+          "gene-expression",
+          "chromatin-accessibility"
+        ],
+        "keywords": [
+          "alevin-fry",
+          "scrna-seq",
+          "snrna-seq",
+          "scatac-seq",
+          "rad",
+          "cell barcode",
+          "umi",
+          "usa mode",
+          "rna velocity",
+          "quantification"
+        ],
+        "summary": "Alevin-fry 0.21.0 for RAD processing, barcode correction, sc/snRNA-seq quantification, cell calling, equivalence-class inference and scATAC-seq processing, with QCatch 0.2.14 for offline QC reports.",
+        "description": "Alevin-fry 0.21.0 for RAD processing, barcode correction, sc/snRNA-seq quantification, cell calling, equivalence-class inference and scATAC-seq processing, with QCatch 0.2.14 for offline QC reports."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/alevin-fry:0.21.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.21.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:f5101a1ea24da6afb71212eef1d78f5fa47b9effe9b7f391c177d5f67185f537",
+          "linux/arm64": "sha256:ae8fd1d1419d51f70c2d8402a772e63088dca2333177896b941c76009842da50"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "alevin-fry",
+          "sh",
+          "grep",
+          "gzip",
+          "ldd",
+          "tr",
+          "tail",
+          "awk",
+          "cmp",
+          "mktemp",
+          "ln",
+          "alevin-fry-allowlist",
+          "sha256sum",
+          "stat",
+          "df",
+          "cp",
+          "mv",
+          "chmod",
+          "chgrp",
+          "mkdir",
+          "rmdir",
+          "rm",
+          "wc",
+          "date",
+          "cat",
+          "env",
+          "od",
+          "sort",
+          "sed",
+          "qcatch",
+          "qcatch-offline",
+          "qcatch-gene-map",
+          "python3"
+        ],
+        "test": [
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh identity",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh interfaces",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh rad",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh rna",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh tiny",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh infer",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh streaming",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh chunks",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh allowlist",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh release019",
+          "/opt/alevin-fry/share/testdata/alevin-fry-smoke.sh release020",
+          "qcatch --version",
+          "/opt/alevin-fry/share/testdata/qcatch-smoke.py"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-25T09:54:29Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-25T09:54:54Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+            "image_digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+            "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-25T09:54:29Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+            "image_digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+            "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-25T09:54:32Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+            "image_digest": "sha256:ef2fd2384b780c00041b6f638357896ff54bbb4285a6ee7e7ee52a3578b08f53",
+            "smoke_sha256": "84d906deeb4300568325dbf281950ecbc219211c7131d61ce19d0b2e158b6d48",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-25T09:50:13Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/alevin-fry",
+        "ref": "v0.21.0-r1",
+        "commit": "e22ebff93212c5ee876c6716f77d02af7fa474a6",
+        "html_url": "https://github.com/taffish/alevin-fry/tree/v0.21.0-r1"
+      },
+      "upstream": {
+        "name": "alevin-fry",
+        "type": "github",
+        "homepage": "https://github.com/COMBINE-lab/alevin-fry",
+        "repository": "COMBINE-lab/alevin-fry",
+        "release_url": "https://github.com/COMBINE-lab/alevin-fry/releases/tag/v0.21.0",
+        "version": "0.21.0",
+        "license": "BSD-3-Clause",
+        "citation": "He D, Zakeri M, Sarkar H, Soneson C, Srivastava A, Patro R. Alevin-fry unlocks rapid, accurate and memory-frugal quantification of single-cell RNA-seq data. Nature Methods. 2022;19:316-322.",
+        "doi": "10.1038/s41592-022-01408-3",
+        "pmid": "35277707"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 409755,
+        "sha256": "2c54529298adbc087fd0b5ba77c9fb7b4cf296d9a78d5ef470a3318bd8616e54"
       }
     }
   }
