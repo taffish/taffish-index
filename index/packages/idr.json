@@ -1,8 +1,8 @@
 {
   "name": "idr",
-  "latest": "2.0.3-r1",
-  "recent_version": "2.0.3-r1",
-  "recent_at": "2026-08-10T10:09:33Z",
+  "latest": "2.0.4.2-r1",
+  "recent_version": "2.0.4.2-r1",
+  "recent_at": "2026-12-26T04:58:27Z",
   "repository_url": "https://github.com/taffish/idr",
   "command": {
     "name": "taf-idr"
@@ -180,6 +180,185 @@
         "doi": "10.1214/11-AOAS466"
       },
       "interface": null
+    },
+    "2.0.4.2-r1": {
+      "name": "idr",
+      "kind": "tool",
+      "version": "2.0.4.2",
+      "release": 1,
+      "version_id": "2.0.4.2-r1",
+      "tag": "v2.0.4.2-r1",
+      "published_at": "2026-12-26T04:58:27Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/idr",
+      "repository_slug": "taffish/idr",
+      "command": {
+        "name": "taf-idr"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "reproducibility",
+        "categories": [
+          "reproducibility",
+          "quality-control",
+          "chip-seq",
+          "peak-analysis",
+          "statistics"
+        ],
+        "keywords": [
+          "idr",
+          "irreproducible discovery rate",
+          "reproducibility",
+          "replicate",
+          "chip-seq",
+          "peak",
+          "narrowpeak",
+          "broadpeak",
+          "bed",
+          "gff",
+          "encode"
+        ],
+        "summary": "IDR 2.0.4.2 runtime for measuring reproducibility between two ranked peak lists from replicate experiments.",
+        "description": "IDR 2.0.4.2 runtime for measuring reproducibility between two ranked peak lists from replicate experiments."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/idr:2.0.4.2-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.0.4.2-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:84915bbd1b4047ef3bc46d55d89c470664496d593e2775b0415f5a5eb41bc3b1",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:648166b4496fd3703bc3bf84e7841cddb5b4d44c7d4cf4d5602b5174eefd3dda",
+          "linux/arm64": "sha256:2086d9daa4c0d95d5564f7dbbfe8f89f3f6ba3ad32f6c4761b8c737c50c302e6"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "idr",
+          "python",
+          "python3",
+          "sh",
+          "grep",
+          "sha256sum"
+        ],
+        "test": [
+          "idr --version 2>&1 | grep -Fx 'IDR 2.0.3' >/dev/null && idr --help 2>&1 | grep -F 'Irreproducible Discovery Rate' >/dev/null && python -c 'import importlib.metadata as md; assert md.version(\"idr\") == \"2.0.3\"; import idr, idr.inv_cdf, matplotlib, numpy, scipy; assert numpy.__version__ == \"1.23.5\"; assert scipy.__version__ == \"1.10.1\"; assert matplotlib.__version__ == \"3.7.5\"; print(\"idr-runtime-ok\")' | grep -Fx 'idr-runtime-ok' >/dev/null",
+          "set -eu; tmp=/tmp/taf-idr-core-$$; trap 'rm -rf \"$tmp\"' 0 1 2 3; mkdir -p \"$tmp\"; cp /opt/idr/share/testdata/peak1_sub.narrowPeak \"$tmp/peak1.narrowPeak\"; cp /opt/idr/share/testdata/peak2_sub.narrowPeak \"$tmp/peak2.narrowPeak\"; idr --samples \"$tmp/peak1.narrowPeak\" \"$tmp/peak2.narrowPeak\" --input-file-type narrowPeak --output-file \"$tmp/idr.txt\" > \"$tmp/run.log\" 2>&1; test -s \"$tmp/idr.txt\"; test \"$(wc -l < \"$tmp/idr.txt\")\" -eq 71; grep -F 'Number of reported peaks - 71/71' \"$tmp/run.log\" >/dev/null",
+          "set -eu; tmp=/tmp/taf-idr-plot-$$; trap 'rm -rf \"$tmp\"' 0 1 2 3; mkdir -p \"$tmp\"; cp /opt/idr/share/testdata/peak1_sub.narrowPeak \"$tmp/peak1.narrowPeak\"; cp /opt/idr/share/testdata/peak2_sub.narrowPeak \"$tmp/peak2.narrowPeak\"; idr --samples \"$tmp/peak1.narrowPeak\" \"$tmp/peak2.narrowPeak\" --input-file-type narrowPeak --output-file \"$tmp/idr.txt\" --plot --quiet; test -s \"$tmp/idr.txt.png\"; python -c 'import struct,sys; data=open(sys.argv[1],\"rb\").read(24); assert data[:8] == b\"\\x89PNG\\r\\n\\x1a\\n\"; width,height=struct.unpack(\">II\",data[16:24]); assert width > 100 and height > 100' \"$tmp/idr.txt.png\"",
+          "set -eu; tmp=/tmp/taf-idr-gzip-$$; trap 'rm -rf \"$tmp\"' 0 1 2 3; mkdir -p \"$tmp\"; python -c 'import gzip,shutil,sys; [shutil.copyfileobj(open(src,\"rb\"),gzip.open(dst,\"wb\")) for src,dst in ((sys.argv[1],sys.argv[2]),(sys.argv[3],sys.argv[4]))]' /opt/idr/share/testdata/peak1_sub.narrowPeak \"$tmp/peak1.narrowPeak.gz\" /opt/idr/share/testdata/peak2_sub.narrowPeak \"$tmp/peak2.narrowPeak.gz\"; idr --samples \"$tmp/peak1.narrowPeak.gz\" \"$tmp/peak2.narrowPeak.gz\" --input-file-type narrowPeak --output-file \"$tmp/idr.txt\" --quiet; test -s \"$tmp/idr.txt\"; test \"$(wc -l < \"$tmp/idr.txt\")\" -eq 71",
+          "test -s /opt/idr/share/doc/idr/README.md && test -s /opt/idr/share/doc/idr/requirements.freeze.txt && test -s /opt/idr/share/doc/idr/source.txt && test -s /opt/idr/share/licenses/idr/LICENSE && test -s /opt/idr/share/testdata/peak1_sub.narrowPeak && test -s /opt/idr/share/testdata/peak2_sub.narrowPeak && echo '407f874fbe567ade139311fc005f9feddb0bd84366a54f6f5e2a100267fd6a31  /opt/idr/share/source/idr/idr-2.0.4.2.tar.gz' | sha256sum -c - && echo 'c931c661e41ba6dbfd1a907b63f31f30795efc0c623ae7910580187a3c5f9f07  /opt/idr/lib/python3.11/site-packages/idr/idr.py' | sha256sum -c -"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-26T05:54:19Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-26T05:54:53Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "76e25938bde6419ddf7c411f77bca8854564f00d",
+            "image_digest": "sha256:84915bbd1b4047ef3bc46d55d89c470664496d593e2775b0415f5a5eb41bc3b1",
+            "smoke_sha256": "a0690b46345626b67f9f100905e25a802029b5372b8d44f77f2f45de61071ec1",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-26T05:54:19Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "76e25938bde6419ddf7c411f77bca8854564f00d",
+            "image_digest": "sha256:84915bbd1b4047ef3bc46d55d89c470664496d593e2775b0415f5a5eb41bc3b1",
+            "smoke_sha256": "a0690b46345626b67f9f100905e25a802029b5372b8d44f77f2f45de61071ec1",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-26T05:54:37Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "76e25938bde6419ddf7c411f77bca8854564f00d",
+            "image_digest": "sha256:84915bbd1b4047ef3bc46d55d89c470664496d593e2775b0415f5a5eb41bc3b1",
+            "smoke_sha256": "a0690b46345626b67f9f100905e25a802029b5372b8d44f77f2f45de61071ec1",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-26T05:49:24Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/idr",
+        "ref": "v2.0.4.2-r1",
+        "commit": "76e25938bde6419ddf7c411f77bca8854564f00d",
+        "html_url": "https://github.com/taffish/idr/tree/v2.0.4.2-r1"
+      },
+      "upstream": {
+        "name": "IDR",
+        "type": "github",
+        "homepage": "https://github.com/kundajelab/idr",
+        "repository": "kundajelab/idr",
+        "release_url": "https://github.com/kundajelab/idr/tree/2.0.4.2",
+        "version": "2.0.4.2",
+        "license": "GPL-2.0",
+        "citation": "Li Q, Brown JB, Huang H, Bickel PJ. Measuring reproducibility of high-throughput experiments. Annals of Applied Statistics 5(3), 2011.",
+        "doi": "10.1214/11-AOAS466"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 111465,
+        "sha256": "e6c1fbbc4b08cc99c29a63ffb9bcb67b238d6b66a31417f42f7b2a965a456f64"
+      }
     }
   }
 }
