@@ -1,8 +1,8 @@
 {
   "name": "igv",
-  "latest": "2.19.9-r1",
-  "recent_version": "2.19.9-r1",
-  "recent_at": "2026-11-24T16:02:31Z",
+  "latest": "3.0.0-r1",
+  "recent_version": "3.0.0-r1",
+  "recent_at": "2026-12-26T16:19:44Z",
   "repository_url": "https://github.com/taffish/igv",
   "command": {
     "name": "taf-igv"
@@ -556,6 +556,199 @@
         "pmid": "22517427"
       },
       "interface": null
+    },
+    "3.0.0-r1": {
+      "name": "igv",
+      "kind": "tool",
+      "version": "3.0.0",
+      "release": 1,
+      "version_id": "3.0.0-r1",
+      "tag": "v3.0.0-r1",
+      "published_at": "2026-12-26T16:19:44Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/igv",
+      "repository_slug": "taffish/igv",
+      "command": {
+        "name": "taf-igv"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "genomics",
+        "categories": [
+          "genomics",
+          "genome-browser",
+          "variant-review",
+          "visualization",
+          "viewer"
+        ],
+        "keywords": [
+          "igv",
+          "integrative-genomics-viewer",
+          "genome-browser",
+          "bam",
+          "cram",
+          "vcf",
+          "bed",
+          "gff",
+          "bigwig",
+          "novnc",
+          "vnc"
+        ],
+        "summary": "IGV Desktop 3.0.0 for interactive genome browsing and variant review through a browser-accessible noVNC session, with IGVTools utilities included.",
+        "description": "IGV Desktop 3.0.0 for interactive genome browsing and variant review through a browser-accessible noVNC session, with IGVTools utilities included."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/igv:3.0.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "3.0.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:5568cd2db90f8f9d1f49af116734830e04f33b4e5af43595f51eb4f3befe26ad",
+          "linux/arm64": "sha256:1db6a4d719e234433af249cd94afdad68d02617166c2ff3c5793afa0e9681eb6"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 240,
+        "exist": [
+          "igv",
+          "igv-gui",
+          "igvtools",
+          "igvtools_gui",
+          "igvtools_gui_hidpi",
+          "igv-resources",
+          "java",
+          "python3",
+          "Xvfb",
+          "x11vnc",
+          "websockify",
+          "openbox",
+          "xdotool",
+          "xwininfo",
+          "xprop",
+          "xdpyinfo",
+          "curl",
+          "sh"
+        ],
+        "test": [
+          "python3 /opt/igv/libexec/igv-check.py identity",
+          "python3 /opt/igv/libexec/igv-check.py tools",
+          "python3 /opt/igv/libexec/igv-check.py resource",
+          "python3 /opt/igv/libexec/igv-check.py gui",
+          "python3 /opt/igv/libexec/igv-check.py tools-gui",
+          "python3 /opt/igv/libexec/igv-check.py wm-failure"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-26T17:04:50Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:05:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+            "image_digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+            "smoke_sha256": "7884ce5057360603451f15d60c7235fe8230e1fe61c4bb099370d0db093a0cee",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:50Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+            "image_digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+            "smoke_sha256": "7884ce5057360603451f15d60c7235fe8230e1fe61c4bb099370d0db093a0cee",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:41Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+            "image_digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+            "smoke_sha256": "7884ce5057360603451f15d60c7235fe8230e1fe61c4bb099370d0db093a0cee",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-26T17:00:08Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/igv",
+        "ref": "v3.0.0-r1",
+        "commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+        "html_url": "https://github.com/taffish/igv/tree/v3.0.0-r1"
+      },
+      "upstream": {
+        "name": "Integrative Genomics Viewer",
+        "type": "github",
+        "homepage": "https://igv.org/doc/desktop/",
+        "repository": "igvteam/igv",
+        "release_url": "https://github.com/igvteam/igv/tree/v3.0.0",
+        "version": "3.0.0",
+        "license": "MIT",
+        "citation": "Thorvaldsdottir, Robinson, and Mesirov. 2013. Integrative Genomics Viewer (IGV): high-performance genomics data visualization and exploration.",
+        "doi": "10.1093/bib/bbs017",
+        "pmid": "22517427"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 263303,
+        "sha256": "1796c8ec1e92cf17967da7163762abe25daeeff0ec544c39120ec6873fc089fd"
+      }
     }
   }
 }

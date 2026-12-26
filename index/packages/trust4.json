@@ -1,8 +1,8 @@
 {
   "name": "trust4",
-  "latest": "1.1.10-r1",
-  "recent_version": "1.1.10-r1",
-  "recent_at": "2026-09-24T16:57:35Z",
+  "latest": "1.1.11-r1",
+  "recent_version": "1.1.11-r1",
+  "recent_at": "2026-12-26T16:23:46Z",
   "repository_url": "https://github.com/taffish/trust4",
   "command": {
     "name": "taf-trust4"
@@ -209,6 +209,216 @@
         "pmid": "33986545"
       },
       "interface": null
+    },
+    "1.1.11-r1": {
+      "name": "trust4",
+      "kind": "tool",
+      "version": "1.1.11",
+      "release": 1,
+      "version_id": "1.1.11-r1",
+      "tag": "v1.1.11-r1",
+      "published_at": "2026-12-26T16:23:46Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/trust4",
+      "repository_slug": "taffish/trust4",
+      "command": {
+        "name": "taf-trust4"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "immune-repertoire",
+        "categories": [
+          "immune-repertoire",
+          "rna-seq",
+          "single-cell"
+        ],
+        "keywords": [
+          "trust4",
+          "tcr",
+          "bcr",
+          "cdr3",
+          "airr",
+          "smart-seq",
+          "vdj"
+        ],
+        "summary": "T-cell and B-cell receptor reconstruction from bulk and single-cell sequencing.",
+        "description": "T-cell and B-cell receptor reconstruction from bulk and single-cell sequencing."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/trust4:1.1.11-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.1.11-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:23016d8a582920ef9df330b1b5595dc76a5df987e30777162925a5f4e5b4a0ce",
+          "linux/arm64": "sha256:b69da9e11c3aec659d09631224a2b6b2ccdded06ea3aafe7590d4b01679b35b6"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "run-trust4",
+          "trust4",
+          "bam-extractor",
+          "fastq-extractor",
+          "annotator",
+          "BuildDatabaseFa.pl",
+          "BuildImgtAnnot.pl",
+          "BuildImgtVquestAnnot.pl",
+          "FilterAnnotatedAssembly.pl",
+          "trust-airr.pl",
+          "trust-barcoderep.pl",
+          "trust-simplerep.pl",
+          "trust-smartseq.pl",
+          "AddSequenceToCDR3File.pl",
+          "GetFullLengthAssembly.pl",
+          "airr-imgtgap.py",
+          "barcoderep-expand.py",
+          "barcoderep-filter.py",
+          "trust-barcoderep-to-10X.pl",
+          "trust-cluster.py",
+          "trust-stats.py",
+          "combinatorial-barcode-whitelistgen.py",
+          "trust4-reference",
+          "perl",
+          "python3",
+          "wget",
+          "curl",
+          "grep",
+          "cat",
+          "rm",
+          "rmdir",
+          "sh",
+          "bash",
+          "diff",
+          "sort",
+          "wc",
+          "sha256sum"
+        ],
+        "test": [
+          "python3 /usr/share/trust4-taffish/smoke.py identity",
+          "python3 /usr/share/trust4-taffish/smoke.py help",
+          "python3 /usr/share/trust4-taffish/smoke.py bam",
+          "python3 /usr/share/trust4-taffish/smoke.py fastq",
+          "python3 /usr/share/trust4-taffish/smoke.py barcode",
+          "python3 /usr/share/trust4-taffish/smoke.py postprocess",
+          "python3 /usr/share/trust4-taffish/smoke.py smartseq",
+          "python3 /usr/share/trust4-taffish/smoke.py references",
+          "python3 /usr/share/trust4-taffish/smoke.py combinations",
+          "python3 /usr/share/trust4-taffish/smoke.py negative"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-26T17:04:50Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:05:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+            "image_digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+            "smoke_sha256": "b21d71ac601df8214cfc3ad9a56c4f873f8dcf7a0e9589504373d98c344c8476",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:50Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+            "image_digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+            "smoke_sha256": "b21d71ac601df8214cfc3ad9a56c4f873f8dcf7a0e9589504373d98c344c8476",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:41Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+            "image_digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+            "smoke_sha256": "b21d71ac601df8214cfc3ad9a56c4f873f8dcf7a0e9589504373d98c344c8476",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-26T17:00:08Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/trust4",
+        "ref": "v1.1.11-r1",
+        "commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+        "html_url": "https://github.com/taffish/trust4/tree/v1.1.11-r1"
+      },
+      "upstream": {
+        "name": "TRUST4",
+        "type": "github",
+        "homepage": "https://github.com/liulab-dfci/TRUST4",
+        "repository": "liulab-dfci/TRUST4",
+        "release_url": "https://github.com/liulab-dfci/TRUST4/releases/tag/v1.1.11",
+        "version": "1.1.11",
+        "license": "MIT; SAMtools libbam and klib components: MIT, RAZF: BSD-2-Clause; IMGT reference data: CC-BY-4.0",
+        "citation": "Song et al. TRUST4: immune repertoire reconstruction from bulk and single-cell RNA-seq data. Nature Methods (2021).",
+        "doi": "10.1038/s41592-021-01142-2",
+        "pmid": "33986545"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 384849,
+        "sha256": "2193bf50d0a5221a11ce8fbfdb3aadaa69dd07cdc17c46a531e052c05568fb31"
+      }
     }
   }
 }

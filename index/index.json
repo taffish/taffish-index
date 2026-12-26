@@ -1,12 +1,12 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-26T12:58:25Z",
+  "generated_at": "2026-12-26T17:00:08Z",
   "organization": "taffish",
   "counts": {
-    "packages": 276,
-    "versions": 670,
-    "commands": 276,
-    "repositories": 276,
+    "packages": 277,
+    "versions": 674,
+    "commands": 277,
+    "repositories": 277,
     "warnings": 0,
     "failed": 0,
     "advisory_failed": 18,
@@ -3135,6 +3135,187 @@
         }
       }
     },
+    "asprofile": {
+      "name": "asprofile",
+      "latest": "b-1.0.4-r1",
+      "recent_version": "b-1.0.4-r1",
+      "recent_at": "2026-12-26T14:57:40Z",
+      "repository_url": "https://github.com/taffish/asprofile",
+      "command": {
+        "name": "taf-asprofile"
+      },
+      "versions": {
+        "b-1.0.4-r1": {
+          "name": "asprofile",
+          "kind": "tool",
+          "version": "b-1.0.4",
+          "release": 1,
+          "version_id": "b-1.0.4-r1",
+          "tag": "vb-1.0.4-r1",
+          "published_at": "2026-12-26T14:57:40Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/asprofile",
+          "repository_slug": "taffish/asprofile",
+          "command": {
+            "name": "taf-asprofile"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "transcriptomics",
+            "categories": [
+              "transcriptomics",
+              "rna-seq",
+              "alternative-splicing"
+            ],
+            "keywords": [
+              "asprofile",
+              "alternative-splicing",
+              "gtf",
+              "transcripts",
+              "fpkm"
+            ],
+            "summary": "Extract, summarize and compare alternative splicing events from assembled transcript annotations with ASprofile.",
+            "description": "Extract, summarize and compare alternative splicing events from assembled transcript annotations with ASprofile."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/asprofile:b-1.0.4-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "b-1.0.4-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:4b8ea9e25add99d8df161e240b0921626103dae35a8551b46a00da62db773d6a",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:390d389fe953450bebfd05e66617a3eb9304404704d8ca5ee4ba2d175f3f05e9",
+              "linux/arm64": "sha256:1d3238a7c1edf1bf13e221f7eeb1a413ff955490985ec9e2e028e8948b29f61a"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 60,
+            "exist": [
+              "extract-as",
+              "extract-as-fpkm",
+              "summarize_as.pl",
+              "collect_fpkm.pl",
+              "perl"
+            ],
+            "test": [
+              "test \"$(head -n 1 /usr/local/share/asprofile/CHANGELOG)\" = '11.15.13 v. b-1.0.4' && test -s /usr/local/share/asprofile/GPL-2 && perl -c /usr/local/bin/summarize_as.pl && perl -c /usr/local/bin/collect_fpkm.pl",
+              "set -eu; for p in extract-as extract-as-fpkm; do rc=0; msg=$(\"$p\" 2>&1) || rc=$?; test \"$rc\" = 1; case \"$msg\" in *\"txptgtf genome_hdrs\"*) ;; *) exit 1;; esac; done",
+              "set -eu; d=$(mktemp -d /tmp/taf-asprofile.XXXXXXXX); cd \"$d\"; printf '>c\\n' > h; for t in 20 25; do for x in \"10 $t\" \"50 80\"; do set -- $x; printf 'c\\ts\\texon\\t%s\\t%s\\t.\\t+\\t.\\tgene_id \"g\"; transcript_id \"tx%s\"; FPKM \"2\";\\n' \"$1\" \"$2\" \"$t\"; done; done > t.gtf; extract-as t.gtf h > events; grep -q '^#event_id' events; test \"$(grep -c 'TSS' events)\" = 2; summarize_as.pl t.gtf events -p result; test \"$(grep -c 'TSS' result.as.nr)\" = 2; test \"$(cut -f3 result.as.summary | tail -n 1)\" = 2",
+              "set -eu; d=$(mktemp -d /tmp/taf-asprofile.XXXXXXXX); cd \"$d\"; for set in a b; do printf 'event_id\\tevent_type\\tgene_id\\tchrom\\tevent_start\\tevent_end\\tevent_pattern\\tstrand\\tfpkm\\n1\\tTSS\\tg\\tc\\t10\\t20\\t20\\t+\\t2\\n' > \"$set.fpkm\"; done; collect_fpkm.pl a,b -s fpkm > out; test \"$(tail -n 1 out | cut -f12-14)\" = \"$(printf 'b:1.000000\\ta-b:0\\t2')\""
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:50Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:05:15Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "d84d5250b76522f7fdad3e6bea1acd9faf2a0bcc",
+                "image_digest": "sha256:4b8ea9e25add99d8df161e240b0921626103dae35a8551b46a00da62db773d6a",
+                "smoke_sha256": "358212e8e900c89f010ca1cc9deca2b2f91b10a78cdea103e4e539717a78f9f0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:50Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "d84d5250b76522f7fdad3e6bea1acd9faf2a0bcc",
+                "image_digest": "sha256:4b8ea9e25add99d8df161e240b0921626103dae35a8551b46a00da62db773d6a",
+                "smoke_sha256": "358212e8e900c89f010ca1cc9deca2b2f91b10a78cdea103e4e539717a78f9f0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:41Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "d84d5250b76522f7fdad3e6bea1acd9faf2a0bcc",
+                "image_digest": "sha256:4b8ea9e25add99d8df161e240b0921626103dae35a8551b46a00da62db773d6a",
+                "smoke_sha256": "358212e8e900c89f010ca1cc9deca2b2f91b10a78cdea103e4e539717a78f9f0",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:00:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/asprofile",
+            "ref": "vb-1.0.4-r1",
+            "commit": "d84d5250b76522f7fdad3e6bea1acd9faf2a0bcc",
+            "html_url": "https://github.com/taffish/asprofile/tree/vb-1.0.4-r1"
+          },
+          "upstream": {
+            "name": "ASprofile",
+            "type": "official",
+            "homepage": "https://ccb.jhu.edu/software/ASprofile/",
+            "release_url": "https://ccb.jhu.edu/software/ASprofile/",
+            "version": "b-1.0.4",
+            "license": "GPL-2.0-or-later",
+            "citation": "Florea L, Song L, Salzberg SL. F1000Research 2013, 2:188.",
+            "doi": "10.12688/f1000research.2-188.v2",
+            "pmid": "24555089"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 54029,
+            "sha256": "10bf611509d5c8d2932979e2e33527101ebf5f67364c2e58147f333cb0b8bd46"
+          }
+        }
+      }
+    },
     "ataqv": {
       "name": "ataqv",
       "latest": "1.5.0-r1",
@@ -3695,7 +3876,23 @@
             "doi": "10.1093/bioinformatics/btn013",
             "pmid": "18218656"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/augustus/3.5.0-r1/rev-1/interface.zip",
+            "bytes": 93419,
+            "sha256": "a29d21a32d881803ffd39dae9a0984a303c1483ac2511914afbe868ca18e1e37",
+            "members": {
+              "interface.cwl": {
+                "bytes": 686781,
+                "sha256": "8701e13674938df43308519855902da526ae24d77e3858e690e54734904cfc76"
+              },
+              "review.json": {
+                "bytes": 1823,
+                "sha256": "d72101c3886ea8f81b9c8041de7ea6fcae6c7b850a5af8cc7c02463dc442b29d"
+              }
+            }
+          }
         },
         "3.6.0-r1": {
           "name": "augustus",
@@ -8425,7 +8622,23 @@
             "license": "Multiple open-source licenses across Bioconductor, CRAN, R, and system packages",
             "citation": "Bioconductor project; package-specific citations are available from citation(package)"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/bioconductor-bioviz/3.23-r1/rev-1/interface.zip",
+            "bytes": 53835,
+            "sha256": "e955b67441b00b8d9e50bddbb32d5e9cb3d0e6eb240afc0ad9c8887a452e1d70",
+            "members": {
+              "interface.cwl": {
+                "bytes": 425362,
+                "sha256": "cb383f55ad4900e4010ffcd121456956bd926699212d537aa20f146bb13cc7c7"
+              },
+              "review.json": {
+                "bytes": 1549,
+                "sha256": "c8f75fc8a6e7a20dcd6127c74e928f7093282076a8b24af76b3f9351674cb7ab"
+              }
+            }
+          }
         },
         "3.23-r2": {
           "name": "bioconductor-bioviz",
@@ -9347,7 +9560,23 @@
             "doi": "10.1186/s13015-022-00210-2",
             "pmid": "35303886"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/biser/1.4-r1/rev-1/interface.zip",
+            "bytes": 44395,
+            "sha256": "61c29602e4a415389f81e0883c39965347ed588fdd23a97b4dee99003f6d029d",
+            "members": {
+              "interface.cwl": {
+                "bytes": 238007,
+                "sha256": "112531851eff62a0e77319d431031e75c61c51069bb5a9b77b2da8dc3c520da7"
+              },
+              "review.json": {
+                "bytes": 1749,
+                "sha256": "c425397c7f35149e4123f99ca921e146b1ba2af19335b14cdaf8d13ca241c7b1"
+              }
+            }
+          }
         },
         "1.4-r2": {
           "name": "biser",
@@ -45882,9 +46111,9 @@
     },
     "igv": {
       "name": "igv",
-      "latest": "2.19.9-r1",
-      "recent_version": "2.19.9-r1",
-      "recent_at": "2026-11-24T16:02:31Z",
+      "latest": "3.0.0-r1",
+      "recent_version": "3.0.0-r1",
+      "recent_at": "2026-12-26T16:19:44Z",
       "repository_url": "https://github.com/taffish/igv",
       "command": {
         "name": "taf-igv"
@@ -46438,6 +46667,199 @@
             "pmid": "22517427"
           },
           "interface": null
+        },
+        "3.0.0-r1": {
+          "name": "igv",
+          "kind": "tool",
+          "version": "3.0.0",
+          "release": 1,
+          "version_id": "3.0.0-r1",
+          "tag": "v3.0.0-r1",
+          "published_at": "2026-12-26T16:19:44Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/igv",
+          "repository_slug": "taffish/igv",
+          "command": {
+            "name": "taf-igv"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genomics",
+            "categories": [
+              "genomics",
+              "genome-browser",
+              "variant-review",
+              "visualization",
+              "viewer"
+            ],
+            "keywords": [
+              "igv",
+              "integrative-genomics-viewer",
+              "genome-browser",
+              "bam",
+              "cram",
+              "vcf",
+              "bed",
+              "gff",
+              "bigwig",
+              "novnc",
+              "vnc"
+            ],
+            "summary": "IGV Desktop 3.0.0 for interactive genome browsing and variant review through a browser-accessible noVNC session, with IGVTools utilities included.",
+            "description": "IGV Desktop 3.0.0 for interactive genome browsing and variant review through a browser-accessible noVNC session, with IGVTools utilities included."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/igv:3.0.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "3.0.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:5568cd2db90f8f9d1f49af116734830e04f33b4e5af43595f51eb4f3befe26ad",
+              "linux/arm64": "sha256:1db6a4d719e234433af249cd94afdad68d02617166c2ff3c5793afa0e9681eb6"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 240,
+            "exist": [
+              "igv",
+              "igv-gui",
+              "igvtools",
+              "igvtools_gui",
+              "igvtools_gui_hidpi",
+              "igv-resources",
+              "java",
+              "python3",
+              "Xvfb",
+              "x11vnc",
+              "websockify",
+              "openbox",
+              "xdotool",
+              "xwininfo",
+              "xprop",
+              "xdpyinfo",
+              "curl",
+              "sh"
+            ],
+            "test": [
+              "python3 /opt/igv/libexec/igv-check.py identity",
+              "python3 /opt/igv/libexec/igv-check.py tools",
+              "python3 /opt/igv/libexec/igv-check.py resource",
+              "python3 /opt/igv/libexec/igv-check.py gui",
+              "python3 /opt/igv/libexec/igv-check.py tools-gui",
+              "python3 /opt/igv/libexec/igv-check.py wm-failure"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:50Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:05:15Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+                "image_digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+                "smoke_sha256": "7884ce5057360603451f15d60c7235fe8230e1fe61c4bb099370d0db093a0cee",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:50Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+                "image_digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+                "smoke_sha256": "7884ce5057360603451f15d60c7235fe8230e1fe61c4bb099370d0db093a0cee",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:41Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+                "image_digest": "sha256:c0f39bb0c0f286f5b71500ff53b856347edee00025c5d5b84e714afc27c2e63e",
+                "smoke_sha256": "7884ce5057360603451f15d60c7235fe8230e1fe61c4bb099370d0db093a0cee",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:00:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/igv",
+            "ref": "v3.0.0-r1",
+            "commit": "40892366fb9f649ed0caa4cce4896dda16130be6",
+            "html_url": "https://github.com/taffish/igv/tree/v3.0.0-r1"
+          },
+          "upstream": {
+            "name": "Integrative Genomics Viewer",
+            "type": "github",
+            "homepage": "https://igv.org/doc/desktop/",
+            "repository": "igvteam/igv",
+            "release_url": "https://github.com/igvteam/igv/tree/v3.0.0",
+            "version": "3.0.0",
+            "license": "MIT",
+            "citation": "Thorvaldsdottir, Robinson, and Mesirov. 2013. Integrative Genomics Viewer (IGV): high-performance genomics data visualization and exploration.",
+            "doi": "10.1093/bib/bbs017",
+            "pmid": "22517427"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 263303,
+            "sha256": "1796c8ec1e92cf17967da7163762abe25daeeff0ec544c39120ec6873fc089fd"
+          }
         }
       }
     },
@@ -53886,9 +54308,9 @@
     },
     "mafft": {
       "name": "mafft",
-      "latest": "7.525-r3",
-      "recent_version": "7.525-r3",
-      "recent_at": "2026-05-19T08:09:05Z",
+      "latest": "7.526-r1",
+      "recent_version": "7.526-r1",
+      "recent_at": "2026-12-26T16:20:29Z",
       "repository_url": "https://github.com/taffish/mafft",
       "command": {
         "name": "taf-mafft"
@@ -54473,6 +54895,212 @@
             "pmid": "23329690; 12136088"
           },
           "interface": null
+        },
+        "7.526-r1": {
+          "name": "mafft",
+          "kind": "tool",
+          "version": "7.526",
+          "release": 1,
+          "version_id": "7.526-r1",
+          "tag": "v7.526-r1",
+          "published_at": "2026-12-26T16:20:29Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/mafft",
+          "repository_slug": "taffish/mafft",
+          "command": {
+            "name": "taf-mafft"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "multiple-sequence-alignment",
+            "categories": [
+              "multiple-sequence-alignment",
+              "sequence-analysis",
+              "phylogenetics",
+              "rna-structure"
+            ],
+            "keywords": [
+              "mafft",
+              "multiple-sequence-alignment",
+              "msa",
+              "linsi",
+              "ginsi",
+              "einsi",
+              "qinsi",
+              "xinsi",
+              "profile-alignment",
+              "rna-structure"
+            ],
+            "summary": "MAFFT 7.526 multiple sequence alignment suite from the upstream GitLab tag with extensions, including core strategies, aliases, profile/distance helpers, and RNA structural alignment helpers.",
+            "description": "MAFFT 7.526 multiple sequence alignment suite from the upstream GitLab tag with extensions, including core strategies, aliases, profile/distance helpers, and RNA structural alignment helpers."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/mafft:7.526-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "7.526-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:44c1cd7dbbb1b82d6aab5b8b99fbf9b7c186d502e63ec8b39a1a9e496debec37",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:8a81b51ce78c223f079fc030b5f8db082817babc51d6caa9c7dfecfcf9b13a11",
+              "linux/arm64": "sha256:54c434e25ff58ea1d30646288674ea5389f77a8095732188f9cdba00cb3a64bf"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 240,
+            "exist": [
+              "mafft",
+              "linsi",
+              "ginsi",
+              "einsi",
+              "fftns",
+              "fftnsi",
+              "nwns",
+              "nwnsi",
+              "mafft-linsi",
+              "mafft-ginsi",
+              "mafft-einsi",
+              "mafft-fftns",
+              "mafft-fftnsi",
+              "mafft-nwns",
+              "mafft-nwnsi",
+              "mafft-qinsi",
+              "mafft-xinsi",
+              "mafft-profile",
+              "mafft-distance",
+              "mafft-homologs.rb",
+              "mafft-sparsecore.rb",
+              "bash",
+              "perl",
+              "ruby",
+              "lynx",
+              "man",
+              "file",
+              "gzip",
+              "gawk"
+            ],
+            "test": [
+              "test \"$(mafft --version 2>&1)\" = \"v7.526 (2024/Apr/26)\"",
+              "mafft --help 2>&1 | grep -F 'MAFFT v7.526' >/dev/null && mafft --man 2>&1 | grep -F 'Multiple alignment program' >/dev/null",
+              "for a in mafft-linsi mafft-ginsi mafft-einsi mafft-qinsi mafft-xinsi; do \"$a\" --help 2>&1 | grep -F \"MAFFT v7.526\" >/dev/null || exit 1; done",
+              "test -x /opt/mafft/libexec/mafft/mxscarnamod && test -x /opt/mafft/libexec/mafft/dash_client && ruby -c /opt/mafft/bin/mafft-homologs.rb >/dev/null && ruby -c /opt/mafft/bin/mafft-sparsecore.rb >/dev/null && perl -c /opt/mafft/libexec/mafft/mafftash_premafft.pl >/dev/null && perl -c /opt/mafft/libexec/mafft/seekquencer_premafft.pl >/dev/null && ldd /opt/mafft/libexec/mafft/tbfast | grep -F libc >/dev/null",
+              "w=$(mktemp -d /tmp/taf-mafft.XXXXXXXX) && cd \"$w\" && printf '>seq1\\nACGTACGTACGT\\n>seq2\\nACGTCGTTACGT\\n>seq3\\nACGTTGCAACGT\\n' > dna.fa && mafft --thread 1 --quiet dna.fa > aligned.fa && test \"$(grep -c '^>' aligned.fa)\" = 3",
+              "w=$(mktemp -d /tmp/taf-mafft.XXXXXXXX) && cd \"$w\" && printf '>seq1\\nACGTACGTACGT\\n>seq2\\nACGTCGTTACGT\\n>seq3\\nACGTTGCAACGT\\n' > dna.fa && linsi --thread 1 --quiet dna.fa > linsi.fa && ginsi --thread 1 --quiet dna.fa > ginsi.fa && einsi --thread 1 --quiet dna.fa > einsi.fa && test \"$(grep -c '^>' linsi.fa)\" = 3 && test \"$(grep -c '^>' ginsi.fa)\" = 3 && test \"$(grep -c '^>' einsi.fa)\" = 3",
+              "w=$(mktemp -d /tmp/taf-mafft.XXXXXXXX) && cd \"$w\" && printf '>seq1\\nACGTACGTACGT\\n>seq2\\nACGTCGTTACGT\\n>seq3\\nACGTTGCAACGT\\n' > dna.fa && fftns --thread 1 --quiet dna.fa > fftns.fa && fftnsi --thread 1 --quiet dna.fa > fftnsi.fa && nwns --thread 1 --quiet dna.fa > nwns.fa && nwnsi --thread 1 --quiet dna.fa > nwnsi.fa && test \"$(grep -c '^>' fftns.fa)\" = 3 && test \"$(grep -c '^>' fftnsi.fa)\" = 3 && test \"$(grep -c '^>' nwns.fa)\" = 3 && test \"$(grep -c '^>' nwnsi.fa)\" = 3",
+              "w=$(mktemp -d /tmp/taf-mafft.XXXXXXXX) && cd \"$w\" && printf '>p1\\nACGTACGT\\n>p2\\nACGTTCGT\\n' > profile1.fa && printf '>p3\\nACGTACGA\\n>p4\\nACGTTTGA\\n' > profile2.fa && mafft-profile profile1.fa profile2.fa > profile.fa && test \"$(grep -c '^>' profile.fa)\" = 4 && printf '>seq1\\nACGTACGTACGT\\n>seq2\\nACGTCGTTACGT\\n>seq3\\nACGTTGCAACGT\\n' > dna.fa && mafft-distance dna.fa > distance.tsv && test \"$(grep -c '^[1-3]-[1-3] d=.* l=12,12$' distance.tsv)\" = 3",
+              "w=$(mktemp -d /tmp/taf-mafft.XXXXXXXX) && cd \"$w\" && printf '>one\\nACGUACGUACGU\\n>two\\nACGUCGUUACGU\\n>three\\nACGUUGCAACGU\\n' > rna.fa && mafft-qinsi --thread 1 --quiet rna.fa > qinsi.fa && mafft-xinsi --thread 1 --quiet rna.fa > xinsi.fa && test \"$(grep -c '^>' qinsi.fa)\" = 3 && test \"$(grep -c '^>' xinsi.fa)\" = 3",
+              "mafft-sparsecore.rb 2>&1 | grep -F 'Give input file with -i.' >/dev/null && mafft-homologs.rb --help 2>&1 | grep -F 'Usage: mafft-homologs' >/dev/null"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:50Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:05:15Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f6fd05415d4986516628f2b87822110bbf919ec5",
+                "image_digest": "sha256:44c1cd7dbbb1b82d6aab5b8b99fbf9b7c186d502e63ec8b39a1a9e496debec37",
+                "smoke_sha256": "9219c794f36e31418b9b821635c24333f6b3fe191185a2b12e7598dd571453b8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:50Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f6fd05415d4986516628f2b87822110bbf919ec5",
+                "image_digest": "sha256:44c1cd7dbbb1b82d6aab5b8b99fbf9b7c186d502e63ec8b39a1a9e496debec37",
+                "smoke_sha256": "9219c794f36e31418b9b821635c24333f6b3fe191185a2b12e7598dd571453b8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:41Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f6fd05415d4986516628f2b87822110bbf919ec5",
+                "image_digest": "sha256:44c1cd7dbbb1b82d6aab5b8b99fbf9b7c186d502e63ec8b39a1a9e496debec37",
+                "smoke_sha256": "9219c794f36e31418b9b821635c24333f6b3fe191185a2b12e7598dd571453b8",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:00:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/mafft",
+            "ref": "v7.526-r1",
+            "commit": "f6fd05415d4986516628f2b87822110bbf919ec5",
+            "html_url": "https://github.com/taffish/mafft/tree/v7.526-r1"
+          },
+          "upstream": {
+            "name": "MAFFT",
+            "type": "gitlab",
+            "homepage": "https://mafft.cbrc.jp/alignment/software/",
+            "repository": "sysimm/mafft",
+            "release_url": "https://gitlab.com/sysimm/mafft/-/tags/v7.526",
+            "version": "7.526",
+            "license": "BSD-3-Clause AND LicenseRef-MAFFT-extensions",
+            "citation": "Katoh and Standley 2013; Katoh et al. 2002",
+            "doi": "10.1093/molbev/mst010; 10.1093/nar/gkf436",
+            "pmid": "23329690; 12136088"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 3072620,
+            "sha256": "1446eaebff6aa3536ed42ae614b7e816a92cd05a72b94a3ae1d73a7c208f1829"
+          }
         }
       }
     },
@@ -96071,7 +96699,23 @@
             "doi": "10.1093/gigascience/giab008",
             "pmid": "33590861"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/samtools/1.24-r1/rev-1/interface.zip",
+            "bytes": 225177,
+            "sha256": "7d7ab25b2f90225d1c85e5db2f829da90410b4d4052813468ad6fedbff21287a",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1714091,
+                "sha256": "96c7b0c7b4fb76c92dd2b9a0f82e659d254ab3f1d1c3d384f84c53d2f7ab31e0"
+              },
+              "review.json": {
+                "bytes": 3692,
+                "sha256": "24b756a92c4871e69b5675e97ecde805f3d1648f4c10b8c8a019e4a0803490fe"
+              }
+            }
+          }
         },
         "1.25-r1": {
           "name": "samtools",
@@ -96273,7 +96917,23 @@
             "doi": "10.1093/gigascience/giab008",
             "pmid": "33590861"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/samtools/1.25-r1/rev-1/interface.zip",
+            "bytes": 247507,
+            "sha256": "a3a73f79216cfef3367b0c7b5dd2059fe6a8048cb69e224c8e0d4164a9af07bd",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1893447,
+                "sha256": "1577a821a88925c74e98664f979a3609482a38ad9dc1c9e09fbd4721ee8a81fd"
+              },
+              "review.json": {
+                "bytes": 2616,
+                "sha256": "8a84ad4929d6eac4676789304c5ca122825b2a6a93b387c3c3bbf7d75732c95c"
+              }
+            }
+          }
         }
       }
     },
@@ -115353,9 +116013,9 @@
     },
     "trust4": {
       "name": "trust4",
-      "latest": "1.1.10-r1",
-      "recent_version": "1.1.10-r1",
-      "recent_at": "2026-09-24T16:57:35Z",
+      "latest": "1.1.11-r1",
+      "recent_version": "1.1.11-r1",
+      "recent_at": "2026-12-26T16:23:46Z",
       "repository_url": "https://github.com/taffish/trust4",
       "command": {
         "name": "taf-trust4"
@@ -115562,6 +116222,216 @@
             "pmid": "33986545"
           },
           "interface": null
+        },
+        "1.1.11-r1": {
+          "name": "trust4",
+          "kind": "tool",
+          "version": "1.1.11",
+          "release": 1,
+          "version_id": "1.1.11-r1",
+          "tag": "v1.1.11-r1",
+          "published_at": "2026-12-26T16:23:46Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/trust4",
+          "repository_slug": "taffish/trust4",
+          "command": {
+            "name": "taf-trust4"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "immune-repertoire",
+            "categories": [
+              "immune-repertoire",
+              "rna-seq",
+              "single-cell"
+            ],
+            "keywords": [
+              "trust4",
+              "tcr",
+              "bcr",
+              "cdr3",
+              "airr",
+              "smart-seq",
+              "vdj"
+            ],
+            "summary": "T-cell and B-cell receptor reconstruction from bulk and single-cell sequencing.",
+            "description": "T-cell and B-cell receptor reconstruction from bulk and single-cell sequencing."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/trust4:1.1.11-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.1.11-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:23016d8a582920ef9df330b1b5595dc76a5df987e30777162925a5f4e5b4a0ce",
+              "linux/arm64": "sha256:b69da9e11c3aec659d09631224a2b6b2ccdded06ea3aafe7590d4b01679b35b6"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "run-trust4",
+              "trust4",
+              "bam-extractor",
+              "fastq-extractor",
+              "annotator",
+              "BuildDatabaseFa.pl",
+              "BuildImgtAnnot.pl",
+              "BuildImgtVquestAnnot.pl",
+              "FilterAnnotatedAssembly.pl",
+              "trust-airr.pl",
+              "trust-barcoderep.pl",
+              "trust-simplerep.pl",
+              "trust-smartseq.pl",
+              "AddSequenceToCDR3File.pl",
+              "GetFullLengthAssembly.pl",
+              "airr-imgtgap.py",
+              "barcoderep-expand.py",
+              "barcoderep-filter.py",
+              "trust-barcoderep-to-10X.pl",
+              "trust-cluster.py",
+              "trust-stats.py",
+              "combinatorial-barcode-whitelistgen.py",
+              "trust4-reference",
+              "perl",
+              "python3",
+              "wget",
+              "curl",
+              "grep",
+              "cat",
+              "rm",
+              "rmdir",
+              "sh",
+              "bash",
+              "diff",
+              "sort",
+              "wc",
+              "sha256sum"
+            ],
+            "test": [
+              "python3 /usr/share/trust4-taffish/smoke.py identity",
+              "python3 /usr/share/trust4-taffish/smoke.py help",
+              "python3 /usr/share/trust4-taffish/smoke.py bam",
+              "python3 /usr/share/trust4-taffish/smoke.py fastq",
+              "python3 /usr/share/trust4-taffish/smoke.py barcode",
+              "python3 /usr/share/trust4-taffish/smoke.py postprocess",
+              "python3 /usr/share/trust4-taffish/smoke.py smartseq",
+              "python3 /usr/share/trust4-taffish/smoke.py references",
+              "python3 /usr/share/trust4-taffish/smoke.py combinations",
+              "python3 /usr/share/trust4-taffish/smoke.py negative"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-26T17:04:50Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:05:15Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+                "image_digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+                "smoke_sha256": "b21d71ac601df8214cfc3ad9a56c4f873f8dcf7a0e9589504373d98c344c8476",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:50Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+                "image_digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+                "smoke_sha256": "b21d71ac601df8214cfc3ad9a56c4f873f8dcf7a0e9589504373d98c344c8476",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-26T17:04:41Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+                "image_digest": "sha256:527523180d38b2999f5feafa475f03681e6ffc6e04f2e1d17235e1f22ac69d96",
+                "smoke_sha256": "b21d71ac601df8214cfc3ad9a56c4f873f8dcf7a0e9589504373d98c344c8476",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-26T17:00:08Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/trust4",
+            "ref": "v1.1.11-r1",
+            "commit": "4730fc2872f8010376e5690e8351a42588dd5d12",
+            "html_url": "https://github.com/taffish/trust4/tree/v1.1.11-r1"
+          },
+          "upstream": {
+            "name": "TRUST4",
+            "type": "github",
+            "homepage": "https://github.com/liulab-dfci/TRUST4",
+            "repository": "liulab-dfci/TRUST4",
+            "release_url": "https://github.com/liulab-dfci/TRUST4/releases/tag/v1.1.11",
+            "version": "1.1.11",
+            "license": "MIT; SAMtools libbam and klib components: MIT, RAZF: BSD-2-Clause; IMGT reference data: CC-BY-4.0",
+            "citation": "Song et al. TRUST4: immune repertoire reconstruction from bulk and single-cell RNA-seq data. Nature Methods (2021).",
+            "doi": "10.1038/s41592-021-01142-2",
+            "pmid": "33986545"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 384849,
+            "sha256": "2193bf50d0a5221a11ce8fbfdb3aadaa69dd07cdc17c46a531e052c05568fb31"
+          }
         }
       }
     },
@@ -121654,6 +122524,10 @@
       "package": "arriba",
       "version": "2.5.1-r1"
     },
+    "taf-asprofile": {
+      "package": "asprofile",
+      "version": "b-1.0.4-r1"
+    },
     "taf-ataqv": {
       "package": "ataqv",
       "version": "1.5.0-r1"
@@ -122056,7 +122930,7 @@
     },
     "taf-igv": {
       "package": "igv",
-      "version": "2.19.9-r1"
+      "version": "3.0.0-r1"
     },
     "taf-ilastik": {
       "package": "ilastik",
@@ -122132,7 +123006,7 @@
     },
     "taf-mafft": {
       "package": "mafft",
-      "version": "7.525-r3"
+      "version": "7.526-r1"
     },
     "taf-maker": {
       "package": "maker",
@@ -122664,7 +123538,7 @@
     },
     "taf-trust4": {
       "package": "trust4",
-      "version": "1.1.10-r1"
+      "version": "1.1.11-r1"
     },
     "taf-truvari": {
       "package": "truvari",
@@ -122770,6 +123644,12 @@
       "repository": "taffish/arriba",
       "packages": [
         "arriba"
+      ]
+    },
+    "taffish/asprofile": {
+      "repository": "taffish/asprofile",
+      "packages": [
+        "asprofile"
       ]
     },
     "taffish/ataqv": {
@@ -124399,13 +125279,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "2c79e573045f1fe4922a7fab7ff8d0e593f275a6",
-    "committed_at": "2026-12-25T12:13:41Z",
+    "commit": "684f8f7fdbef2701cc72e204cd99ba0f1d5af289",
+    "committed_at": "2026-12-26T16:49:35Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 59983,
-      "sha256": "ac4564555b485e7bbbfa28da8f05c6bd1b4666fa9135e5c919ed7260820b1b9b"
+      "bytes": 66404,
+      "sha256": "c80496aa831bb88787a88068deae267f2feb51729b4134b20db9940fdf574a95"
     }
   }
 }
