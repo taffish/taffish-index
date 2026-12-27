@@ -1,8 +1,8 @@
 {
   "name": "bioconductor-rnaseq",
-  "latest": "3.24-r1",
-  "recent_version": "3.24-r1",
-  "recent_at": "2026-11-27T16:06:57Z",
+  "latest": "3.24-r2",
+  "recent_version": "3.24-r2",
+  "recent_at": "2026-12-27T02:41:07Z",
   "repository_url": "https://github.com/taffish/bioconductor-rnaseq",
   "command": {
     "name": "taf-bioconductor-rnaseq"
@@ -184,7 +184,23 @@
         "license": "Multiple open-source licenses across Bioconductor, CRAN, R, and system packages",
         "citation": "Bioconductor project; package-specific citations are available from citation(package)"
       },
-      "interface": null
+      "interface": {
+        "source": "catalog",
+        "revision": 1,
+        "path": "entries/bio/tools/bioconductor-rnaseq/3.23-r1/rev-1/interface.zip",
+        "bytes": 53651,
+        "sha256": "6918edea2d7d40e13d3eae18ffab9c4f257aa2102b38fa6a38909e031a54ac2f",
+        "members": {
+          "interface.cwl": {
+            "bytes": 335407,
+            "sha256": "8eb8eb45d9e189706d4978f9695f05dfc807f6c65b8ddf93c5ec144777ce05c7"
+          },
+          "review.json": {
+            "bytes": 1069,
+            "sha256": "a4dab8d2ab48544adf3435f9487bd8e53ad99dfde8bb15a7549d61cecf1b0f96"
+          }
+        }
+      }
     },
     "3.24-r1": {
       "name": "bioconductor-rnaseq",
@@ -383,6 +399,198 @@
             "sha256": "3f944c056399c0aafc3ebbe0f22718ecf6ae56e9e89e76b1eed99fa01bf9ec1f"
           }
         }
+      }
+    },
+    "3.24-r2": {
+      "name": "bioconductor-rnaseq",
+      "kind": "tool",
+      "version": "3.24",
+      "release": 2,
+      "version_id": "3.24-r2",
+      "tag": "v3.24-r2",
+      "published_at": "2026-12-27T02:41:07Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/bioconductor-rnaseq",
+      "repository_slug": "taffish/bioconductor-rnaseq",
+      "command": {
+        "name": "taf-bioconductor-rnaseq"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "rna-seq",
+        "categories": [
+          "rna-seq",
+          "bioconductor",
+          "differential-expression",
+          "transcriptomics",
+          "statistics"
+        ],
+        "keywords": [
+          "bioconductor",
+          "r",
+          "rscript",
+          "rna-seq",
+          "deseq2",
+          "dexseq",
+          "edger",
+          "limma",
+          "tximport",
+          "tximeta",
+          "apeglm",
+          "ashr",
+          "sva",
+          "ruvseq",
+          "pca",
+          "complexheatmap"
+        ],
+        "summary": "A TAFFISH-maintained R/Bioconductor 3.24 RNA-seq statistics runtime with stable helper CLIs for downstream flows.",
+        "description": "A TAFFISH-maintained R/Bioconductor 3.24 RNA-seq statistics runtime with stable helper CLIs for downstream flows."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/bioconductor-rnaseq:3.24-r2",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "3.24-r2",
+        "image_tag_matches_version": true,
+        "digest": "sha256:99b7b63b79c330d361192b0561137339f3c1ddc2f1b66a9a2d9b10e2e3993f73",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:c574debf5c9975f3050d5df0d05bc758170c32899b5ca33b79a2634bda6db803",
+          "linux/arm64": "sha256:f010988c8690df2de3c296e094532932669f216c6528b2de278bf8f3eab6335b"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 900,
+        "exist": [
+          "R",
+          "Rscript",
+          "rnaseq-runtime-info",
+          "rnaseq-deseq2",
+          "rnaseq-tximport",
+          "rnaseq-pca",
+          "rnaseq-resources",
+          "rnaseq-tximeta",
+          "rnaseq-dexseq",
+          "python3",
+          "curl",
+          "bash",
+          "pandoc"
+        ],
+        "test": [
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R identity",
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R modules",
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R help",
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R pca",
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R tximport",
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R deseq2",
+          "Rscript /opt/bioconductor-rnaseq/R/smoke.R dexseq",
+          "python3 -B /opt/bioconductor-rnaseq/share/test-resources.py"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T05:44:06Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:45:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "635219f3d362eb920eb2a793c8403085b0040984",
+            "image_digest": "sha256:99b7b63b79c330d361192b0561137339f3c1ddc2f1b66a9a2d9b10e2e3993f73",
+            "smoke_sha256": "b7ce9603c3b1c2836988c4773b9ff6eeb177950ff78f2b5495e6fb5ebb887f45",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:06Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "635219f3d362eb920eb2a793c8403085b0040984",
+            "image_digest": "sha256:99b7b63b79c330d361192b0561137339f3c1ddc2f1b66a9a2d9b10e2e3993f73",
+            "smoke_sha256": "b7ce9603c3b1c2836988c4773b9ff6eeb177950ff78f2b5495e6fb5ebb887f45",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "635219f3d362eb920eb2a793c8403085b0040984",
+            "image_digest": "sha256:99b7b63b79c330d361192b0561137339f3c1ddc2f1b66a9a2d9b10e2e3993f73",
+            "smoke_sha256": "b7ce9603c3b1c2836988c4773b9ff6eeb177950ff78f2b5495e6fb5ebb887f45",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T05:37:49Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/bioconductor-rnaseq",
+        "ref": "v3.24-r2",
+        "commit": "635219f3d362eb920eb2a793c8403085b0040984",
+        "html_url": "https://github.com/taffish/bioconductor-rnaseq/tree/v3.24-r2"
+      },
+      "upstream": {
+        "name": "Bioconductor RNA-seq analysis runtime",
+        "type": "official",
+        "homepage": "https://bioconductor.org/",
+        "release_url": "https://www.bioconductor.org/news/bioc_3_24_release/",
+        "version": "3.24",
+        "license": "Multiple open-source licenses across Bioconductor, CRAN, R, and system packages",
+        "citation": "Bioconductor project; package-specific citations are available from citation(package)"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 335366,
+        "sha256": "9a2979fe97a263f73833f00ca9a15369785a94985d99ad7a30f95688bcd50f00"
       }
     }
   }

@@ -1,8 +1,8 @@
 {
   "name": "chromap",
-  "latest": "0.3.2-r1",
-  "recent_version": "0.3.2-r1",
-  "recent_at": "2026-06-27T17:57:21Z",
+  "latest": "0.3.3-r1",
+  "recent_version": "0.3.3-r1",
+  "recent_at": "2026-12-27T04:39:31Z",
   "repository_url": "https://github.com/taffish/chromap",
   "command": {
     "name": "taf-chromap"
@@ -174,6 +174,179 @@
         "doi": "10.1038/s41467-021-26865-w; 10.1101/2025.07.15.664951"
       },
       "interface": null
+    },
+    "0.3.3-r1": {
+      "name": "chromap",
+      "kind": "tool",
+      "version": "0.3.3",
+      "release": 1,
+      "version_id": "0.3.3-r1",
+      "tag": "v0.3.3-r1",
+      "published_at": "2026-12-27T04:39:31Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/chromap",
+      "repository_slug": "taffish/chromap",
+      "command": {
+        "name": "taf-chromap"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "chromatin-profiling",
+        "categories": [
+          "chromatin-profiling",
+          "read-alignment",
+          "atac-seq",
+          "chip-seq",
+          "hi-c",
+          "single-cell"
+        ],
+        "keywords": [
+          "chromap",
+          "atac-seq",
+          "scatac-seq",
+          "chip-seq",
+          "hi-c",
+          "bed",
+          "sam",
+          "pairs",
+          "barcode"
+        ],
+        "summary": "Fast alignment and preprocessing of chromatin profiling reads, including bulk ATAC-seq, single-cell ATAC-seq, ChIP-seq, and Hi-C presets.",
+        "description": "Fast alignment and preprocessing of chromatin profiling reads, including bulk ATAC-seq, single-cell ATAC-seq, ChIP-seq, and Hi-C presets."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/chromap:0.3.3-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.3.3-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:4aa8ca72ccf0e2d77996d84941f796dcc0c67035e3a71f90bb0eedfd821c692b",
+        "platforms": [
+          "linux/amd64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:3553298fd2a19883be88c50f9c52800073f8e9adc7e5db4a2495e54ed940b87b"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 120,
+        "exist": [
+          "chromap",
+          "chromap-smoke.sh",
+          "gzip",
+          "bash"
+        ],
+        "test": [
+          "chromap -v 2>&1 | grep -Fx '0.3.3-r526' >/dev/null",
+          "chromap -h 2>&1 | grep -F 'Fast alignment and preprocessing of chromatin profiles' >/dev/null && chromap -h 2>&1 | grep -F -- '--preset' >/dev/null && chromap -h 2>&1 | grep -F -- '--summary' >/dev/null && chromap -h 2>&1 | grep -F -- '--pairs' >/dev/null",
+          "ldd \"$(command -v chromap)\" | grep -F 'libgomp' >/dev/null && ldd \"$(command -v chromap)\" | grep -F 'libz' >/dev/null",
+          "chromap-smoke.sh"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T05:44:06Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:45:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "c7189d960ec72e60d6df20a6da2910346737e83f",
+            "image_digest": "sha256:4aa8ca72ccf0e2d77996d84941f796dcc0c67035e3a71f90bb0eedfd821c692b",
+            "smoke_sha256": "5ea748d5529274407839cd7b6041060e0130f9105f1e449a947065d8d4d8db4e",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:06Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "c7189d960ec72e60d6df20a6da2910346737e83f",
+            "image_digest": "sha256:4aa8ca72ccf0e2d77996d84941f796dcc0c67035e3a71f90bb0eedfd821c692b",
+            "smoke_sha256": "5ea748d5529274407839cd7b6041060e0130f9105f1e449a947065d8d4d8db4e",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "c7189d960ec72e60d6df20a6da2910346737e83f",
+            "image_digest": "sha256:4aa8ca72ccf0e2d77996d84941f796dcc0c67035e3a71f90bb0eedfd821c692b",
+            "smoke_sha256": "5ea748d5529274407839cd7b6041060e0130f9105f1e449a947065d8d4d8db4e",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T05:37:49Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/chromap",
+        "ref": "v0.3.3-r1",
+        "commit": "c7189d960ec72e60d6df20a6da2910346737e83f",
+        "html_url": "https://github.com/taffish/chromap/tree/v0.3.3-r1"
+      },
+      "upstream": {
+        "name": "Chromap",
+        "type": "github",
+        "homepage": "https://haowenz.github.io/chromap/",
+        "repository": "haowenz/chromap",
+        "release_url": "https://github.com/haowenz/chromap/releases/tag/v0.3.3",
+        "version": "0.3.3",
+        "license": "MIT",
+        "citation": "Zhang et al. 2021; Ahmed et al. 2025",
+        "doi": "10.1038/s41467-021-26865-w; 10.1101/2025.07.15.664951"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 258391,
+        "sha256": "318ce9959f25875d7862cbb201891f7135cea3cac1ea464b53e87e58aa7befd7"
+      }
     }
   }
 }

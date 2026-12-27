@@ -1,0 +1,181 @@
+{
+  "name": "gffcompare",
+  "latest": "0.12.10-r1",
+  "recent_version": "0.12.10-r1",
+  "recent_at": "2026-12-27T02:39:54Z",
+  "repository_url": "https://github.com/taffish/gffcompare",
+  "command": {
+    "name": "taf-gffcompare"
+  },
+  "versions": {
+    "0.12.10-r1": {
+      "name": "gffcompare",
+      "kind": "tool",
+      "version": "0.12.10",
+      "release": 1,
+      "version_id": "0.12.10-r1",
+      "tag": "v0.12.10-r1",
+      "published_at": "2026-12-27T02:39:54Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/gffcompare",
+      "repository_slug": "taffish/gffcompare",
+      "command": {
+        "name": "taf-gffcompare"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "genome-annotation",
+        "categories": [
+          "genome-annotation",
+          "gff",
+          "gtf"
+        ],
+        "keywords": [
+          "gffcompare",
+          "trmap",
+          "gff3",
+          "gtf",
+          "bed",
+          "transcript comparison"
+        ],
+        "summary": "GffCompare compares and combines transcript annotations. trmap reports overlaps with a reference.",
+        "description": "GffCompare compares and combines transcript annotations. trmap reports overlaps with a reference."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/gffcompare:0.12.10-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.12.10-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:e35ce98c5bda40adb68e4ea57da8ce458e9483fbf3c111b13b289abeeba8f3d5",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:f8e9ba32262f248f6ddf7067fd3e6c744b3693d7cc70ec9dffebbe2c273d8deb",
+          "linux/arm64": "sha256:d18b4cb100010c7e6c1b8ee3acb1e0bf275bd4fffa84ab0432fc4fa248b566de"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 60,
+        "exist": [
+          "gffcompare",
+          "trmap",
+          "bash",
+          "grep",
+          "mktemp"
+        ],
+        "test": [
+          "set -eu; cd \"$(mktemp -d)\"; gffcompare --version >v 2>&1; grep -Fx 'gffcompare v0.12.10' v; gffcompare --help >h 2>&1; grep -F -- '--strict-match' h; trmap --help >t 2>&1; grep -F 'trmap v0.12.9' t; grep -F -- '--self' t",
+          "set -eu; cd \"$(mktemp -d)\"; printf 'unit0\\ttoy\\texon\\t1\\t50\\t.\\t+\\t.\\tgene_id \"g\"; transcript_id \"r1\";\\n' > r.gtf; printf 'unit0\\ttoy\\texon\\t1\\t50\\t.\\t+\\t.\\tgene_id \"q\"; transcript_id \"q1\";\\n' > q.gtf; gffcompare -r r.gtf -o out q.gtf; test -s out.stats; grep -F 'transcript_id \"q1\"' out.annotated.gtf; grep -F 'class_code \"=\"' out.annotated.gtf; grep -F 'q1' out.q.gtf.tmap; trmap -S r.gtf q.gtf > hits; grep -F 'q1' hits; grep -F 'r1:100.0' hits"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T05:44:06Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:45:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "564ff15a78085fded73486516b4f920952caf443",
+            "image_digest": "sha256:e35ce98c5bda40adb68e4ea57da8ce458e9483fbf3c111b13b289abeeba8f3d5",
+            "smoke_sha256": "d3bfa1dfde87f18e0b5d00874b9427a1757bb478b2fc0190f77ad28c7b25f898",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:06Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "564ff15a78085fded73486516b4f920952caf443",
+            "image_digest": "sha256:e35ce98c5bda40adb68e4ea57da8ce458e9483fbf3c111b13b289abeeba8f3d5",
+            "smoke_sha256": "d3bfa1dfde87f18e0b5d00874b9427a1757bb478b2fc0190f77ad28c7b25f898",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "564ff15a78085fded73486516b4f920952caf443",
+            "image_digest": "sha256:e35ce98c5bda40adb68e4ea57da8ce458e9483fbf3c111b13b289abeeba8f3d5",
+            "smoke_sha256": "d3bfa1dfde87f18e0b5d00874b9427a1757bb478b2fc0190f77ad28c7b25f898",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T05:37:49Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/gffcompare",
+        "ref": "v0.12.10-r1",
+        "commit": "564ff15a78085fded73486516b4f920952caf443",
+        "html_url": "https://github.com/taffish/gffcompare/tree/v0.12.10-r1"
+      },
+      "upstream": {
+        "name": "GffCompare",
+        "type": "github",
+        "homepage": "https://github.com/gpertea/gffcompare",
+        "repository": "gpertea/gffcompare",
+        "release_url": "https://github.com/gpertea/gffcompare/releases/tag/v0.12.10",
+        "version": "0.12.10",
+        "license": "MIT",
+        "citation": "Pertea G and Pertea M (2020). GFF Utilities: GffRead and GffCompare. F1000Research 9, 304.",
+        "doi": "10.12688/f1000research.23297.2",
+        "pmid": "32489650"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 108418,
+        "sha256": "d45b17cf76d164fd4d4c1b9031cead7af046976acf146978ef7310a77d4c25a2"
+      }
+    }
+  }
+}

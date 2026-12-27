@@ -1,0 +1,179 @@
+{
+  "name": "topgo",
+  "latest": "2.66.0-r1",
+  "recent_version": "2.66.0-r1",
+  "recent_at": "2026-12-27T02:42:53Z",
+  "repository_url": "https://github.com/taffish/topgo",
+  "command": {
+    "name": "taf-topgo"
+  },
+  "versions": {
+    "2.66.0-r1": {
+      "name": "topgo",
+      "kind": "tool",
+      "version": "2.66.0",
+      "release": 1,
+      "version_id": "2.66.0-r1",
+      "tag": "v2.66.0-r1",
+      "published_at": "2026-12-27T02:42:53Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/topgo",
+      "repository_slug": "taffish/topgo",
+      "command": {
+        "name": "taf-topgo"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "bioconductor",
+        "categories": [
+          "bioconductor",
+          "functional-annotation",
+          "statistics",
+          "visualization"
+        ],
+        "keywords": [
+          "topgo",
+          "gene ontology",
+          "r",
+          "rscript",
+          "rgraphviz",
+          "go.db",
+          "showsigofnodes"
+        ],
+        "summary": "Run topGO in R with an offline Gene Ontology database and headless graph rendering.",
+        "description": "Run topGO in R with an offline Gene Ontology database and headless graph rendering."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/topgo:2.66.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.66.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:481d710d956d8edaeb0aaf5613937467865ebd8989c29a5b30732b8017ee9793",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:33390cd9dddf61e1c4c73884ac803c59f8469f5134a059a4b76fa28a9b5b0c32",
+          "linux/arm64": "sha256:673e0cae80acaec7e7f07c9cdffb92987c03b3de0ca5a5c6103663e0fd4f0dda"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "Rscript",
+          "R",
+          "sh",
+          "bash"
+        ],
+        "test": [
+          "Rscript --version && Rscript --help 2>&1 | grep -F 'Rscript'",
+          "Rscript --vanilla /opt/topgo/smoke.R"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T05:44:06Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:45:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "65613054cb66c253a2c0ea60084dacf8c298e662",
+            "image_digest": "sha256:481d710d956d8edaeb0aaf5613937467865ebd8989c29a5b30732b8017ee9793",
+            "smoke_sha256": "5df5aecace990bb37c2e4bcafd718dc8403110b1a4052fef9b3c81d207f294fb",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:06Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "65613054cb66c253a2c0ea60084dacf8c298e662",
+            "image_digest": "sha256:481d710d956d8edaeb0aaf5613937467865ebd8989c29a5b30732b8017ee9793",
+            "smoke_sha256": "5df5aecace990bb37c2e4bcafd718dc8403110b1a4052fef9b3c81d207f294fb",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T05:44:10Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "65613054cb66c253a2c0ea60084dacf8c298e662",
+            "image_digest": "sha256:481d710d956d8edaeb0aaf5613937467865ebd8989c29a5b30732b8017ee9793",
+            "smoke_sha256": "5df5aecace990bb37c2e4bcafd718dc8403110b1a4052fef9b3c81d207f294fb",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T05:37:49Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/topgo",
+        "ref": "v2.66.0-r1",
+        "commit": "65613054cb66c253a2c0ea60084dacf8c298e662",
+        "html_url": "https://github.com/taffish/topgo/tree/v2.66.0-r1"
+      },
+      "upstream": {
+        "name": "topGO",
+        "type": "official",
+        "homepage": "https://bioconductor.org/packages/topGO/",
+        "release_url": "https://bioconductor.org/packages/3.24/bioc/html/topGO.html",
+        "version": "2.66.0",
+        "license": "LGPL",
+        "citation": "Alexa A and Rahnenführer J. topGO: Enrichment Analysis for Gene Ontology. https://doi.org/10.18129/B9.bioc.topGO"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 165508,
+        "sha256": "22270ad75fdeaeb31203856b9504a858a9b3296f801abb6b5e65f2e26d2ddb08"
+      }
+    }
+  }
+}
