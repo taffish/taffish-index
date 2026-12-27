@@ -1,0 +1,183 @@
+{
+  "name": "pytransdecoder",
+  "latest": "0.4.1-r1",
+  "recent_version": "0.4.1-r1",
+  "recent_at": "2026-12-27T14:37:50Z",
+  "repository_url": "https://github.com/taffish/pytransdecoder",
+  "command": {
+    "name": "taf-pytransdecoder"
+  },
+  "versions": {
+    "0.4.1-r1": {
+      "name": "pytransdecoder",
+      "kind": "tool",
+      "version": "0.4.1",
+      "release": 1,
+      "version_id": "0.4.1-r1",
+      "tag": "v0.4.1-r1",
+      "published_at": "2026-12-27T14:37:50Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/pytransdecoder",
+      "repository_slug": "taffish/pytransdecoder",
+      "command": {
+        "name": "taf-pytransdecoder"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "transcriptomics",
+        "categories": [
+          "transcriptomics",
+          "genome-annotation",
+          "orf-prediction"
+        ],
+        "keywords": [
+          "pytransdecoder",
+          "transdecoder",
+          "orf",
+          "transcripts",
+          "gff3",
+          "bed",
+          "python"
+        ],
+        "summary": "PyTransDecoder identifies candidate coding regions in transcript sequences and maps them to genome coordinates.",
+        "description": "PyTransDecoder identifies candidate coding regions in transcript sequences and maps them to genome coordinates."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/pytransdecoder:0.4.1-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.4.1-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:a713b8c65dd5411dc55cec825ba661dc3c86a44d8a90e4893ece38be87f49305",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:d0f441d6b4fe5d9f391c72985d065c0eaab9d7fff08bca65d5e88231d8387b4f",
+          "linux/arm64": "sha256:52c2961f961cf4e4c2c2f3d73357fe2b84b0771d5d8af9b9f4f6912052d11dd7"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 120,
+        "exist": [
+          "pyTransdecoder",
+          "pytransdecoder",
+          "python3",
+          "diamond",
+          "makeblastdb",
+          "blastp",
+          "hmmpress",
+          "hmmsearch",
+          "gffread",
+          "samtools"
+        ],
+        "test": [
+          "python3 /opt/taffish/check.py full"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T14:46:13Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T14:46:36Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "7b137194a1e98f10173f4c78c4f4669c07aa3abb",
+            "image_digest": "sha256:a713b8c65dd5411dc55cec825ba661dc3c86a44d8a90e4893ece38be87f49305",
+            "smoke_sha256": "cecd2efcf9a1fba118609a912b8b2f8c590be935298a27a778a10affccc645ca",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T14:46:13Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "7b137194a1e98f10173f4c78c4f4669c07aa3abb",
+            "image_digest": "sha256:a713b8c65dd5411dc55cec825ba661dc3c86a44d8a90e4893ece38be87f49305",
+            "smoke_sha256": "cecd2efcf9a1fba118609a912b8b2f8c590be935298a27a778a10affccc645ca",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T14:46:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "7b137194a1e98f10173f4c78c4f4669c07aa3abb",
+            "image_digest": "sha256:a713b8c65dd5411dc55cec825ba661dc3c86a44d8a90e4893ece38be87f49305",
+            "smoke_sha256": "cecd2efcf9a1fba118609a912b8b2f8c590be935298a27a778a10affccc645ca",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T14:41:53Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/pytransdecoder",
+        "ref": "v0.4.1-r1",
+        "commit": "7b137194a1e98f10173f4c78c4f4669c07aa3abb",
+        "html_url": "https://github.com/taffish/pytransdecoder/tree/v0.4.1-r1"
+      },
+      "upstream": {
+        "name": "PyTransDecoder",
+        "type": "github",
+        "homepage": "https://github.com/TransDecoder/PyTransDecoder",
+        "repository": "https://github.com/TransDecoder/PyTransDecoder",
+        "release_url": "https://github.com/TransDecoder/PyTransDecoder/releases/tag/v0.4.1",
+        "version": "0.4.1",
+        "license": "BSD-3-Clause"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 276056,
+        "sha256": "c1f8066bc7bdeb3a817756a385e37aadc43c8463c443af2d9f727c35560bb1b2"
+      }
+    }
+  }
+}
