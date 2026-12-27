@@ -1,8 +1,8 @@
 {
   "name": "nextclade",
-  "latest": "3.30.0-r1",
-  "recent_version": "3.30.0-r1",
-  "recent_at": "2026-11-26T16:04:25Z",
+  "latest": "3.31.0-r1",
+  "recent_version": "3.31.0-r1",
+  "recent_at": "2026-12-27T07:32:52Z",
   "repository_url": "https://github.com/taffish/nextclade",
   "command": {
     "name": "taf-nextclade"
@@ -1734,6 +1734,210 @@
         "doi": "10.21105/joss.03773"
       },
       "interface": null
+    },
+    "3.31.0-r1": {
+      "name": "nextclade",
+      "kind": "tool",
+      "version": "3.31.0",
+      "release": 1,
+      "version_id": "3.31.0-r1",
+      "tag": "v3.31.0-r1",
+      "published_at": "2026-12-27T07:32:52Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/nextclade",
+      "repository_slug": "taffish/nextclade",
+      "command": {
+        "name": "taf-nextclade"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "phylogenetics",
+        "categories": [
+          "phylogenetics",
+          "genomics",
+          "viral-genomics",
+          "variant-calling",
+          "quality-control",
+          "visualization"
+        ],
+        "keywords": [
+          "nextstrain",
+          "nextclade",
+          "virus",
+          "alignment",
+          "clade-assignment",
+          "mutation-calling",
+          "phylogenetics",
+          "quality-control",
+          "web-ui"
+        ],
+        "summary": "Nextclade 3.31.0 viral genome alignment, mutation calling, clade assignment, quality control and phylogenetic placement with CLI and browser interfaces.",
+        "description": "Nextclade 3.31.0 viral genome alignment, mutation calling, clade assignment, quality control and phylogenetic placement with CLI and browser interfaces."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/nextclade:3.31.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "3.31.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:46ef0a0bc2b2c7743d8118168eb35f518d675ac41ee2dcb3362e63652bf87026",
+          "linux/arm64": "sha256:e1e82f65ef0c70509cc9729bcc0e143cf14206980894cc76e0b24c32e7aae1e6"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "nextclade",
+          "nextalign",
+          "nextclade-web",
+          "nextclade-datasets",
+          "nextclade-smoke",
+          "nginx",
+          "jq",
+          "sha256sum",
+          "find",
+          "xargs",
+          "setsid",
+          "wget",
+          "timeout",
+          "cmp",
+          "env",
+          "sh",
+          "bash"
+        ],
+        "test": [
+          "nextclade-smoke identity",
+          "nextclade-smoke commands",
+          "nextclade-smoke core",
+          "nextclade-smoke qc-length-scaling",
+          "nextclade-smoke mutation-patterns",
+          "nextclade-smoke cds-boundary",
+          "nextclade-smoke output-errors",
+          "nextclade-smoke datasets",
+          "nextclade-smoke resource-space",
+          "nextclade-smoke resource-inputs",
+          "nextclade-smoke web-ready-int",
+          "nextclade-smoke web-ready-term",
+          "nextclade-smoke web-startup-int",
+          "nextclade-smoke web-handshake-int",
+          "nextclade-smoke web-critical",
+          "nextclade-smoke web-critical-zero",
+          "nextclade-smoke web-occupied-port",
+          "nextclade-smoke web-output-close",
+          "nextclade-smoke web-cleanup-failure",
+          "nextclade-smoke errors"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T08:52:15Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+            "image_digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+            "smoke_sha256": "157b278ad31fc4959fd1b7858cb7085f14decaeb80b10e592422d08c2d09881d",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+            "image_digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+            "smoke_sha256": "157b278ad31fc4959fd1b7858cb7085f14decaeb80b10e592422d08c2d09881d",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:31Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+            "image_digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+            "smoke_sha256": "157b278ad31fc4959fd1b7858cb7085f14decaeb80b10e592422d08c2d09881d",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T08:47:44Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/nextclade",
+        "ref": "v3.31.0-r1",
+        "commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+        "html_url": "https://github.com/taffish/nextclade/tree/v3.31.0-r1"
+      },
+      "upstream": {
+        "name": "Nextclade",
+        "type": "github",
+        "homepage": "https://clades.nextstrain.org",
+        "repository": "https://github.com/nextstrain/nextclade",
+        "release_url": "https://github.com/nextstrain/nextclade/releases/tag/3.31.0",
+        "version": "3.31.0",
+        "license": "MIT",
+        "citation": "Aksamentov I, Roemer C, Hodcroft EB, Neher RA. Nextclade: clade assignment, mutation calling and quality control for viral genomes. Journal of Open Source Software. 2021;6(67):3773.",
+        "doi": "10.21105/joss.03773"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 466380,
+        "sha256": "e5746d4b9707a076792f55ceb886b30bf1a0d377e1d2c6d1ebaeeb897892546e"
+      }
     }
   }
 }

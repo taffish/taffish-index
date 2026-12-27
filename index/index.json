@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-27T05:37:49Z",
+  "generated_at": "2026-12-27T08:47:44Z",
   "organization": "taffish",
   "counts": {
     "packages": 279,
-    "versions": 679,
+    "versions": 681,
     "commands": 279,
     "repositories": 279,
     "warnings": 0,
@@ -6033,7 +6033,23 @@
             "doi": "10.1093/bioinformatics/btv383",
             "pmid": "26099265"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/bandage-ng/2026.4.1-r1/rev-1/interface.zip",
+            "bytes": 191865,
+            "sha256": "be4c4549ee3160b83500a53a8af1096f2b34019d8f25368a7a3e93944c9df99c",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1155287,
+                "sha256": "9b57aaa930c96b11dad5e4ddec80c62283da3dd7bf63ab7c5b8fa7563ac39c83"
+              },
+              "review.json": {
+                "bytes": 2290,
+                "sha256": "1ca8adf215ed076ec5fa085c7465c8ce520e476d2d87be1462af81facb35868b"
+              }
+            }
+          }
         },
         "2026.6.1-r1": {
           "name": "bandage-ng",
@@ -31275,9 +31291,9 @@
     },
     "eggnog-mapper": {
       "name": "eggnog-mapper",
-      "latest": "2.1.15-r1",
-      "recent_version": "2.1.15-r1",
-      "recent_at": "2026-05-31T16:11:03Z",
+      "latest": "3.0.1-r1",
+      "recent_version": "3.0.1-r1",
+      "recent_at": "2026-12-27T08:03:13Z",
       "repository_url": "https://github.com/taffish/eggnog-mapper",
       "command": {
         "name": "taf-eggnog-mapper"
@@ -31467,6 +31483,206 @@
             "pmid": "34597405; 30418610"
           },
           "interface": null
+        },
+        "3.0.1-r1": {
+          "name": "eggnog-mapper",
+          "kind": "tool",
+          "version": "3.0.1",
+          "release": 1,
+          "version_id": "3.0.1-r1",
+          "tag": "v3.0.1-r1",
+          "published_at": "2026-12-27T08:03:13Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/eggnog-mapper",
+          "repository_slug": "taffish/eggnog-mapper",
+          "command": {
+            "name": "taf-eggnog-mapper"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "functional-annotation",
+            "categories": [
+              "functional-annotation",
+              "orthology",
+              "protein-annotation",
+              "genome-annotation",
+              "transcriptome-annotation"
+            ],
+            "keywords": [
+              "eggnog-mapper",
+              "eggnog",
+              "emapper",
+              "functional-annotation",
+              "orthology",
+              "diamond",
+              "hmmer",
+              "mmseqs2",
+              "prodigal",
+              "go",
+              "kegg",
+              "cog"
+            ],
+            "summary": "eggNOG-mapper 3.0.1 runtime for functional annotation through orthology assignment. Production eggNOG 7 databases are provided externally through --data_dir.",
+            "description": "eggNOG-mapper 3.0.1 runtime for functional annotation through orthology assignment. Production eggNOG 7 databases are provided externally through --data_dir."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/eggnog-mapper:3.0.1-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "3.0.1-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:25658d81698231e2abb04033ae4f4d3c019c9ed1a4eb1f0e869363dd3edc06ad",
+              "linux/arm64": "sha256:e84dadd2920d4d2698b49df4dbeaf9d29d71df538433629582363d1e35e3cd55"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "emapper.py",
+              "download_eggnog_data.py",
+              "create_dbs.py",
+              "hmm_server.py",
+              "hmm_worker.py",
+              "eggnog-build-annotcache",
+              "diamond",
+              "mmseqs",
+              "hmmsearch",
+              "hmmscan",
+              "hmmstat",
+              "hmmpgmd",
+              "phmmer",
+              "hmmfetch",
+              "hmmpress",
+              "esl-reformat",
+              "prodigal",
+              "python3",
+              "wget",
+              "curl",
+              "gzip",
+              "tar",
+              "awk",
+              "grep",
+              "sed",
+              "bash",
+              "sh"
+            ],
+            "test": [
+              "set -e; v=$(emapper.py --version); echo \"$v\" | grep -F 'emapper-3.0.1'; emapper.py --help >/dev/null; download_eggnog_data.py --help >/dev/null; eggnog-build-annotcache --help >/dev/null; python3 -c 'from eggnogmapper.annotator import _codec, _collect_inner; assert _codec.decode_intlist(_codec.encode_intlist([1,300])) == [1,300]'",
+              "set -e; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; download_eggnog_data.py --data_dir \"$d\" -s -y --no-verify >\"$d/plan\"; grep -F 'simulate mode' \"$d/plan\"; grep -F 'emapper-3.0/data' \"$d/plan\"; test ! -e \"$d/eggnog.db\"",
+              "set -e; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; q=/opt/eggnog-mapper/test-fixtures/query.fa; diamond makedb --in \"$q\" -d \"$d/tiny\" --threads 1; emapper.py -i \"$q\" --dmnd_db \"$d/tiny.dmnd\" --data_dir \"$d\" --output_dir \"$d\" -o test --no_annot --cpu 1; awk '!/^#/ && $1==\"8364.ENSXETP00000006050\" && $1==$2 {n++} END {exit(n!=1)}' \"$d/test.emapper.seed_orthologs\"; test ! -e \"$d/test.emapper.annotations\""
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:15Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-27T08:52:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+                "image_digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+                "smoke_sha256": "4d6e6091cb0530a8ab4febb4cfc5048363674a81c0ace03382436b21be65d500",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-27T08:52:15Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+                "image_digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+                "smoke_sha256": "4d6e6091cb0530a8ab4febb4cfc5048363674a81c0ace03382436b21be65d500",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-27T08:52:31Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+                "image_digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+                "smoke_sha256": "4d6e6091cb0530a8ab4febb4cfc5048363674a81c0ace03382436b21be65d500",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:47:44Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/eggnog-mapper",
+            "ref": "v3.0.1-r1",
+            "commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+            "html_url": "https://github.com/taffish/eggnog-mapper/tree/v3.0.1-r1"
+          },
+          "upstream": {
+            "name": "eggNOG-mapper",
+            "type": "github",
+            "homepage": "http://eggnog-mapper.embl.de",
+            "repository": "eggnogdb/eggnog-mapper",
+            "release_url": "https://github.com/eggnogdb/eggnog-mapper/tree/v3.0.1",
+            "version": "3.0.1",
+            "license": "AGPL-3.0-only",
+            "citation": "Cantalapiedra et al. 2021; Hernández-Plaza et al. 2026",
+            "doi": "10.1093/molbev/msab293; 10.1093/nar/gkaf1249",
+            "pmid": "34597405"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 405346,
+            "sha256": "6b3ebb501459b48144045af9d0309c54a10d9a1bd7d340623b81c10827025e79"
+          }
         }
       }
     },
@@ -69128,9 +69344,9 @@
     },
     "nextclade": {
       "name": "nextclade",
-      "latest": "3.30.0-r1",
-      "recent_version": "3.30.0-r1",
-      "recent_at": "2026-11-26T16:04:25Z",
+      "latest": "3.31.0-r1",
+      "recent_version": "3.31.0-r1",
+      "recent_at": "2026-12-27T07:32:52Z",
       "repository_url": "https://github.com/taffish/nextclade",
       "command": {
         "name": "taf-nextclade"
@@ -70862,6 +71078,210 @@
             "doi": "10.21105/joss.03773"
           },
           "interface": null
+        },
+        "3.31.0-r1": {
+          "name": "nextclade",
+          "kind": "tool",
+          "version": "3.31.0",
+          "release": 1,
+          "version_id": "3.31.0-r1",
+          "tag": "v3.31.0-r1",
+          "published_at": "2026-12-27T07:32:52Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/nextclade",
+          "repository_slug": "taffish/nextclade",
+          "command": {
+            "name": "taf-nextclade"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "phylogenetics",
+            "categories": [
+              "phylogenetics",
+              "genomics",
+              "viral-genomics",
+              "variant-calling",
+              "quality-control",
+              "visualization"
+            ],
+            "keywords": [
+              "nextstrain",
+              "nextclade",
+              "virus",
+              "alignment",
+              "clade-assignment",
+              "mutation-calling",
+              "phylogenetics",
+              "quality-control",
+              "web-ui"
+            ],
+            "summary": "Nextclade 3.31.0 viral genome alignment, mutation calling, clade assignment, quality control and phylogenetic placement with CLI and browser interfaces.",
+            "description": "Nextclade 3.31.0 viral genome alignment, mutation calling, clade assignment, quality control and phylogenetic placement with CLI and browser interfaces."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/nextclade:3.31.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "3.31.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:46ef0a0bc2b2c7743d8118168eb35f518d675ac41ee2dcb3362e63652bf87026",
+              "linux/arm64": "sha256:e1e82f65ef0c70509cc9729bcc0e143cf14206980894cc76e0b24c32e7aae1e6"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 300,
+            "exist": [
+              "nextclade",
+              "nextalign",
+              "nextclade-web",
+              "nextclade-datasets",
+              "nextclade-smoke",
+              "nginx",
+              "jq",
+              "sha256sum",
+              "find",
+              "xargs",
+              "setsid",
+              "wget",
+              "timeout",
+              "cmp",
+              "env",
+              "sh",
+              "bash"
+            ],
+            "test": [
+              "nextclade-smoke identity",
+              "nextclade-smoke commands",
+              "nextclade-smoke core",
+              "nextclade-smoke qc-length-scaling",
+              "nextclade-smoke mutation-patterns",
+              "nextclade-smoke cds-boundary",
+              "nextclade-smoke output-errors",
+              "nextclade-smoke datasets",
+              "nextclade-smoke resource-space",
+              "nextclade-smoke resource-inputs",
+              "nextclade-smoke web-ready-int",
+              "nextclade-smoke web-ready-term",
+              "nextclade-smoke web-startup-int",
+              "nextclade-smoke web-handshake-int",
+              "nextclade-smoke web-critical",
+              "nextclade-smoke web-critical-zero",
+              "nextclade-smoke web-occupied-port",
+              "nextclade-smoke web-output-close",
+              "nextclade-smoke web-cleanup-failure",
+              "nextclade-smoke errors"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:15Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-27T08:52:42Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+                "image_digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+                "smoke_sha256": "157b278ad31fc4959fd1b7858cb7085f14decaeb80b10e592422d08c2d09881d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-27T08:52:15Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+                "image_digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+                "smoke_sha256": "157b278ad31fc4959fd1b7858cb7085f14decaeb80b10e592422d08c2d09881d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-27T08:52:31Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+                "image_digest": "sha256:c415d7fc0c383933702e0551173e34411b6c55a422b03597c2c43e186d9d0630",
+                "smoke_sha256": "157b278ad31fc4959fd1b7858cb7085f14decaeb80b10e592422d08c2d09881d",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:47:44Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/nextclade",
+            "ref": "v3.31.0-r1",
+            "commit": "56600b53857c3e47a2a1270d2ef2d251ec844d3c",
+            "html_url": "https://github.com/taffish/nextclade/tree/v3.31.0-r1"
+          },
+          "upstream": {
+            "name": "Nextclade",
+            "type": "github",
+            "homepage": "https://clades.nextstrain.org",
+            "repository": "https://github.com/nextstrain/nextclade",
+            "release_url": "https://github.com/nextstrain/nextclade/releases/tag/3.31.0",
+            "version": "3.31.0",
+            "license": "MIT",
+            "citation": "Aksamentov I, Roemer C, Hodcroft EB, Neher RA. Nextclade: clade assignment, mutation calling and quality control for viral genomes. Journal of Open Source Software. 2021;6(67):3773.",
+            "doi": "10.21105/joss.03773"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 466380,
+            "sha256": "e5746d4b9707a076792f55ceb886b30bf1a0d377e1d2c6d1ebaeeb897892546e"
+          }
         }
       }
     },
@@ -123785,7 +124205,7 @@
     },
     "taf-eggnog-mapper": {
       "package": "eggnog-mapper",
-      "version": "2.1.15-r1"
+      "version": "3.0.1-r1"
     },
     "taf-enrichment-r": {
       "package": "enrichment-r",
@@ -124113,7 +124533,7 @@
     },
     "taf-nextclade": {
       "package": "nextclade",
-      "version": "3.30.0-r1"
+      "version": "3.31.0-r1"
     },
     "taf-ngenomesyn": {
       "package": "ngenomesyn",
@@ -126290,13 +126710,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "c45057e1810d7c0950251bde558fcb2a7760cf1c",
-    "committed_at": "2026-12-27T04:01:58Z",
+    "commit": "b934c792474e48e9302eefe757d2b3d6b0e9ebcd",
+    "committed_at": "2026-12-27T08:05:31Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 72926,
-      "sha256": "d2cf2b775d5582e5922169085e0ed2b5ad1035eef43bac7d2c8fea1e88753277"
+      "bytes": 79413,
+      "sha256": "7c41417f63a307f0ad6879107450aac4c0dfa2b867d9da319d09fcedeecfc5af"
     }
   }
 }

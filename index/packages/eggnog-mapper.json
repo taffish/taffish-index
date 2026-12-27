@@ -1,8 +1,8 @@
 {
   "name": "eggnog-mapper",
-  "latest": "2.1.15-r1",
-  "recent_version": "2.1.15-r1",
-  "recent_at": "2026-05-31T16:11:03Z",
+  "latest": "3.0.1-r1",
+  "recent_version": "3.0.1-r1",
+  "recent_at": "2026-12-27T08:03:13Z",
   "repository_url": "https://github.com/taffish/eggnog-mapper",
   "command": {
     "name": "taf-eggnog-mapper"
@@ -192,6 +192,206 @@
         "pmid": "34597405; 30418610"
       },
       "interface": null
+    },
+    "3.0.1-r1": {
+      "name": "eggnog-mapper",
+      "kind": "tool",
+      "version": "3.0.1",
+      "release": 1,
+      "version_id": "3.0.1-r1",
+      "tag": "v3.0.1-r1",
+      "published_at": "2026-12-27T08:03:13Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/eggnog-mapper",
+      "repository_slug": "taffish/eggnog-mapper",
+      "command": {
+        "name": "taf-eggnog-mapper"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "functional-annotation",
+        "categories": [
+          "functional-annotation",
+          "orthology",
+          "protein-annotation",
+          "genome-annotation",
+          "transcriptome-annotation"
+        ],
+        "keywords": [
+          "eggnog-mapper",
+          "eggnog",
+          "emapper",
+          "functional-annotation",
+          "orthology",
+          "diamond",
+          "hmmer",
+          "mmseqs2",
+          "prodigal",
+          "go",
+          "kegg",
+          "cog"
+        ],
+        "summary": "eggNOG-mapper 3.0.1 runtime for functional annotation through orthology assignment. Production eggNOG 7 databases are provided externally through --data_dir.",
+        "description": "eggNOG-mapper 3.0.1 runtime for functional annotation through orthology assignment. Production eggNOG 7 databases are provided externally through --data_dir."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/eggnog-mapper:3.0.1-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "3.0.1-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:25658d81698231e2abb04033ae4f4d3c019c9ed1a4eb1f0e869363dd3edc06ad",
+          "linux/arm64": "sha256:e84dadd2920d4d2698b49df4dbeaf9d29d71df538433629582363d1e35e3cd55"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 300,
+        "exist": [
+          "emapper.py",
+          "download_eggnog_data.py",
+          "create_dbs.py",
+          "hmm_server.py",
+          "hmm_worker.py",
+          "eggnog-build-annotcache",
+          "diamond",
+          "mmseqs",
+          "hmmsearch",
+          "hmmscan",
+          "hmmstat",
+          "hmmpgmd",
+          "phmmer",
+          "hmmfetch",
+          "hmmpress",
+          "esl-reformat",
+          "prodigal",
+          "python3",
+          "wget",
+          "curl",
+          "gzip",
+          "tar",
+          "awk",
+          "grep",
+          "sed",
+          "bash",
+          "sh"
+        ],
+        "test": [
+          "set -e; v=$(emapper.py --version); echo \"$v\" | grep -F 'emapper-3.0.1'; emapper.py --help >/dev/null; download_eggnog_data.py --help >/dev/null; eggnog-build-annotcache --help >/dev/null; python3 -c 'from eggnogmapper.annotator import _codec, _collect_inner; assert _codec.decode_intlist(_codec.encode_intlist([1,300])) == [1,300]'",
+          "set -e; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; download_eggnog_data.py --data_dir \"$d\" -s -y --no-verify >\"$d/plan\"; grep -F 'simulate mode' \"$d/plan\"; grep -F 'emapper-3.0/data' \"$d/plan\"; test ! -e \"$d/eggnog.db\"",
+          "set -e; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; q=/opt/eggnog-mapper/test-fixtures/query.fa; diamond makedb --in \"$q\" -d \"$d/tiny\" --threads 1; emapper.py -i \"$q\" --dmnd_db \"$d/tiny.dmnd\" --data_dir \"$d\" --output_dir \"$d\" -o test --no_annot --cpu 1; awk '!/^#/ && $1==\"8364.ENSXETP00000006050\" && $1==$2 {n++} END {exit(n!=1)}' \"$d/test.emapper.seed_orthologs\"; test ! -e \"$d/test.emapper.annotations\""
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-27T08:52:15Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:42Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+            "image_digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+            "smoke_sha256": "4d6e6091cb0530a8ab4febb4cfc5048363674a81c0ace03382436b21be65d500",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:15Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+            "image_digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+            "smoke_sha256": "4d6e6091cb0530a8ab4febb4cfc5048363674a81c0ace03382436b21be65d500",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-27T08:52:31Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+            "image_digest": "sha256:9b7c79f85544ecd515a73dc165e02fd04dff73fcee2d30ea40054e75bb748833",
+            "smoke_sha256": "4d6e6091cb0530a8ab4febb4cfc5048363674a81c0ace03382436b21be65d500",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-27T08:47:44Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/eggnog-mapper",
+        "ref": "v3.0.1-r1",
+        "commit": "ee499f0e8c78d716606491f5cb187a78727630d8",
+        "html_url": "https://github.com/taffish/eggnog-mapper/tree/v3.0.1-r1"
+      },
+      "upstream": {
+        "name": "eggNOG-mapper",
+        "type": "github",
+        "homepage": "http://eggnog-mapper.embl.de",
+        "repository": "eggnogdb/eggnog-mapper",
+        "release_url": "https://github.com/eggnogdb/eggnog-mapper/tree/v3.0.1",
+        "version": "3.0.1",
+        "license": "AGPL-3.0-only",
+        "citation": "Cantalapiedra et al. 2021; Hernández-Plaza et al. 2026",
+        "doi": "10.1093/molbev/msab293; 10.1093/nar/gkaf1249",
+        "pmid": "34597405"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 405346,
+        "sha256": "6b3ebb501459b48144045af9d0309c54a10d9a1bd7d340623b81c10827025e79"
+      }
     }
   }
 }
