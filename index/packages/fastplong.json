@@ -1,0 +1,183 @@
+{
+  "name": "fastplong",
+  "latest": "0.7.1-r1",
+  "recent_version": "0.7.1-r1",
+  "recent_at": "2026-12-28T02:45:30Z",
+  "repository_url": "https://github.com/taffish/fastplong",
+  "command": {
+    "name": "taf-fastplong"
+  },
+  "versions": {
+    "0.7.1-r1": {
+      "name": "fastplong",
+      "kind": "tool",
+      "version": "0.7.1",
+      "release": 1,
+      "version_id": "0.7.1-r1",
+      "tag": "v0.7.1-r1",
+      "published_at": "2026-12-28T02:45:30Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/fastplong",
+      "repository_slug": "taffish/fastplong",
+      "command": {
+        "name": "taf-fastplong"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "fastq",
+        "categories": [
+          "fastq",
+          "quality-control",
+          "preprocessing"
+        ],
+        "keywords": [
+          "fastplong",
+          "long-reads",
+          "fastq",
+          "qc",
+          "filtering",
+          "trimming",
+          "html-report",
+          "json-report"
+        ],
+        "summary": "Preprocess long-read FASTQ files and produce HTML and JSON quality reports, including run summaries.",
+        "description": "Preprocess long-read FASTQ files and produce HTML and JSON quality reports, including run summaries."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/fastplong:0.7.1-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.7.1-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:417216b63de4ba035d6ff90f7868f4bc82e19767ded282c131eb810aea01ca92",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:555cffe10516aff805f8511da7fc16838d3cbb7bc3d6e0777267c7fb19143b8f",
+          "linux/arm64": "sha256:149ca61b77a4208acc26b2a02852108f0cc52bc0ab3a71236a97297ca58c291c"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 90,
+        "exist": [
+          "fastplong",
+          "parallel.py",
+          "python",
+          "python3"
+        ],
+        "test": [
+          "python3 /usr/local/share/fastplong/smoke.py cli",
+          "python3 /usr/local/share/fastplong/smoke.py files",
+          "python3 /usr/local/share/fastplong/smoke.py batch"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-28T08:11:03Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-28T08:10:49Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4707d596fa7891cadf8bf7a72e1c3913b4488bd9",
+            "image_digest": "sha256:417216b63de4ba035d6ff90f7868f4bc82e19767ded282c131eb810aea01ca92",
+            "smoke_sha256": "e0e16d7651313801da86d00fc96b2bf1c8f118bb7b88d4307866f16a38aa853a",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-28T08:11:03Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4707d596fa7891cadf8bf7a72e1c3913b4488bd9",
+            "image_digest": "sha256:417216b63de4ba035d6ff90f7868f4bc82e19767ded282c131eb810aea01ca92",
+            "smoke_sha256": "e0e16d7651313801da86d00fc96b2bf1c8f118bb7b88d4307866f16a38aa853a",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-28T08:10:32Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "4707d596fa7891cadf8bf7a72e1c3913b4488bd9",
+            "image_digest": "sha256:417216b63de4ba035d6ff90f7868f4bc82e19767ded282c131eb810aea01ca92",
+            "smoke_sha256": "e0e16d7651313801da86d00fc96b2bf1c8f118bb7b88d4307866f16a38aa853a",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-28T08:04:48Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/fastplong",
+        "ref": "v0.7.1-r1",
+        "commit": "4707d596fa7891cadf8bf7a72e1c3913b4488bd9",
+        "html_url": "https://github.com/taffish/fastplong/tree/v0.7.1-r1"
+      },
+      "upstream": {
+        "name": "fastplong",
+        "type": "github",
+        "homepage": "https://github.com/OpenGene/fastplong",
+        "repository": "OpenGene/fastplong",
+        "release_url": "https://github.com/OpenGene/fastplong/releases/tag/v0.7.1",
+        "version": "0.7.1",
+        "license": "MIT",
+        "citation": "Chen 2023; Chen et al. 2018 (fastp papers cited by the fastplong README)",
+        "doi": "10.1002/imt2.107; 10.1093/bioinformatics/bty560",
+        "pmid": "38868435; 30423086"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 207062,
+        "sha256": "19b860f5a7cd92efd8790c75daa602347c04adadabe8917ff00cbd19d7605af3"
+      }
+    }
+  }
+}
