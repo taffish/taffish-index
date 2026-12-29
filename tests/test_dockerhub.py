@@ -13,6 +13,7 @@ from test_dockerhub_inventory import package, NEW, OLD
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from dockerhub import Mirror, RULE, identity, image, legacy_tag, main
+from dockerhub_api import Hub
 from dockerhub_inventory import inventory, repository
 
 POLICY = json.loads((ROOT / "dockerhub.json").read_text())
@@ -342,6 +343,29 @@ class Reconciliation(unittest.TestCase):
             self.run_phase()
         self.assertEqual(calls.count(self.backup), 2)
         self.assertEqual(calls.count(self.latest), 1)
+
+    def test_stale_count_replay_does_not_recopy_or_move_tags(self):
+        self.run_phase()
+        self.world.writes.clear()
+        before = deepcopy(self.rows)
+        hub = Hub()
+        page = dict(count=2, results=list(self.rows.values()), next=None)
+        with patch.object(self.world, "tags", hub.tags), patch.object(hub, "_request", return_value=page), \
+                patch("dockerhub_api.Registry.public_tags", return_value=set(self.rows)) as names, \
+                patch("dockerhub_api.time.sleep"), self.assertLogs(level="WARNING"):
+            self.assertEqual(self.run_phase("describe")["updated"], 1)
+            self.assertEqual(self.run_phase()["same"], len(self.app["versions"]))
+            self.assertEqual(self.run_phase("describe")["unchanged"], 1)
+            names.return_value = set(self.rows) - {self.backup}
+            self.run_phase(error=True)
+            self.run_phase("describe", error=True)
+            names.return_value = set(self.rows)
+            page["results"] = [dict(row, digest=self.pin["digest"]) if row["name"] == self.latest
+                               else row for row in self.rows.values()]
+            self.run_phase(error=True)
+        self.assertEqual(self.world.writes, [("describe", self.name)])
+        self.assertEqual(self.rows, before)
+        self.assertEqual(self.rows["latest"], self.old)
 
     def test_description_only_after_delivery_and_changed_metadata(self):
         self.assertEqual(self.run_phase("describe")["pending"], 1)

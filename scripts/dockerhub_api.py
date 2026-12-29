@@ -1,10 +1,13 @@
 """Small Docker Hub v2 client for taffish. Callers own policy and write read-back."""
 from http.client import HTTPException
 import json
+import logging
 import re
 import time
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from dockerhub_registry import Registry
 
 
 API = "https://hub.docker.com/v2"
@@ -117,7 +120,22 @@ class Hub:
         return result
 
     def tags(self, name):
-        """Do not send credentials to server-supplied pagination URLs."""
+        """Retry a stale total from scratch; only accept independently confirmed names."""
+        for delay in (0, 1, 2):
+            if delay:
+                time.sleep(delay)
+            found, total = self._tag_pages(name)
+            if len(found) == total:
+                return found
+        with Registry() as registry:
+            if registry.public_tags(name) != found.keys():
+                raise HubError(f"Docker Hub and Registry tag lists differ for {name}")
+        logging.warning("Docker Hub count for %s is %d; Registry confirmed all %d tags",
+                        name, total, len(found))
+        return found
+
+    def _tag_pages(self, name):
+        """Never send credentials to a server-supplied pagination URL."""
         path = repository(name) + "/tags"
         found = {}
         total = None
@@ -135,10 +153,10 @@ class Hub:
                 if tag in found:
                     raise HubError(f"duplicate Docker Hub tag for {name}")
                 found[tag] = row
-            if more is None and len(found) == total:
-                return found
-            if not more or not rows or len(found) >= total:
-                raise HubError(f"inconsistent Docker Hub tag count for {name}")
+            if more is None:
+                return found, total
+            if not rows or page >= 1000:
+                raise HubError(f"incomplete Docker Hub tag pagination for {name}")
             page += 1
 
     def create(self, name):

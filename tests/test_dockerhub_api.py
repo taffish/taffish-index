@@ -100,7 +100,7 @@ class DockerHubAPI(unittest.TestCase):
     def test_incomplete_tag_lists_never_return_partial_results(self):
         first = {"count": 2, "results": [{"name": "1"}], "next": "more"}
         for pages in [
-            [dict(first, next=None)], [dict(first, count=1)], [dict(first, count=True)],
+            [dict(first, count=True)], [dict(first, count=-1)],
             [dict(first, results=[])], [dict(first, results=[{}])], [error(404)],
             [{"count": 0, "results": []}], [first, dict(first, next=None)],
             [first, dict(first, count=3, next=None, results=[{"name": "2"}, {"name": "3"}])],
@@ -109,6 +109,44 @@ class DockerHubAPI(unittest.TestCase):
             self.replies(*pages)
             with self.subTest(pages=pages), self.assertRaises(HubError):
                 Hub().tags("demo")
+
+    @patch("dockerhub_api.Registry")
+    def test_count_recovers_on_full_reread(self, registry):
+        first = dict(count=1, results=[{"name": "1"}], next="more")
+        last = dict(count=1, results=[{"name": "2"}], next=None)
+        self.replies(first, last, dict(first, count=2),
+                     dict(last, count=2, results=[{"name": "2", "id": 9}]))
+        self.assertEqual(Hub().tags("demo")["2"]["id"], 9)
+        self.assertEqual(self.send.call_count, 4)
+        for i, page in enumerate([1, 2, 1, 2]):
+            self.check(i, "GET", f"{REPO}/tags?page={page}&page_size=100")
+        self.pause.assert_called_once_with(1)
+        registry.assert_not_called()
+
+    @patch("dockerhub_api.Registry")
+    def test_stale_count_requires_the_exact_public_registry_set(self, registry):
+        rows = [{"name": name, "id": i} for i, name in enumerate(
+            ["latest", "1.5-r1", "legacy-20250307", "1.4"])]
+        names = {row["name"] for row in rows}
+        lookup = registry.return_value.__enter__.return_value.public_tags
+        lookup.return_value = names
+        for count in (2, 5):
+            self.pause.reset_mock()
+            self.replies(LOGIN, *[dict(count=count, results=rows, next=None)] * 3)
+            with self.assertLogs(level="WARNING"):
+                self.assertEqual(Hub(token="secret").tags("demo"), {r["name"]: r for r in rows})
+            self.assertEqual([c.args for c in self.pause.call_args_list], [(1,), (2,)])
+            registry.assert_called_with()
+            lookup.assert_called_with("demo")
+        for mismatch in (names - {"latest"}, names | {"extra"}, (names - {"1.4"}) | {"1.3"}):
+            self.replies(*[dict(count=5, results=rows, next=None)] * 3)
+            lookup.return_value = mismatch
+            with self.assertRaisesRegex(HubError, "lists differ"):
+                Hub().tags("demo")
+        self.replies(*[dict(count=2, results=rows, next=None)] * 3)
+        lookup.side_effect = RuntimeError("Registry unavailable")
+        with self.assertRaisesRegex(RuntimeError, "Registry unavailable"):
+            Hub().tags("demo")
 
     def test_retry_only_safe_requests(self):
         self.replies(error(429, **{"Retry-After": "4"}), TimeoutError(), INFO)

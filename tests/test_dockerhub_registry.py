@@ -70,6 +70,33 @@ class TestRegistry(unittest.TestCase):
             self.assertIn("--raw", cmd)
             self.assertNotIn("--config", cmd)
 
+    def test_tag_crosscheck_is_anonymous_and_scoped_to_the_expected_repository(self):
+        repo = "docker.io/taffish/demo"
+        self.run_cmd.side_effect = [TimeoutError(), ok(data(dict(Repository=repo, Tags=["b", "a"])))]
+        with Registry() as registry:
+            self.assertEqual(registry.public_tags("demo"), {"a", "b"})
+            cmd = self.run_cmd.call_args.args[0]
+            self.assertIn("list-tags", cmd)
+            self.assertIn("--no-creds", cmd)
+            self.assertIn("--tls-verify=true", cmd)
+            self.assertEqual(cmd[-1], "docker://" + repo)
+            self.assertEqual(json.loads(Path(cmd[cmd.index("--authfile") + 1]).read_text()), {"auths": {}})
+        self.pause.assert_called_once_with(1)
+
+    def test_bad_registry_inventory_never_confirms_a_stale_count(self):
+        repo = "docker.io/taffish/demo"
+        with Registry() as registry:
+            for raw in [b"{", b"[]", data({"Repository": "other", "Tags": ["a"]}),
+                        *(data({"Repository": repo, "Tags": tags})
+                          for tags in (None, "a", ["a", "a"], [{}]))]:
+                self.run_cmd.return_value = ok(raw)
+                with self.subTest(raw=raw), self.assertRaises(RuntimeError):
+                    registry.public_tags("demo")
+            self.run_cmd.reset_mock()
+            with self.assertRaises(RuntimeError):
+                registry.public_tags("../other")
+            self.run_cmd.assert_not_called()
+
     def test_single_manifest_uses_raw_pinned_config(self):
         self.run_cmd.side_effect = [ok(FIRST), ok(CFG)]
         with Registry() as registry:

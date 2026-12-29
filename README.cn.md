@@ -639,6 +639,9 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 - `origins` 固定现有旧入口的 UTC 推送时间及摘要。第一次先从原摘要留存
   `legacy-YYYYMMDD`；不认识的旧入口先核对并补入配置。`latest_hold` 按仓库和原因
   暂缓别名切换，仍复制正式版本。出现旧入口漂移、同名异摘要或不可变策略冲突时报告并保留现场。
+- Docker Hub 总数与标签明细不一致时，依次等待 1 秒、2 秒，从第一页重读。
+  仍不一致时，用 Skopeo 匿名查询 Registry，仅当两边的标签名集合完全相同才继续。
+  无法核实则停止该仓库的本轮处理；摘要和平台校验照常执行。
 - 使用 Skopeo 按摘要复制全部架构且保留原摘要，复核顶层与平台。新建仓库公开；
   [不可变规则](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)
   保护完整包装版、历史留存、旧架构标签和纯数字点分版本，保留 `latest` 可变。

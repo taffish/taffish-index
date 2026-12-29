@@ -751,6 +751,10 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
   before adoption. `latest_hold` maps repositories to reasons to keep the old
   alias while still copying releases. Report unexpected drift, same-tag digest
   conflicts or incompatible locks instead of overwriting them.
+- If Docker Hub's total differs from the collected tags, reread all pages after
+  1 s and 2 s. If still inconsistent, require an exact match with the public
+  Registry tag names via Skopeo. Missing confirmation stops that repository;
+  digest and platform checks still apply.
 - Skopeo copies all architectures by digest, preserving digests. Verify the
   top-level and platform digests. Create public repositories. The
   [immutable rule](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)

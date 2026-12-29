@@ -20,10 +20,14 @@ def _digest(value):
     return value
 
 
-def _source(origin, name, digest):
+def _repository(origin, name):
     _check(origin in ("ghcr.io", "docker.io") and isinstance(name, str) and len(name) <= 100
            and re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", name), "invalid image repository")
-    return f"docker://{origin}/taffish/{name}@{_digest(digest)}"
+    return f"{origin}/taffish/{name}"
+
+
+def _source(origin, name, digest):
+    return f"docker://{_repository(origin, name)}@{_digest(digest)}"
 
 
 def _canonical(platform):
@@ -83,7 +87,7 @@ class Registry:
         self._tmp.cleanup()
 
     def _run(self, action, *args):
-        reading = action == "inspect"
+        reading = action in ("inspect", "list-tags")
         # Do not inherit PATH, registry credentials, proxy settings or user config.
         root = str(self._root)
         env = {key: root for key in ("XDG_CONFIG_HOME", "XDG_RUNTIME_DIR", "XDG_CACHE_HOME",
@@ -107,6 +111,22 @@ class Registry:
                     return result.stdout
                 reason = f"exit {result.returncode}"
         raise RuntimeError(f"skopeo {action} failed ({reason})")
+
+    def public_tags(self, name):
+        """Read the full Docker Registry tag set independently of the Hub API."""
+        repo = _repository("docker.io", name)
+        raw = self._run("list-tags", "--no-creds", "--tls-verify=true",
+                        "--cert-dir", str(self._root / "empty"), f"docker://{repo}")
+        try:
+            doc = json.loads(raw)
+        except (ValueError, RecursionError):
+            raise RuntimeError("malformed registry tag list") from None
+        _check(isinstance(doc, dict) and doc.get("Repository") == repo,
+               "registry repository identity mismatch")
+        tags = doc.get("Tags")
+        _check(isinstance(tags, list) and all(isinstance(tag, str) for tag in tags)
+               and len(set(tags)) == len(tags), "invalid or duplicate registry tags")
+        return set(tags)
 
     def _read(self, origin, name, digest, *, size=None, config=None):
         args = ["--raw", "--tls-verify=true", "--cert-dir", str(self._root / "empty")]
