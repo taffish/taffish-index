@@ -19,6 +19,7 @@
 - [可信 Gate](#可信-gate)
 - [可选元数据](#可选元数据)
 - [GitHub 自动化](#github-自动化)
+- [Docker Hub 分发副本](#docker-hub-分发副本)
 - [本地测试](#本地测试)
 - [配置](#配置)
 - [相关仓库](#相关仓库)
@@ -610,14 +611,71 @@ schema、source head、policy、platform、task 覆盖、重复/缺失 backend�
 若输出目录已有 `gate-state.json` 或分阶段报告，兼容入口会在扫描前停止。
 本地试验请显式使用独立的 `--output build/local-index`。已有普通输出目录中的历史报告和无关文件会保留。
 
+## Docker Hub 分发副本
+
+[独立工作流](.github/workflows/dockerhub.yml)默认关闭写入。GHCR 仍是正式来源；
+镜像同步不改 Index、App 或原发布工作流。每次只读一个通过原有校验的 main 快照。
+用 Python 3.11+ 在仓库根目录预演，无需登录：
+
+```sh
+python3 -B scripts/dockerhub.py plan
+python3 -B scripts/dockerhub.py audit --scope fastqc
+```
+
+`plan` 完全离线；`audit` 需要 Skopeo，公开只读查询镜像清单、必要的配置、
+标签及不可变规则。字节数为可运行平台配置与压缩层的去重前估算，不含证明、不是实际流量。
+`--report 新文件.json` 保存快照、策略摘要和分项结果。可用如下命令在内存模拟首次接管及重跑；
+目录中每个 `仓库.tags.json` 是该旧仓库完整公开标签列表（合并分页的 `results`），
+使用与首次基线相符的 Index 和标签快照：
+
+```sh
+python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-snapshots
+```
+
+- 全部带镜像的正式版本按容器仓库名和完整包装版同步，包含非推荐版。校验来源、版本、
+  Index 信任与冒烟结果、许可字段和平台；分发许可由维护者确认，不从许可字段自动推定。
+  [配置](dockerhub.json)中 `defer` 以短仓名或 `仓名:完整版本` 为键、原因作值。
+  无镜像的 Flow、未匹配的旧仓库及历史标签保持原状。
+- `origins` 固定现有旧入口的 UTC 推送时间及摘要。第一次先从原摘要留存
+  `legacy-YYYYMMDD`；不认识的旧入口先核对并补入配置。`latest_hold` 按仓库和原因
+  暂缓别名切换，仍复制正式版本。出现旧入口漂移、同名异摘要或不可变策略冲突时报告并保留现场。
+- 使用 Skopeo 按摘要复制全部架构且保留原摘要，复核顶层与平台。新建仓库公开；
+  [不可变规则](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)
+  保护完整包装版、历史留存、旧架构标签和纯数字点分版本，保留 `latest` 可变。
+  先预览匹配结果，设置后回读，已有不同策略交维护者核对。写入结果不明先回读；
+  重跑按远端状态续办。每阶段默认每批 20 个仓库或标签操作，`pending` 继续下一批，
+  `deferred` 对应待确认条件，`error` 需检查报告。错误不会回写 Index。
+
+**启用顺序（另行授权）**：在 GitHub 配置仅允许 main 的 `dockerhub` Environment。
+仓库变量 `DOCKERHUB_SCOPE` 填已核准的短仓名（逗号分隔，全部明确获准才用 `*`），
+`DOCKERHUB_LIMIT` 控制每阶段批量（0 不限）。手动 `scope` 只能缩小写入范围。
+按步骤配置账号 `taffish` 的 Environment Secrets，核实权限后设仓库变量
+`DOCKERHUB_ENABLED=true` 开放手动写入。各步骤凭据分别传入，同属一个作业。
+
+| 手动阶段 | Secret | 操作 |
+| --- | --- | --- |
+| `prepare` | `DOCKERHUB_ADMIN_TOKEN` | 建仓和管理不可变规则，需要仓库管理权限 |
+| `sync` | `DOCKERHUB_TOKEN` | 读写镜像，先留存旧入口和补齐版本，不切换别名 |
+| `promote` | `DOCKERHUB_TOKEN` | 确认历史标签可拉取、兼容性、下游通知和回退后，再同步并切换至核验通过的推荐版 |
+| `describe` | `DOCKERHUB_DESCRIPTION_TOKEN` | 单独更新短介绍和英文 Overview，依据已同步推荐版，仅在说明有变化时写入 |
+
+首次切换保留 `onboarding` 勾选；日常手动升级取消勾选，允许从已核验的上一正式版转向新推荐版。
+同轮新留存的旧入口留待下轮切换。移除暂缓项前再次核对原入口与迁移条件。
+试点和首次切换完成后，仓库变量 `DOCKERHUB_AUTO=true` 启用主分支 Index 成功后
+及每日 03:41 UTC 的独立对账。`DOCKERHUB_AUTO_PREPARE`、`DOCKERHUB_FOLLOW_LATEST`、
+`DOCKERHUB_AUTO_DESCRIBE` 分别显式设为 `true` 才自动建仓并设锁、跟随推荐版、更新说明。
+关闭写入后检查在途作业；回退优先使用已保存的固定历史标签。别名切换期间保持单一写入方。
+
 ## 本地测试
 
 从本仓库根目录运行。发布延迟告警测试使用 Bash 和 `jq`，模拟 GitHub 响应并固定当前时间，
-无需 GitHub 凭据。完整测试需 Git checkout、SBCL、Ruby 和 Python 3.9 或更高版本。
+无需 GitHub 凭据。完整测试需 Git checkout、SBCL、Ruby 和 Python 3.11 或更高版本。
 最后一条命令只读核对已有分阶段快照。检查更早的存档时可省略 `--require-staged`。
 
 ```sh
 python3 -B tests/test_interface_catalog.py
+python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
+ruby tests/dockerhub-workflow.rb
 ruby tests/catalog-workflow.rb
 bash tests/action-plan.sh
 sbcl --script tests/project.lisp

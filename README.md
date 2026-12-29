@@ -20,6 +20,7 @@ discovery and installation.
 - [Trust Gate](#trust-gate)
 - [Optional Metadata](#optional-metadata)
 - [GitHub Automation](#github-automation)
+- [Docker Hub mirror](#docker-hub-mirror)
 - [Local Test](#local-test)
 - [Configuration](#configuration)
 - [Related Repositories](#related-repositories)
@@ -715,15 +716,87 @@ command still defaults to `index`. It stops before scanning if the destination
 contains a staged report or `gate-state.json`. Use `--output build/local-index`
 for experiments. Ordinary local builds retain old reports and unrelated files.
 
+## Docker Hub mirror
+
+The [separate workflow](.github/workflows/dockerhub.yml) has writes off by default.
+GHCR remains canonical. The mirror consumes one validated main snapshot; it does
+not modify the Index, Apps or original publisher. Preview from the repository root
+with Python 3.11+ and no login:
+
+```sh
+python3 -B scripts/dockerhub.py plan
+python3 -B scripts/dockerhub.py audit --scope fastqc
+```
+
+`plan` is offline. `audit` requires Skopeo and reads public manifests, necessary
+configs, tags and immutability settings. Sizes estimate compressed layers and
+configs across runnable platforms before deduplication, not attestations or actual
+network traffic. Use `--report new-file.json` for snapshot and policy hashes and
+individual outcomes. Rehearse initial adoption and replay in memory using matching
+Index and tag snapshots. Each `repository.tags.json` contains one old repository's
+complete public tag listing (merge paginated `results` first):
+
+```sh
+python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-snapshots
+```
+
+- Mirror every indexed image release by container repository and complete package
+  version, including non-defaults. Check source, version, Index trust and smoke
+  results, license field and platforms. Maintainers approve redistribution; a
+  license field alone is not authorization. In [policy](dockerhub.json), `defer`
+  maps a short repository name or `repository:full-version` to a reason.
+  Flows without images, unmatched repositories and historical tags stay untouched.
+- `origins` pins UTC push times and digests of existing aliases. Preserve the
+  original digest as `legacy-YYYYMMDD` first. Review and pin unknown aliases
+  before adoption. `latest_hold` maps repositories to reasons to keep the old
+  alias while still copying releases. Report unexpected drift, same-tag digest
+  conflicts or incompatible locks instead of overwriting them.
+- Skopeo copies all architectures by digest, preserving digests. Verify the
+  top-level and platform digests. Create public repositories. The
+  [immutable rule](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)
+  protects full versions, legacy backups, old architecture tags and numeric
+  dotted versions, leaving `latest` mutable. Preview matches and read back the
+  setting; leave conflicting policies for review. Read back uncertain writes
+  before retrying. Reconcile from remote state on rerun. The default phase
+  limit is 20 repositories or tag operations. Continue `pending` next batch;
+  review `deferred` conditions and `error` reports. Errors never update the Index.
+
+**Enabling writes (separate approval):** restrict the GitHub `dockerhub` Environment
+to main. Set repository variable `DOCKERHUB_SCOPE` to approved comma-separated
+short names (`*` only after approving all); `DOCKERHUB_LIMIT` sets the per-phase
+limit (0 unlimited). Manual `scope` can only narrow writes. Configure Environment
+Secrets for account `taffish` by phase, verify permissions, then set repository
+variable `DOCKERHUB_ENABLED=true` for manual writes. Secrets are passed to
+separate steps of the same job.
+
+| Manual phase | Secret | Operation |
+| --- | --- | --- |
+| `prepare` | `DOCKERHUB_ADMIN_TOKEN` | Create repositories and manage tag locks; requires repository administration |
+| `sync` | `DOCKERHUB_TOKEN` | Read/write images; preserve originals and backfill releases without moving aliases |
+| `promote` | `DOCKERHUB_TOKEN` | After checking legacy pulls, compatibility, downstream notice and rollback, sync and move eligible aliases to verified recommendations |
+| `describe` | `DOCKERHUB_DESCRIPTION_TOKEN` | Update the short description and English Overview separately from the verified mirrored recommendation, only on content changes |
+
+Keep `onboarding` checked for first cutover. Uncheck for normal manual upgrades
+from a verified previous release. A newly preserved alias must wait until a later
+run. Reconfirm the original and migration conditions before removing a hold.
+After pilot and first cutover, repository variable `DOCKERHUB_AUTO=true` enables
+reconciliation after successful main Index runs and daily at 03:41 UTC. Set
+`DOCKERHUB_AUTO_PREPARE`, `DOCKERHUB_FOLLOW_LATEST` and `DOCKERHUB_AUTO_DESCRIBE`
+individually to `true` to automate repository setup and locks, alias updates and
+description changes. After disabling writes, check in-flight jobs; use fixed
+legacy tags for rollback. Keep a single writer during alias changes.
+
 ## Local Test
 
 Run from the repository root. The publication delay tests use Bash and `jq` with
 simulated GitHub responses and a fixed clock. The full suite requires a Git
-checkout, SBCL, Ruby and Python 3.9+ and runs without GitHub credentials. The
+checkout, SBCL, Ruby and Python 3.11+ and runs without GitHub credentials. The
 last command reads the existing staged snapshot. Omit `--require-staged` for older archives.
 
 ```sh
 python3 -B tests/test_interface_catalog.py
+python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
+ruby tests/dockerhub-workflow.rb
 ruby tests/catalog-workflow.rb
 bash tests/action-plan.sh
 sbcl --script tests/project.lisp

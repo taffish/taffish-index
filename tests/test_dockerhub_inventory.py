@@ -1,0 +1,150 @@
+"""Offline fixtures for immutable Docker Hub release selection and descriptions."""
+import copy
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from dockerhub_inventory import inventory, render, repository
+
+
+OLD, NEW = "1.2-r1", "2.0-rc1-r3"
+AMD, ARM = "linux/amd64", "linux/arm64"
+DIGEST = "sha256:" + "1" * 64
+
+
+def package(name, repo):
+    slug = "taffish/" + repo
+    url = "https://github.com/" + slug
+    versions = {}
+    for key in (OLD, NEW):
+        version, release = key.rsplit("-r", 1)
+        versions[key] = dict(
+            name=name, kind="tool", version=version, release=int(release),
+            version_id=key, tag="v" + key, repository_url=url, repository_slug=slug,
+            source=dict(repository=slug, ref="v" + key, commit="a" * 40),
+            container=dict(image=f"ghcr.io/{slug}:{key}", digest=DIGEST,
+                           image_tag=key, image_tag_matches_version=True,
+                           platforms=[AMD, ARM], platform_digests={
+                               AMD: "sha256:" + "2" * 64, ARM: "sha256:" + "3" * 64}),
+        )
+    return dict(name=name, latest=OLD, repository_url=url, versions=versions)
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.app = package("a_tool", "a-tool")
+        self.doc = dict(schema_version="taffish.index/v1", organization="taffish",
+                        packages={"a_tool": self.app})
+        self.record = self.app["versions"][OLD]
+
+    def test_all_versions_not_latest_only(self):
+        flow = package("flow", "flow")
+        self.doc["packages"]["flow"] = flow
+        for row in flow["versions"].values():
+            row.update(kind="flow", container=None)
+        for latest in (OLD, NEW, None):
+            self.app["latest"] = latest
+            before = copy.deepcopy(self.doc)
+            images, errors = inventory(self.doc)
+            self.assertEqual(images, {"a_tool": self.app["versions"]})
+            self.assertIs(images["a_tool"][OLD], self.record)
+            self.assertEqual(repository(self.record), "a-tool")
+            self.assertEqual(errors, [])
+            self.assertEqual(self.doc, before)
+
+    def test_snapshot_boundary(self):
+        for field, value in (("schema_version", "v2"), ("organization", "other"), ("packages", [])):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                inventory({**self.doc, field: value})
+
+    def test_bad_record_does_not_remove_valid_sibling(self):
+        cases = {
+            "name": "other", "version_id": NEW, "release": True, "tag": "v" + NEW,
+            "kind": "unknown", "version": "1.1", "repository_slug": "taffish/elsewhere",
+            "repository_url": "https://example.org/", "source.repository": "test/a-tool",
+            "source.commit": "main", "source.ref": "main", "container": None,
+            "container.image": f"ghcr.io/taffish/a_tool:{OLD}",
+            "container.image_tag": "latest", "container.image_tag_matches_version": 1,
+            "container.digest": "sha256:" + "g" * 64,
+            "container.platforms": [AMD, AMD], "container.platform_digests": {AMD: DIGEST},
+            "container.platform_digests.linux/amd64": "bad",
+        }
+        for field, value in cases.items():
+            with self.subTest(field=field):
+                doc = copy.deepcopy(self.doc)
+                target = doc["packages"]["a_tool"]["versions"][OLD]
+                *keys, last = field.split(".")
+                for key in keys:
+                    target = target[key]
+                target[last] = value
+                images, errors = inventory(doc)
+                self.assertEqual(list(images["a_tool"]), [NEW])
+                self.assertEqual([(e["name"], e["version"]) for e in errors], [("a_tool", OLD)])
+                self.assertTrue(errors[0]["reason"])
+
+    def test_same_package_cannot_split_across_targets(self):
+        self.app["versions"][NEW] = package("a_tool", "a_tool")["versions"][NEW]
+        images, errors = inventory(self.doc)
+        self.assertEqual(list(images["a_tool"]), [OLD])
+        self.assertEqual(errors[0]["version"], NEW)
+
+    def test_repository_lookup_cannot_point_to_another_package(self):
+        slug = "taffish/a-tool"
+        owner = dict(repository=slug, packages=["other"])
+        self.doc["repositories"] = {slug: owner}
+        images, errors = inventory(self.doc)
+        self.assertEqual(images, {})
+        self.assertEqual({e["version"] for e in errors}, {OLD, NEW})
+        owner["packages"] = ["a_tool"]
+        self.assertEqual(inventory(self.doc)[1], [])
+
+    def test_two_packages_cannot_own_one_target(self):
+        self.doc["packages"]["a-tool"] = package("a-tool", "a-tool")
+        images, errors = inventory(self.doc)
+        self.assertEqual(images, {})
+        self.assertEqual(len(errors), 4)
+
+    def test_platform_set_is_exact(self):
+        container = self.record["container"]
+        for platform in ("unknown/unknown", "unsafe/string/with/slashes", "linux/arm/v7", AMD):
+            container.update(platforms=[platform], platform_digests={platform: DIGEST})
+            self.assertEqual(OLD in inventory(self.doc)[0]["a_tool"], platform in ("linux/arm/v7", AMD))
+
+    def test_recommendation_with_held_latest(self):
+        self.record.update(license="Apache-2.0", meta={"summary": "Example tool."},
+                           upstream=dict(type="github", repository="sample/tool", license="MIT",
+                                         citation="A. Author", doi="10.1/a; 10.1/b", pmid="123; 456"))
+        reason = "Keep the original entry point."
+        short, full = render(self.record, reason)
+        self.assertEqual(short, "Example tool.")
+        for text in ("legacy image", "`latest`", reason, "docker pull taffish/a-tool:" + OLD,
+                     "docker pull taffish/a-tool@" + DIGEST, self.record["container"]["image"],
+                     "https://taffish.github.io/en/apps/a_tool/" + OLD + "/", AMD, ARM,
+                     "https://github.com/taffish/a-tool/tree/" + "a" * 40 + "#readme",
+                     "https://github.com/sample/tool", "TAFFISH package license: Apache-2.0",
+                     "Upstream license: MIT", "A. Author", "10.1/a; 10.1/b", "123; 456"):
+            self.assertIn(text, full)
+        self.assertNotIn(reason, render(self.record)[1])
+
+    def test_missing_metadata_and_untrusted_prose(self):
+        self.record["meta"] = None
+        self.assertIn("TAFFISH", render(self.record)[0])
+        self.assertNotIn("Upstream license", render(self.record)[1])
+        self.record.update(meta={"summary": "Δ\n\t" * 90},
+                           upstream=dict(homepage="javascript:invalid", release_url="https://bad/>",
+                                         citation="<img>\n# New heading\u202e[x](bad)"))
+        short, full = render(self.record)
+        self.assertLessEqual(len(short.encode()), 100)
+        self.assertNotIn("\n", short)
+        for unsafe in ("javascript:", "https://bad", "<img>", "\n# New", "\u202e", "[x](bad)"):
+            self.assertNotIn(unsafe, full)
+        self.record["meta"]["summary"] = "<img>"
+        self.assertNotIn("<img>", render(self.record)[0])
+        self.record["upstream"]["license"] = "x" * 25000
+        with self.assertRaisesRegex(ValueError, "attribution"):
+            render(self.record)
+
+
+if __name__ == "__main__":
+    unittest.main()

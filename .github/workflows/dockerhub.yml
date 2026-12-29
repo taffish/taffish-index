@@ -1,0 +1,137 @@
+name: Reconcile Docker Hub mirror
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: "plan = offline; audit = public metadata; writes use the approved environment scope"
+        options: [plan, audit, prepare, sync, promote, describe]
+        default: plan
+      scope:
+        type: string
+        description: "Short repository names (comma separated). Blank = approved scope for writes, all for preview."
+      onboarding:
+        type: boolean
+        description: "First cutover: accept only the original or desired latest"
+        default: true
+  workflow_run:
+    workflows: ["Build TAFFISH index"]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: "41 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ (inputs.mode == 'plan' || inputs.mode == 'audit') && 'taffish-dockerhub-preview' || 'taffish-dockerhub-mirror' }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'plan' || inputs.mode == 'audit')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - run: python3 -B scripts/check-index-bundle.py index --require-staged
+      - run: python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
+      - if: inputs.mode == 'audit'
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Preview only
+        env:
+          MODE: ${{ inputs.mode }}
+          SCOPE: ${{ inputs.scope || '*' }}
+        run: |
+          export INDEX_COMMIT="$(git rev-parse HEAD)"
+          python3 -B scripts/dockerhub.py "$MODE" --scope "$SCOPE" --report preview.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dockerhub-preview-${{ github.run_attempt }}
+          path: preview.json
+
+  reconcile:
+    if: >-
+      github.repository == 'taffish/taffish-index' && github.ref == 'refs/heads/main' &&
+      vars.DOCKERHUB_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_dispatch' &&
+      contains(fromJSON('["prepare","sync","promote","describe"]'), inputs.mode)) ||
+      (vars.DOCKERHUB_AUTO == 'true' &&
+      (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))))
+    environment: dockerhub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      DOCKERHUB_SCOPE: ${{ vars.DOCKERHUB_SCOPE }}
+      SCOPE: ${{ inputs.scope || vars.DOCKERHUB_SCOPE }}
+      LIMIT: ${{ vars.DOCKERHUB_LIMIT || '20' }}
+    steps:
+      # The Index run may have committed a newer snapshot than its own head_sha.
+      # No code, metadata or artifacts from the triggering run are consumed.
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Verify the checked out snapshot before any credentials are exposed
+        id: verify
+        run: |
+          test -n "$DOCKERHUB_SCOPE"
+          export INDEX_COMMIT="$(git rev-parse HEAD)"
+          echo "INDEX_COMMIT=$INDEX_COMMIT" >> "$GITHUB_ENV"
+          python3 -B scripts/check-index-bundle.py index --require-staged
+          python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
+          python3 -B scripts/dockerhub.py plan --scope "$SCOPE" --report mirror-plan.json
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+      - name: Create missing public repositories and install verified immutable rules
+        id: prepare
+        if: inputs.mode == 'prepare' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_PREPARE == 'true')
+        env:
+          DOCKERHUB_ADMIN_TOKEN: ${{ secrets.DOCKERHUB_ADMIN_TOKEN }}
+        run: |
+          python3 -B scripts/dockerhub.py prepare --apply --scope "$SCOPE" --limit "$LIMIT" --report mirror-prepare.json
+      - name: Reconcile versions and permitted aliases
+        if: >-
+          !cancelled() && steps.verify.outcome == 'success' &&
+          (inputs.mode == 'sync' || inputs.mode == 'promote' || github.event_name != 'workflow_dispatch')
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          FOLLOW: ${{ vars.DOCKERHUB_FOLLOW_LATEST }}
+          FIRST: ${{ inputs.onboarding }}
+          PREPARING: ${{ steps.prepare.outcome }}
+        run: |
+          opts=()
+          if [[ "$PREPARING" == success ]]; then opts+=(--preparing); fi
+          if [[ "$MODE" == promote ]]; then
+            opts+=(--promote)
+            if [[ "$FIRST" == true ]]; then opts+=(--onboarding); fi
+          elif [[ -z "$MODE" && "$FOLLOW" == true ]]; then
+            opts+=(--promote)
+          fi
+          python3 -B scripts/dockerhub.py sync --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-sync.json
+      - name: Reconcile descriptions separately
+        if: >-
+          !cancelled() && steps.verify.outcome == 'success' &&
+          (inputs.mode == 'describe' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'))
+        env:
+          DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          PREPARING: ${{ steps.prepare.outcome }}
+        run: |
+          opts=()
+          if [[ "$PREPARING" == success ]]; then opts+=(--preparing); fi
+          python3 -B scripts/dockerhub.py describe --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-describe.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dockerhub-reconciliation-${{ github.run_attempt }}
+          path: mirror-*.json

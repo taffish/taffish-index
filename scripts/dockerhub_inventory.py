@@ -1,0 +1,167 @@
+"""Read an accepted Index snapshot; never resolve tags or contact a registry."""
+import html
+import re
+import textwrap
+
+
+def _object(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _matches(pattern, value):
+    return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+
+def repository(record: dict) -> str:
+    """Docker Hub short name. An Index package can use '_' for a GitHub '-'."""
+    name, slug = record.get("name"), record.get("repository_slug")
+    if (not _matches(r"[a-z0-9]+(?:(?:_{1,2}|-+)[a-z0-9]+)*", name)
+            or len(name) > 100
+            or slug not in ("taffish/" + name, "taffish/" + name.replace("_", "-"))):
+        raise ValueError("invalid repository identity")
+    return slug.removeprefix("taffish/")
+
+
+def _validate(name, version, record):
+    repo = repository(record)
+    source = _object(record.get("source"))
+    if (record["name"] != name or record.get("kind") not in ("tool", "flow")
+            or record.get("repository_url") != f"https://github.com/taffish/{repo}"
+            or source.get("repository") != record["repository_slug"]
+            or not _matches(r"[0-9a-f]{40}", source.get("commit"))):
+        raise ValueError("inconsistent package or source identity")
+    release = record.get("release")
+    if (not _matches(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}", version)
+            or type(release) is not int or release < 1
+            or not isinstance(record.get("version"), str)
+            or version != f"{record['version']}-r{release}"
+            or record.get("version_id") != version
+            or record.get("tag") != "v" + version or source.get("ref") != "v" + version):
+        raise ValueError("invalid release identity")
+    container = _object(record.get("container"))
+    if (container.get("image") != f"ghcr.io/taffish/{repo}:{version}"
+            or container.get("image_tag") != version
+            or container.get("image_tag_matches_version") is not True):
+        raise ValueError("missing or inconsistent GHCR image or tag")
+    digest = r"sha256:[0-9a-f]{64}"
+    if not _matches(digest, container.get("digest")):
+        raise ValueError("invalid image digest")
+    platforms = container.get("platforms")
+    digests = _object(container.get("platform_digests"))
+    if (not isinstance(platforms, list) or not platforms or len(platforms) != len(digests)
+            or not all(_matches(r"[a-z0-9]+(?:/[a-z0-9][a-z0-9_.-]*){1,2}", p)
+                       and "unknown" not in p.split("/") for p in platforms)
+            or set(platforms) != digests.keys()
+            or not all(_matches(digest, d) for d in digests.values())):
+        raise ValueError("invalid platforms or platform digests")
+    return repo
+
+
+def inventory(doc: dict) -> tuple[dict[str, dict[str, dict]], list[dict]]:
+    """Return every valid image release by Index key, independently of latest."""
+    if (_object(doc).get("schema_version") != "taffish.index/v1"
+            or doc.get("organization") != "taffish" or not isinstance(doc.get("packages"), dict)):
+        raise ValueError("expected a taffish.index/v1 snapshot for taffish")
+    images, errors, owners = {}, [], {}
+    for name, package in doc["packages"].items():
+        versions = _object(_object(package).get("versions"))
+        if not versions:
+            errors.append(dict(name=name, version=None, reason="missing package versions"))
+        for version, record in versions.items():
+            record = _object(record)
+            if record.get("kind") == "flow" and record.get("container") is None:
+                continue
+            try:
+                repo = _validate(name, version, record)
+                if (package.get("name") != name
+                        or package.get("repository_url") != record["repository_url"]):
+                    raise ValueError("inconsistent package repository")
+                if "repositories" in doc:
+                    slug = record["repository_slug"]
+                    owner = _object(_object(doc["repositories"]).get(slug))
+                    if owner.get("repository") != slug or owner.get("packages") != [name]:
+                        raise ValueError("inconsistent repository ownership")
+            except ValueError as exc:
+                errors.append(dict(name=name, version=version, reason=str(exc)))
+                continue
+            images.setdefault(name, {})[version] = record
+            owners.setdefault(repo, set()).add(name)
+    # A shared target would make latest and the repository description ambiguous.
+    for repo, names in owners.items():
+        if len(names) > 1:
+            for name in sorted(names):
+                for version in images.pop(name):
+                    errors.append(dict(name=name, version=version,
+                                       reason=f"multiple packages target taffish/{repo}"))
+    return images, errors
+
+
+def _plain(value):
+    if not isinstance(value, str):
+        return ""
+    clean = "".join(c if c.isprintable() else " " for c in value)
+    return " ".join(clean.split())
+
+
+def _markdown(value):
+    # Metadata is prose, never Markdown, HTML or an executable command.
+    text = html.escape(_plain(value), quote=False)
+    return re.sub(r"([\\`*_\[\]~|#!])", r"\\\1", text)
+
+
+def _upstream_links(upstream):
+    repo = upstream.get("repository")
+    if upstream.get("type") == "github" and _matches(r"[\w.-]+/[\w.-]+", repo):
+        repo = "https://github.com/" + repo
+    urls = (upstream.get("homepage"), repo, upstream.get("url"), upstream.get("release_url"))
+    safe = r"https?://[a-zA-Z0-9.-]+(?:[/?#][a-zA-Z0-9_.~:/?#%&=+-]*)?"
+    return ", ".join(f"<{url}>" for url in dict.fromkeys(u for u in urls if _matches(safe, u)))
+
+
+def render(version_record: dict, hold_reason: str | None = None) -> tuple[str, str]:
+    """Describe one verified Index recommendation, not necessarily Hub's latest."""
+    record = version_record
+    name, version = record.get("name"), record.get("version_id")
+    _validate(name, version, record)
+    meta, upstream = _object(record.get("meta")), _object(record.get("upstream"))
+    title = _plain(upstream.get("name")) or name
+    summary = (_plain(meta.get("summary")) or _plain(meta.get("description"))
+               or f"TAFFISH container image for {title}.")
+    short = textwrap.shorten(summary, width=100, placeholder="...")
+    if short == "..." or any(c in short for c in "<>[]"):
+        short = f"TAFFISH image for {name}"[:100]
+    if len(short.encode()) > 100:
+        short = short.encode()[:97].decode(errors="ignore").rstrip() + "..."
+    c = record["container"]
+    target = record["repository_slug"]
+    readme = f"{record['repository_url']}/tree/{record['source']['commit']}#readme"
+    hub = f"https://taffish.github.io/en/apps/{name}/{version}/"
+    lines = [
+        f"# {_markdown(title)}", "", _markdown(summary), "",
+        f"[TAFFISH Hub]({hub}) · [Release README]({readme})", "",
+        "## Recommended image", "",
+    ]
+    if hold_reason is not None:
+        lines += ["> **Compatibility notice:** `latest` still points to the legacy image. "
+                  + _markdown(hold_reason), ""]
+    lines += [
+        "Use the full version tag or pin the digest for reproducible pulls.", "",
+        "```sh", f"docker pull {target}:{version}", f"docker pull {target}@{c['digest']}", "```", "",
+        f"- Canonical image: `{c['image']}` (GHCR)",
+        "- Platforms: " + ", ".join(f"`{p}`" for p in sorted(c["platforms"])), "",
+        "## Sources, licenses and citation", "",
+        "- TAFFISH package license: " + (_markdown(record.get("license")) or "See release README."),
+    ]
+    links = _upstream_links(upstream)
+    if links:
+        lines.append("- Upstream: " + links)
+    for key, label in (("license", "Upstream license"), ("citation", "Citation"),
+                       ("doi", "DOI"), ("pmid", "PMID")):
+        value = _markdown(upstream.get(key))
+        if value:
+            lines.append(f"- {label}: {value}")
+    lines += ["", "See the release README and upstream notices for component terms and citation guidance."]
+    full = "\n".join(lines)
+    if len(full.encode()) > 25000:
+        raise ValueError("Overview too long; review attribution before publishing")
+    return short, full
