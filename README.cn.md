@@ -663,14 +663,15 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 | `promote` | `DOCKERHUB_TOKEN` | 确认历史标签可拉取、兼容性、下游通知和回退后，再同步并切换至核验通过的推荐版 |
 | `describe` | `DOCKERHUB_ADMIN_TOKEN` | 依据已同步并核验的推荐版更新短介绍和英文 Overview，仅在说明有变化时写入 |
 | `migrate` | 分步骤沿用上述凭据 | 必填明确仓名清单；建仓设锁、补齐版本、首次切换允许的别名、更新说明并公开回读 |
+| `incremental`、`daily`、`full` | 仅选中的仓库按步骤使用上述凭据 | 手动运行下面对应的对账模式，需要三个步骤开关全部开启 |
 
 同一时刻只运行一轮写入。GitHub Actions Matrix 按仓库分组，每仓只交给一路，
 使用相同的 main 提交。仓库变量 `DOCKERHUB_PARALLEL` 控制并行上限（默认 8，范围 1–16），
 每阶段总限额分摊到各路。单路失败不取消其他路。短期限流和网络故障按服务端提示、
-指数退避及随机延迟重试；写入结果不明先查远端。重跑逐版复验 Registry 清单和平台，
+指数退避及随机延迟重试；写入结果不明先查远端。对选中的仓库逐版复验 Registry 清单和平台，
 不重复上传匹配的镜像。失败仓库留待复验，其他仓库独立继续。
 查看 `dockerhub-part-*` 分路报告和 `dockerhub-reconciliation-*` 汇总；
-`migrate` 和开启全部自动步骤的对账需全部仓库公开回读通过，限额不足时续跑。
+`migrate` 和开启全部自动步骤的对账需选中的仓库全部公开回读通过，限额不足时续跑。
 
 Actions 摘要分阶段统计。核对版本、别名和说明的进度，以及待办和错误；
 本批成功仍可能有下一批。手动切换后再运行 `describe`。Overview 建议使用固定版本或摘要，
@@ -688,6 +689,18 @@ Actions 摘要分阶段统计。核对版本、别名和说明的进度，以及
 `DOCKERHUB_AUTO_DESCRIBE` 分别显式设为 `true` 才自动建仓并设锁、跟随推荐版、更新说明。
 关闭写入后检查在途作业；回退优先使用已保存的固定历史标签。别名切换期间保持单一写入方。
 
+三个步骤全部开启后：
+
+- **增量**：Index 成功后，按仓核对版本、摘要、平台、分发资格、推荐版、保护策略和实际渲染的说明。
+  未变化的仓库不请求 Docker，也不启动写入作业。
+- **每日轻检**：03:41 UTC 额外核对未变化仓库的公开元数据。发现差异或无法确认时，该仓进入正常复验。
+- **每周全验**：周日 03:41 UTC 替代当天轻检，复验全部获准仓库。证据缺失或距上次深检满八天也会复验。
+
+计划作业通过 `actions: read` 只读本镜像工作流 main 的已验证回执。汇总产物包含
+`mirror-baseline.json`，跳过的仓库保留原核验时间。失败轮次不签收，后续重查其选中仓库；
+无法确认时复验全部获准范围。手动检查可缩小范围。历史回执不代替写入当轮的核验。
+仅启用部分步骤时沿用原来的范围处理方式。
+
 ## 本地测试
 
 从本仓库根目录运行。发布延迟告警测试使用 Bash 和 `jq`，模拟 GitHub 响应并固定当前时间，
@@ -697,6 +710,7 @@ Actions 摘要分阶段统计。核对版本、别名和说明的进度，以及
 ```sh
 python3 -B tests/test_interface_catalog.py
 python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
+python3 -B tests/dockerhub-simulation.py
 ruby tests/dockerhub-workflow.rb
 ruby tests/catalog-workflow.rb
 bash tests/action-plan.sh

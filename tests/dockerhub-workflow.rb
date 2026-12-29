@@ -15,6 +15,9 @@ raise unless events.fetch("workflow_run") == {
 }
 raise unless events.dig("workflow_dispatch", "inputs", "mode", "default") == "plan"
 raise unless events.dig("workflow_dispatch", "inputs", "pilot", "default") == false
+raise unless events.dig("workflow_dispatch", "inputs", "mode", "options") ==
+  %w[plan audit incremental daily full prepare sync promote describe migrate]
+raise unless events["schedule"].map { |row| row["cron"] }.sort == ["41 3 * * 0", "41 3 * * 1-6"]
 raise unless mirror["permissions"] == { "contents" => "read" }
 raise unless mirror.dig("concurrency", "cancel-in-progress") == false
 preview, partition, writer, collector = mirror["jobs"].values_at("preview", "partition", "reconcile", "collect")
@@ -26,7 +29,12 @@ raise unless writer.dig("env", "SCOPE") == '${{ matrix.scope }}' && writer.dig("
 raise unless collector["needs"] == %w[partition reconcile]
 raise unless collector["steps"][1]["with"] == { "pattern" => "dockerhub-part-*", "path" => "parts" }
 raise unless collector.to_s.include?("dockerhub_matrix.py collect") && partition.to_s.include?("dockerhub_matrix.py plan")
-raise unless writer.to_s.include?("dockerhub_readback.py --scope") && writer.to_s.include?("inputs.mode == 'migrate'")
+raise unless writer.to_s.include?("dockerhub_readback.py --scope")
+raise unless writer["if"] == "needs.partition.outputs.work == 'true'" && collector["steps"][1]["if"] == writer["if"]
+raise unless partition["permissions"] == { "contents" => "read", "actions" => "read" }
+history = partition["steps"].find { |s| s["run"].to_s.include?("dockerhub_history.py") }
+raise unless history["env"] == { "GH_TOKEN" => '${{ github.token }}' } && history["if"].include?("workflow_run")
+raise unless mirror.to_s.scan(/github\.token/).size == 1
 raise if preview.key?("environment") || preview.to_s.match?(/secrets[.\[]|--apply/)
 raise unless writer["environment"] == "dockerhub"
 ["taffish/taffish-index", "refs/heads/main", "vars.DOCKERHUB_ENABLED == 'true'",
@@ -62,6 +70,23 @@ raise if approved?(guard, "promote", "one") || approved?(guard, "prepare", "")
 raise if approved?(guard, "prepare", "*", "*") || approved?(guard, "describe", "one,two", "one,two")
 raise if approved?(guard, "sync", "two") || approved?(guard, "prepare", "one", "one", "schedule")
 raise unless approved?(guard, "promote", "one,two", "*", "workflow_dispatch", "false")
+%w[full incremental daily].each { |mode| raise if approved?(guard, mode, "one") }
+selector = partition["steps"].last["run"].split('case "$MODE" in').last.split("python3 -B").first
+def level(selector, mode, schedule="", enabled="true")
+  env = { "MODE" => mode, "SCHEDULE" => schedule, "DOCKERHUB_AUTO_PREPARE" => "true",
+          "DOCKERHUB_AUTO_DESCRIBE" => "true", "DOCKERHUB_FOLLOW_LATEST" => enabled }
+  out, _, status = Open3.capture3(env, "bash", "-e", stdin_data:
+    'case "$MODE" in' + selector + 'echo "$MODE $CHECK_LEVEL"')
+  status.success? && out.strip
+end
+raise unless level(selector, "auto") == "auto incremental"
+raise unless level(selector, "auto", "41 3 * * 0") == "auto full"
+raise unless level(selector, "auto", "41 3 * * 1-6") == "auto daily"
+raise if level(selector, "auto", "other")
+%w[full incremental daily].each do |mode|
+  raise unless level(selector, mode) == "auto " + mode
+  raise if level(selector, mode, "", "false")
+end
 edits = steps.select { |step| step["run"].to_s.include?("--apply") }
 raise unless edits.size == 3
 preview_step = preview["steps"].find { |s| s["run"].to_s.include?("--report preview.json") }
@@ -71,13 +96,13 @@ end
 management = "secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN']"
 edits.zip(%w[prepare sync describe], %w[ADMIN_TOKEN TOKEN DESCRIPTION_TOKEN]).each do |step, mode, key|
   raise unless steps.index(step) > checks && step["run"].include?("dockerhub.py #{mode} --apply")
+  raise unless step["if"].include?("contains(fromJSON(needs.partition.outputs.plan).phases, '#{mode}')")
   raise unless step["run"].include?('--scope "$SCOPE" --limit "$LIMIT"')
   source = mode == "sync" ? "secrets.DOCKERHUB_TOKEN" : management
   raise "unexpected secret for #{mode}" unless step["env"]["DOCKERHUB_#{key}"] == '${{ ' + source + ' }}'
 end
 describe = edits.last
-raise unless describe["if"].include?("inputs.mode == 'describe'") &&
-  describe["if"].include?("github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'")
+raise unless describe.dig("env", "STANDALONE").include?("inputs.mode == 'describe'")
 raise if describe["run"].match?(/--promote|dockerhub\.py (sync|prepare)/)
 raise unless edits[1]["run"].include?("--after mirror-prepare.json") && edits[2]["run"].include?("--after mirror-sync.json")
 raise unless writer.to_s.scan(/secrets[.\[]/).size == 3

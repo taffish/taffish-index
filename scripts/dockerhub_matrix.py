@@ -6,9 +6,12 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 
 from dockerhub import Mirror, image, legacy_tag, summary
-from dockerhub_inventory import inventory, repository
+from dockerhub_api import Hub
+from dockerhub_delta import build_baseline, select_targets
+from dockerhub_inventory import inventory, render, repository
 
 
 def require(ok, what):
@@ -103,6 +106,11 @@ def verify_slice(plan, part, phase, report, groups, policy, strict):
             if pin:
                 expected[legacy_tag(pin["pushed"])] = pin
             expected["latest"] = pin if name in policy["latest_hold"] else expected[latest]
+            state = "aligned" if expected["latest"]["digest"] == expected[latest]["digest"] else "different"
+            short, full = render(versions[latest], policy["latest_hold"].get(name), latest_state=state)
+            require(data["description_sha256"] == hashlib.sha256(short.encode()).hexdigest()
+                    and data["full_description_sha256"] == hashlib.sha256(full.encode()).hexdigest(),
+                    f"unexpected repository description: {name}")
             require(data["recommendation"] == latest and data["versions"] == len(versions) and
                     all(data["tags"][tag][k] == value[k] for tag, value in expected.items()
                         for k in ("digest", "platforms")), f"invalid readback: {name}")
@@ -202,7 +210,19 @@ def main():
     require(re.fullmatch("[a-f0-9]{40}", env["INDEX_COMMIT"]), "invalid commit")
     if sys.argv[1:] == ["plan"]:
         plan = make_plan(raw, policy, env)
-        data = dict(plan=plan, matrix={"include": plan["matrix"]}, parallel=len(plan["matrix"]))
+        if plan["mode"] == "auto" and "readback" in plan["phases"]:
+            level = env["CHECK_LEVEL"]
+            previous = Path(env["RUNNER_TEMP"]) / "verified-previous.json"
+            baseline = json.loads(previous.read_bytes()) if previous.exists() and level != "full" else None
+            plan = select_targets(raw, policy, plan, baseline, level, Hub() if level == "daily" else None)
+            with open(env["GITHUB_STEP_SUMMARY"], "a") as out:
+                print(f'### Docker Hub: {level}\n'
+                      f'Baseline: {plan["baseline_run"] or "none"} · Approved: {len(plan["targets"])} · '
+                      f'Metadata checks: {plan["observed"]} · Differences or unreadable: {plan["drift"]} · '
+                      f'Reused: {len(plan["carry"])} · Registry checks (repositories): {plan["repositories"]}',
+                      file=out)
+        data = dict(plan=plan, matrix={"include": plan["matrix"]}, parallel=max(1, len(plan["matrix"])),
+                    work=bool(plan["matrix"]))
         with open(env["GITHUB_OUTPUT"], "a") as out:
             print("commit=" + plan["commit"], file=out)
             for name, value in data.items():
@@ -216,10 +236,20 @@ def main():
                 parent=env.get("PARENT_RUN"), result=env["WRITER_RESULT"])
     Path("mirror-matrix.json").write_text(json.dumps(plan, indent=2) + "\n")
     results = collect(plan, raw, policy, Path("parts"), int(env["GITHUB_RUN_ATTEMPT"]))
-    require(env["WRITER_RESULT"] == "success", "not all workers succeeded")
+    if plan["matrix"]:
+        require(env["WRITER_RESULT"] == "success", "not all workers succeeded")
+    else:
+        require("targets" in plan and env["WRITER_RESULT"] == "skipped", "unexpected empty matrix")
+    if "targets" in plan:
+        baseline = build_baseline(plan, results, plan["run"], int(time.time()))
+        Path("mirror-baseline.json").write_text(json.dumps(baseline, sort_keys=True) + "\n")
     with open(env["GITHUB_STEP_SUMMARY"], "a") as out:
+        if not plan["matrix"]:
+            print("No repositories need deep verification. No writer jobs or registry manifest reads.", file=out)
         for phase, report in results.items():
             Path(f"mirror-{phase}.json").write_text(json.dumps(report, indent=2) + "\n")
+            if not plan["matrix"]:
+                continue
             if phase == "readback":
                 print(f'Public readback: {report["repositories"]} repositories / {report["images"]} versions.', file=out)
             else:

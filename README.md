@@ -782,17 +782,18 @@ separate steps of the same job.
 | `promote` | `DOCKERHUB_TOKEN` | After checking legacy pulls, compatibility, downstream notice and rollback, sync and move eligible aliases to verified recommendations |
 | `describe` | `DOCKERHUB_ADMIN_TOKEN` | Update the short description and English Overview from the verified mirrored recommendation, only on content changes |
 | `migrate` | Per-step secrets as above | Explicit list required: prepare, backfill, first cutover of eligible aliases, describe and verify publicly |
+| `incremental`, `daily`, `full` | Per-step secrets above, only for selected repositories | Run the corresponding reconciliation below; requires all three phase switches |
 
 One writer run at a time. GitHub Actions Matrix assigns each repository to
 one worker at a single main commit. Repository variable `DOCKERHUB_PARALLEL`
 caps concurrency (default 8, range 1–16); workers split the phase budget.
 Independent workers finish despite failures. Transient errors use bounded
 backoff with jitter and Retry-After. Check uncertain writes before retrying.
-On rerun verify Registry manifests and platforms even for matching tags;
+For each selected repository verify all Registry manifests and platforms even for matching tags;
 never re-upload matching images. Failed repositories wait for revalidation.
 Inspect `dockerhub-part-*` and the combined `dockerhub-reconciliation-*`
 reports. Migration and fully enabled automatic runs require complete public
-readback; rerun if a budget leaves work outstanding.
+readback of selected repositories; rerun if a budget leaves work outstanding.
 
 The Actions summary reports each phase separately. Check version, alias and
 description counts as well as pending work and errors; a green batch can leave
@@ -815,6 +816,23 @@ individually to `true` to automate repository setup and locks, alias updates and
 description changes. After disabling writes, check in-flight jobs; use fixed
 legacy tags for rollback. Keep a single writer during alias changes.
 
+With all three phases enabled:
+
+- **Incremental** after successful Index builds: compare each repository's versions,
+  digests, platforms, eligibility, recommendation, protection policy and rendered
+  description. Unchanged repositories need no Docker requests or writer jobs.
+- **Daily**, 03:41 UTC: also compare public Hub metadata for unchanged repositories.
+  Differences or inconclusive reads select that repository for normal verification.
+- **Full**, Sundays at 03:41 UTC instead of the light check: verify the entire approved
+  scope. Missing evidence or checks at least eight days old also require verification.
+
+The planner reads only this mirror workflow's verified main receipts using
+`actions: read`. The combined artifact carries `mirror-baseline.json`; skipped
+repositories retain their original verification time. Failed runs never certify
+work: retry their selected repositories, or recheck the scope if uncertain.
+Manual checks can narrow the scope. Earlier receipts never replace current checks
+on a write. With only some phases enabled the original scoped processing applies.
+
 ## Local Test
 
 Run from the repository root. The publication delay tests use Bash and `jq` with
@@ -825,6 +843,7 @@ last command reads the existing staged snapshot. Omit `--require-staged` for old
 ```sh
 python3 -B tests/test_interface_catalog.py
 python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
+python3 -B tests/dockerhub-simulation.py
 ruby tests/dockerhub-workflow.rb
 ruby tests/catalog-workflow.rb
 bash tests/action-plan.sh
