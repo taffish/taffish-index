@@ -778,12 +778,12 @@ separate steps of the same job.
 | `prepare` | `DOCKERHUB_ADMIN_TOKEN` | Create repositories and manage tag locks; requires repository administration |
 | `sync` | `DOCKERHUB_TOKEN` | Read/write images; preserve originals and backfill releases without moving aliases |
 | `promote` | `DOCKERHUB_TOKEN` | After checking legacy pulls, compatibility, downstream notice and rollback, sync and move eligible aliases to verified recommendations |
-| `describe` | `DOCKERHUB_DESCRIPTION_TOKEN` | Update the short description and English Overview separately from the verified mirrored recommendation, only on content changes |
+| `describe` | `DOCKERHUB_ADMIN_TOKEN` | Update the short description and English Overview from the verified mirrored recommendation, only on content changes |
 
-For a single-repository trial, check `pilot` on manual `prepare`, `sync` or `describe`
-and enter the same single repository name as `DOCKERHUB_SCOPE`. This uses only
-`DOCKERHUB_TOKEN`, with no fallback on denial and no `latest` promotion.
-The default remains off with separate credentials as above.
+For one repository, set both `DOCKERHUB_SCOPE` and manual `scope` to its short name.
+Leave `pilot` off for normal operation: `prepare` and `describe` share the admin
+secret; no third secret is needed. Enable `pilot` only to test `prepare`, `sync` or
+`describe` with `DOCKERHUB_TOKEN` alone, without admin fallback or `latest` promotion.
 
 Keep `onboarding` checked for first cutover. Uncheck for normal manual upgrades
 from a verified previous release. A newly preserved alias must wait until a later

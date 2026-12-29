@@ -136,7 +136,7 @@ jobs:
           !cancelled() && steps.verify.outcome == 'success' &&
           (inputs.mode == 'describe' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'))
         env:
-          DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_DESCRIPTION_TOKEN'] }}
+          DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
           PREPARING: ${{ steps.prepare.outcome }}
         run: |
           opts=()

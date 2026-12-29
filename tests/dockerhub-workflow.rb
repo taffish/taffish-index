@@ -18,7 +18,7 @@ raise unless events.dig("workflow_dispatch", "inputs", "pilot", "default") == fa
 raise unless mirror["permissions"] == { "contents" => "read" }
 raise unless mirror.dig("concurrency", "cancel-in-progress") == false
 preview, writer = mirror["jobs"].values_at("preview", "reconcile")
-raise if preview.key?("environment") || preview.to_s.match?(/secrets\.|--apply/)
+raise if preview.key?("environment") || preview.to_s.match?(/secrets[.\[]|--apply/)
 raise unless writer["environment"] == "dockerhub"
 ["taffish/taffish-index", "refs/heads/main", "vars.DOCKERHUB_ENABLED == 'true'",
  "vars.DOCKERHUB_AUTO == 'true'", "workflow_run.conclusion == 'success'",
@@ -53,12 +53,16 @@ raise if approved?(guard, "sync", "two") || approved?(guard, "prepare", "one", "
 raise unless approved?(guard, "promote", "one,two", "*", "workflow_dispatch", "false")
 edits = steps.select { |step| step["run"].to_s.include?("--apply") }
 raise unless edits.size == 3
+management = "secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN']"
 edits.zip(%w[prepare sync describe], %w[ADMIN_TOKEN TOKEN DESCRIPTION_TOKEN]).each do |step, mode, key|
   raise unless steps.index(step) > checks && step["run"].include?("dockerhub.py #{mode} --apply")
   raise unless step["run"].include?('--scope "$SCOPE" --limit "$LIMIT"')
-  source = mode == "sync" ? "secrets.DOCKERHUB_TOKEN" :
-    "secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_#{key}']"
-  raise unless step["env"]["DOCKERHUB_#{key}"] == '${{ ' + source + ' }}'
+  source = mode == "sync" ? "secrets.DOCKERHUB_TOKEN" : management
+  raise "unexpected secret for #{mode}" unless step["env"]["DOCKERHUB_#{key}"] == '${{ ' + source + ' }}'
 end
+describe = edits.last
+raise unless describe["if"].include?("inputs.mode == 'describe'") &&
+  describe["if"].include?("github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'")
+raise if describe["run"].match?(/--promote|dockerhub\.py (sync|prepare)/)
 raise unless writer.to_s.scan(/secrets[.\[]/).size == 3
 puts "Docker Hub workflow: triggers, read-only preview, verification, scoped writes and shell syntax OK"
