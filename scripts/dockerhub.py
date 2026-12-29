@@ -89,6 +89,14 @@ def locked(repo):
     raise ValueError("unknown/conflicting immutable tag policy; review in Docker Hub")
 
 
+def latest_status(live, wanted, held):
+    if not wanted:
+        return "no-recommendation"
+    if live == wanted:
+        return "current"
+    return "held" if held else "stale" if live else "absent"
+
+
 def update_metadata(write, read, confirmed):
     """A lost HTTP response is not evidence the write failed."""
     try:
@@ -251,8 +259,11 @@ class Mirror:
             self.transfer("docker.io", name, "latest", expected, live)
             self.note(name, "latest", "promoted", **expected)
 
-    def describe(self, name, repo, record, held):
-        short, full = render(record, held)
+    def describe(self, name, repo, record, live, held):
+        state = latest_status(live, image(record), held)
+        self.note(name, "latest", state)
+        notice = {"current": "aligned", "absent": "absent"}.get(state, "different")
+        short, full = render(record, held, latest_state=notice)
 
         def matches(data):
             return data.get("description") == short and data.get("full_description") == full
@@ -302,8 +313,7 @@ class Mirror:
             if self.mode == "audit":
                 self.note(name, "@policy", "ready" if repo and protected else "needs-prepare")
                 wanted = image(eligible[latest]) if latest in eligible else None
-                state = ("held" if held else "no-recommendation" if not wanted
-                         else "absent" if not live else "current" if live == wanted else "stale")
+                state = latest_status(live, wanted, held)
                 self.note(name, "latest", state, actual=live, expected=wanted, hold=held)
             elif not repo or not protected:
                 if self.preparing:
@@ -346,7 +356,7 @@ class Mirror:
         elif self.mode == "sync":
             self.alias(name, latest, eligible[latest], live, backup, saved, held)
         else:
-            self.describe(name, repo, eligible[latest], held)
+            self.describe(name, repo, eligible[latest], live, held)
 
     def run(self, doc, scope="*"):
         if self.mode not in (*WRITES, "plan", "audit"):
@@ -371,6 +381,37 @@ class Mirror:
                 "events": self.events}
 
 
+def summary(report):
+    """Phase-local counts only. A skipped check is not a verified result."""
+    mode = report["mode"]
+    if mode == "sync" and report.get("promote"):
+        mode = "promote"
+    counts = Counter(report["counts"])
+    repos, images = report["repositories"], report["images"]
+    lines = [f"### Docker Hub · {mode} · Repositories: {repos}", "",
+             "| Check | This phase |", "| --- | ---: |"]
+    if mode == "plan":
+        lines.append(f"| Versions planned | {counts['planned']}/{images} |")
+    elif mode == "prepare":
+        lines.append(f"| Repositories ready | {counts['ready'] + counts['prepared']}/{repos} |")
+    else:
+        versions = counts["copied"] + counts["same"] + counts["verified"]
+        aligned = counts["current"] + counts["promoted"]
+        lines += [f"| Versions synchronized | {versions}/{images} |",
+                  f"| Latest aligned | {aligned}/{repos} |",
+                  f"| Latest held | {counts['held']} |",
+                  f"| Latest staged / different / absent | {counts['staged'] + counts['stale'] + counts['absent']} |"]
+        if mode == "describe":
+            current = sum(e["tag"] == "@description" and e["status"] in ("updated", "unchanged")
+                          for e in report["events"])
+            lines.append(f"| Descriptions current | {current}/{repos} |")
+        elif mode in ("sync", "promote"):
+            lines.append("| Descriptions current | Not checked (run `describe`) |")
+    lines += [f"| {label} | {counts[key]} |" for label, key in
+              (("Pending", "pending"), ("Missing", "missing"), ("Deferred", "deferred"), ("Errors", "error"))]
+    return "\n".join(lines) + "\n\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("plan", "audit", *WRITES), default="plan", nargs="?")
@@ -382,6 +423,7 @@ def main():
     parser.add_argument("--limit", type=int, default=0, help="max tags or repositories per phase; 0 = unlimited")
     parser.add_argument("--index", type=Path, default=ROOT / "index/index.json")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--summary", type=Path, help="append phase counts to the workflow summary")
     args = parser.parse_args()
     if args.limit < 0 or (args.promote and args.mode != "sync"):
         parser.error("invalid limit or promotion mode")
@@ -414,6 +456,9 @@ def main():
                       commit=os.environ.get("INDEX_COMMIT"), promote=args.promote)
         json.dump(report, stream, indent=2)
         stream.write("\n")
+    if args.summary:
+        with args.summary.open("a", encoding="utf-8") as out:
+            out.write(summary(report))
     if args.report:
         print(json.dumps({key: val for key, val in report.items() if key != "events"}))
     return int(bool(report["counts"].get("error")))

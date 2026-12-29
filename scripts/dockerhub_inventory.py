@@ -121,8 +121,11 @@ def _upstream_links(upstream):
     return ", ".join(f"<{url}>" for url in dict.fromkeys(u for u in urls if _matches(safe, u)))
 
 
-def render(version_record: dict, hold_reason: str | None = None) -> tuple[str, str]:
+def render(version_record: dict, hold_reason: str | None = None, *,
+           latest_state: str | None = None) -> tuple[str, str]:
     """Describe one verified Index recommendation, not necessarily Hub's latest."""
+    if latest_state not in (None, "different", "absent", "aligned"):
+        raise ValueError("invalid latest state")
     record = version_record
     name, version = record.get("name"), record.get("version_id")
     _validate(name, version, record)
@@ -148,11 +151,18 @@ def render(version_record: dict, hold_reason: str | None = None) -> tuple[str, s
         f"[TAFFISH Hub]({hub}) · [Release README]({readme})", "",
         "## Recommended image", "",
     ]
-    if hold_reason is not None:
+    if latest_state in (None, "different") and hold_reason is not None:
         lines += ["> **Compatibility notice:** `latest` still points to the legacy image. "
                   + _markdown(hold_reason), ""]
+    elif latest_state == "different":
+        lines += ["> **Version notice:** `latest` currently points to a different image. "
+                  "Use the explicit version tag or digest below to pull the recommended image.", ""]
+    elif latest_state == "absent":
+        lines += ["> **Version notice:** This repository currently has no `latest` tag.", ""]
     lines += [
-        "Use the full version tag or pin the digest for reproducible pulls.", "",
+        "The `latest` tag may change as new versions are released. For reproducible research "
+        "and long-term consistency, we recommend using an explicit version tag or pinning "
+        "the image by digest.", "",
         "```sh", f"docker pull {target}:{version}", f"docker pull {target}@{c['digest']}", "```", "",
         f"- Canonical image: `{c['image']}` (GHCR)",
         "- Platforms: " + ", ".join(f"`{p}`" for p in sorted(c["platforms"])), "",

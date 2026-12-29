@@ -780,6 +780,12 @@ separate steps of the same job.
 | `promote` | `DOCKERHUB_TOKEN` | After checking legacy pulls, compatibility, downstream notice and rollback, sync and move eligible aliases to verified recommendations |
 | `describe` | `DOCKERHUB_ADMIN_TOKEN` | Update the short description and English Overview from the verified mirrored recommendation, only on content changes |
 
+The Actions summary reports each phase separately. Check version, alias and
+description counts as well as pending work and errors; a green batch can leave
+work for the next run. Run `describe` after a manual cutover. The Overview
+recommends a fixed version or digest and flags a missing or different `latest`,
+including the compatibility reason when held.
+
 For one repository, set both `DOCKERHUB_SCOPE` and manual `scope` to its short name.
 Leave `pilot` off for normal operation: `prepare` and `describe` share the admin
 secret; no third secret is needed. Enable `pilot` only to test `prepare`, `sync` or

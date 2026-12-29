@@ -53,6 +53,10 @@ raise if approved?(guard, "sync", "two") || approved?(guard, "prepare", "one", "
 raise unless approved?(guard, "promote", "one,two", "*", "workflow_dispatch", "false")
 edits = steps.select { |step| step["run"].to_s.include?("--apply") }
 raise unless edits.size == 3
+preview_step = preview["steps"].find { |s| s["run"].to_s.include?("--report preview.json") }
+([preview_step] + edits).each do |step|
+  raise "missing phase summary" unless step.fetch("run").include?('--summary "$GITHUB_STEP_SUMMARY"')
+end
 management = "secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN']"
 edits.zip(%w[prepare sync describe], %w[ADMIN_TOKEN TOKEN DESCRIPTION_TOKEN]).each do |step, mode, key|
   raise unless steps.index(step) > checks && step["run"].include?("dockerhub.py #{mode} --apply")

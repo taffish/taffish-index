@@ -53,7 +53,7 @@ jobs:
           SCOPE: ${{ inputs.scope || '*' }}
         run: |
           export INDEX_COMMIT="$(git rev-parse HEAD)"
-          python3 -B scripts/dockerhub.py "$MODE" --scope "$SCOPE" --report preview.json
+          python3 -B scripts/dockerhub.py "$MODE" --scope "$SCOPE" --report preview.json --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -110,7 +110,7 @@ jobs:
         env:
           DOCKERHUB_ADMIN_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
         run: |
-          python3 -B scripts/dockerhub.py prepare --apply --scope "$SCOPE" --limit "$LIMIT" --report mirror-prepare.json
+          python3 -B scripts/dockerhub.py prepare --apply --scope "$SCOPE" --limit "$LIMIT" --report mirror-prepare.json --summary "$GITHUB_STEP_SUMMARY"
       - name: Reconcile versions and permitted aliases
         if: >-
           !cancelled() && steps.verify.outcome == 'success' &&
@@ -130,7 +130,7 @@ jobs:
           elif [[ -z "$MODE" && "$FOLLOW" == true ]]; then
             opts+=(--promote)
           fi
-          python3 -B scripts/dockerhub.py sync --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-sync.json
+          python3 -B scripts/dockerhub.py sync --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-sync.json --summary "$GITHUB_STEP_SUMMARY"
       - name: Reconcile descriptions separately
         if: >-
           !cancelled() && steps.verify.outcome == 'success' &&
@@ -141,7 +141,7 @@ jobs:
         run: |
           opts=()
           if [[ "$PREPARING" == success ]]; then opts+=(--preparing); fi
-          python3 -B scripts/dockerhub.py describe --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-describe.json
+          python3 -B scripts/dockerhub.py describe --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-describe.json --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

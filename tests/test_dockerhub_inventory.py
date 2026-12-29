@@ -127,6 +127,38 @@ class InventoryTests(unittest.TestCase):
             self.assertIn(text, full)
         self.assertNotIn(reason, render(self.record)[1])
 
+    def test_recommendation_reflects_latest_state(self):
+        advice = ("The `latest` tag may change as new versions are released. For reproducible research "
+                  "and long-term consistency, we recommend using an explicit version tag or pinning "
+                  "the image by digest.")
+        for state, notice in (
+            (None, ""),
+            ("aligned", ""),
+            ("different", "> **Version notice:** `latest` currently points to a different image. "
+                          "Use the explicit version tag or digest below to pull the recommended image."),
+            ("absent", "> **Version notice:** This repository currently has no `latest` tag."),
+        ):
+            with self.subTest(state=state):
+                _, full = render(self.record, latest_state=state)
+                section = full.split("## Recommended image\n\n")[1].split("\n\n```sh")[0]
+                self.assertEqual(section, (notice + "\n\n" if notice else "") + advice)
+                self.assertEqual(full.count(advice), 1)
+                self.assertIn(f"docker pull taffish/a-tool:{OLD}\ndocker pull taffish/a-tool@{DIGEST}", full)
+        with self.assertRaisesRegex(ValueError, "latest state"):
+            render(self.record, latest_state="unknown")
+
+    def test_hold_notice_requires_a_different_or_unspecified_latest(self):
+        reason = "Keep <legacy>\n# entry `point`."
+        held = render(self.record, reason)[1]
+        self.assertEqual(held, render(self.record, reason, latest_state="different")[1])
+        self.assertEqual(held.count("**Compatibility notice:**"), 1)
+        self.assertIn(r"Keep &lt;legacy&gt; \# entry \`point\`.", held)
+        self.assertNotIn("**Version notice:**", held)
+        for state in ("aligned", "absent"):
+            with self.subTest(state=state):
+                self.assertEqual(render(self.record, reason, latest_state=state),
+                                 render(self.record, latest_state=state))
+
     def test_taffish_citation_is_independent_of_upstream_metadata(self):
         paper = "https://doi.org/10.1093/bioinformatics/btag825"
         for upstream in (None, dict(citation="A. Author", doi="10.1/a", pmid="123")):

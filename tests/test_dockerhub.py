@@ -12,7 +12,7 @@ from test_dockerhub_inventory import package, NEW, OLD
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from dockerhub import Mirror, RULE, identity, image, legacy_tag, main
+from dockerhub import Mirror, RULE, identity, image, legacy_tag, main, summary
 from dockerhub_api import Hub
 from dockerhub_inventory import inventory, repository
 
@@ -119,7 +119,8 @@ def rehearse(doc, tags, limit):
         assert identity(saved) == identity(tags[n]["latest"])
     promoted = run("promote", promote=True, onboarding=True)
     assert promoted["same"] == targets and promoted["held"] == len(holds)
-    run("descriptions", "describe")
+    descriptions = run("descriptions", "describe")
+    assert descriptions["held"] == len(holds) and descriptions["current"] == len(names) - len(holds)
     writes = len(world.writes)
     run("repeat-prepare", "prepare")
     run("repeat-sync", promote=True)
@@ -144,6 +145,7 @@ def rehearse(doc, tags, limit):
             assert identity(world.rows[name]["latest"]) == image(records[latest])
         full = world.repos[name]["full_description"]
         assert f"taffish/{name}:{latest}" in full and ("Compatibility notice" in full) == (name in holds)
+        assert "The `latest` tag may change" in full and "Version notice" not in full
     return dict(repositories=len(names), versions=targets, platforms=sum(
         len(image(row)["platforms"]) for rows in groups.values() for row in rows.values()),
         old_repositories=len(tags), old_tags=sum(map(len, tags.values())),
@@ -366,6 +368,48 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(self.world.writes, [("describe", self.name)])
         self.assertEqual(self.rows, before)
         self.assertEqual(self.rows["latest"], self.old)
+
+    def test_notice_tracks_actual_alias_and_preserves_legacy(self):
+        self.run_phase()
+        self.assertEqual(self.run_phase("describe")["stale"], 1)
+        repo = self.world.repos[self.name]
+        before = repo["full_description"]
+        self.assertIn("**Version notice:**", before)
+        self.assertEqual(self.run_phase("describe")["unchanged"], 1)
+        self.world.writes.clear()
+        self.run_phase(promote=True, onboarding=True)
+        self.assertEqual(self.run_phase("describe")["updated"], 1)
+        self.assertEqual(repo["full_description"], re.sub(r"> \*\*Version notice:.*\n\n", "", before))
+        self.assertIn("The `latest` tag may change", repo["full_description"])
+        self.assertEqual(identity(self.rows[self.backup]), identity(self.old))
+        self.run_phase(promote=True, onboarding=True)
+        self.assertEqual(self.run_phase("describe")["unchanged"], 1)
+        self.assertEqual(self.world.writes, [("copy", self.name, "latest"), ("describe", self.name)])
+
+    def test_batch_summary_and_no_alias_notice(self):
+        world = World(self.doc)
+        policy = dict(origins={}, latest_hold={}, defer={})
+        def phase(mode, **opts):
+            return summary(world.run(self.doc, mode, policy=policy, **opts))
+
+        self.assertIn("Repositories ready | 1/1", phase("prepare"))
+        limited = phase("sync", promote=True, limit=1)
+        self.assertIn("Versions synchronized | 1/2", limited)
+        self.assertIn("Latest aligned | 0/1", limited)
+        self.assertIn("Pending | 2", limited)
+        self.assertIn("Descriptions current | Not checked", limited)
+        overview = phase("describe")
+        self.assertIn("Descriptions current | 1/1", overview)
+        self.assertIn("Missing | 1", overview)
+        self.assertIn("Latest staged / different / absent | 1", overview)
+        self.assertIn("no `latest` tag", world.repos[self.name]["full_description"])
+        self.assertIn("Latest aligned | 1/1", phase("sync", promote=True))
+        self.assertIn("Versions synchronized | 2/2", phase("describe"))
+        self.assertNotIn("Version notice", world.repos[self.name]["full_description"])
+        self.app["latest"] = None
+        self.assertIn("Descriptions current | 0/1", phase("describe"))
+        world.rows[self.name][OLD]["digest"] = self.pin["digest"]
+        self.assertIn("Errors | 1", phase("describe"))
 
     def test_overview_only_change_writes_once_without_retagging(self):
         self.run_phase()
