@@ -17,17 +17,28 @@ raise unless events.dig("workflow_dispatch", "inputs", "mode", "default") == "pl
 raise unless events.dig("workflow_dispatch", "inputs", "pilot", "default") == false
 raise unless mirror["permissions"] == { "contents" => "read" }
 raise unless mirror.dig("concurrency", "cancel-in-progress") == false
-preview, writer = mirror["jobs"].values_at("preview", "reconcile")
+preview, partition, writer, collector = mirror["jobs"].values_at("preview", "partition", "reconcile", "collect")
+[partition, collector].each { |job| raise if job.key?("environment") || job.to_s.match?(/secrets[.\[]|--apply/) }
+raise unless writer["needs"] == "partition" && writer.dig("strategy", "fail-fast") == false
+raise unless writer.dig("strategy", "max-parallel") == '${{ fromJSON(needs.partition.outputs.parallel) }}'
+raise unless writer.dig("strategy", "matrix") == '${{ fromJSON(needs.partition.outputs.matrix) }}'
+raise unless writer.dig("env", "SCOPE") == '${{ matrix.scope }}' && writer.dig("env", "LIMIT") == '${{ matrix.limit }}'
+raise unless collector["needs"] == %w[partition reconcile]
+raise unless collector["steps"][1]["with"] == { "pattern" => "dockerhub-part-*", "path" => "parts" }
+raise unless collector.to_s.include?("dockerhub_matrix.py collect") && partition.to_s.include?("dockerhub_matrix.py plan")
+raise unless writer.to_s.include?("dockerhub_readback.py --scope") && writer.to_s.include?("inputs.mode == 'migrate'")
 raise if preview.key?("environment") || preview.to_s.match?(/secrets[.\[]|--apply/)
 raise unless writer["environment"] == "dockerhub"
 ["taffish/taffish-index", "refs/heads/main", "vars.DOCKERHUB_ENABLED == 'true'",
  "vars.DOCKERHUB_AUTO == 'true'", "workflow_run.conclusion == 'success'",
- "head_repository.full_name == github.repository"].each { |gate| raise gate unless writer["if"].include?(gate) }
+ "head_repository.full_name == github.repository"].each { |gate| raise gate unless partition["if"].include?(gate) }
 
-[preview, writer].each do |job|
+[preview, partition, writer, collector].each do |job|
   steps = job["steps"]
-  raise unless steps.first["with"] == { "ref" => "refs/heads/main", "persist-credentials" => false }
-  raise if steps.to_s.match?(/download-artifact|git push|docker login/)
+  ref = [preview, partition].include?(job) ? "refs/heads/main" : '${{ needs.partition.outputs.commit }}'
+  raise unless steps.first["with"] == { "ref" => ref, "persist-credentials" => false }
+  raise if steps.to_s.match?(/git push|docker login/)
+  raise if job != collector && steps.to_s.include?("download-artifact")
   steps.each do |step|
     next unless step["run"]
     raise if step["run"].include?('${{')
@@ -39,7 +50,7 @@ end
 steps = writer["steps"]
 checks = steps.index { |step| step["id"] == "verify" }
 raise unless steps[checks]["run"].include?("check-index-bundle.py index --require-staged")
-guard = steps[checks]["run"].split("export INDEX_COMMIT").first
+guard = partition["steps"].last["run"].split("export INDEX_COMMIT").first
 raise unless guard.include?("$PILOT")
 def approved?(guard, mode, scope, allowed="one", event="workflow_dispatch", pilot="true")
   env = { "MODE" => mode, "PILOT" => pilot, "REQUESTED" => scope,
@@ -68,5 +79,6 @@ describe = edits.last
 raise unless describe["if"].include?("inputs.mode == 'describe'") &&
   describe["if"].include?("github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'")
 raise if describe["run"].match?(/--promote|dockerhub\.py (sync|prepare)/)
+raise unless edits[1]["run"].include?("--after mirror-prepare.json") && edits[2]["run"].include?("--after mirror-sync.json")
 raise unless writer.to_s.scan(/secrets[.\[]/).size == 3
 puts "Docker Hub workflow: triggers, read-only preview, verification, scoped writes and shell syntax OK"

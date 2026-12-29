@@ -779,6 +779,18 @@ separate steps of the same job.
 | `sync` | `DOCKERHUB_TOKEN` | Read/write images; preserve originals and backfill releases without moving aliases |
 | `promote` | `DOCKERHUB_TOKEN` | After checking legacy pulls, compatibility, downstream notice and rollback, sync and move eligible aliases to verified recommendations |
 | `describe` | `DOCKERHUB_ADMIN_TOKEN` | Update the short description and English Overview from the verified mirrored recommendation, only on content changes |
+| `migrate` | Per-step secrets as above | Explicit list required: prepare, backfill, first cutover of eligible aliases, describe and verify publicly |
+
+One writer run at a time. GitHub Actions Matrix assigns each repository to
+one worker at a single main commit. Repository variable `DOCKERHUB_PARALLEL`
+caps concurrency (default 8, range 1–16); workers split the phase budget.
+Independent workers finish despite failures. Transient errors use bounded
+backoff with jitter and Retry-After. Check uncertain writes before retrying.
+On rerun verify Registry manifests and platforms even for matching tags;
+never re-upload matching images. Failed repositories wait for revalidation.
+Inspect `dockerhub-part-*` and the combined `dockerhub-reconciliation-*`
+reports. Migration and fully enabled automatic runs require complete public
+readback; rerun if a budget leaves work outstanding.
 
 The Actions summary reports each phase separately. Check version, alias and
 description counts as well as pending work and errors; a green batch can leave

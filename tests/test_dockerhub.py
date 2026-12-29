@@ -1,7 +1,9 @@
 """In-memory registries: run directly to rehearse a fixed snapshot, or via unittest."""
+from contextlib import nullcontext
 from copy import deepcopy
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -13,8 +15,9 @@ from test_dockerhub_inventory import package, NEW, OLD
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from dockerhub import Mirror, RULE, identity, image, legacy_tag, main, summary
-from dockerhub_api import Hub
+from dockerhub_api import Hub, HubError
 from dockerhub_inventory import inventory, repository
+from dockerhub_registry import RegistryError
 
 POLICY = json.loads((ROOT / "dockerhub.json").read_text())
 
@@ -190,7 +193,8 @@ class Reconciliation(unittest.TestCase):
 
     def test_cli_requires_explicit_approval(self):
         for argv in (["sync"], ["prepare", "--apply"], ["plan", "--apply"], ["audit", "--promote"],
-                     ["sync", "--apply", "--index", "other", "--scope", "*"]):
+                     ["sync", "--apply", "--index", "other", "--scope", "*"],
+                     ["prepare", "--apply", "--scope", "*", "--after", "previous.json"]):
             with patch.object(sys, "argv", ["mirror"] + argv), patch("sys.stderr"), \
                     patch("dockerhub.Hub") as hub, self.assertRaises(SystemExit):
                 main()
@@ -200,6 +204,94 @@ class Reconciliation(unittest.TestCase):
                 patch("sys.stderr"), self.assertRaises(SystemExit):
             main()
         hub.assert_not_called()
+
+    def cli(self, mode, *, after=None, scope="*", reject=False):
+        contents = {ROOT / "index/index.json": self.doc, ROOT / "dockerhub.json": self.policy}
+        argv = ["mirror", mode, "--apply", "--scope", scope]
+        if after is not None:
+            contents[Path("previous.json")] = after
+            argv += ["--after", "previous.json"]
+        env = dict(DOCKERHUB_SCOPE="*", INDEX_COMMIT="a"*40, DOCKERHUB_ADMIN_TOKEN="admin",
+                   DOCKERHUB_TOKEN="mirror", DOCKERHUB_DESCRIPTION_TOKEN="description")
+        with patch.dict("os.environ", env), patch.object(sys, "argv", argv), \
+                patch.object(Path, "read_bytes", lambda p: json.dumps(contents[p]).encode()), \
+                patch("dockerhub.Registry", return_value=nullcontext(self.world)) as registry, \
+                patch("dockerhub.Hub", return_value=self.world) as hub, \
+                patch("sys.stdout", new_callable=io.StringIO) as out:
+            if reject:
+                with self.assertRaisesRegex(ValueError, "preceding report"):
+                    main()
+                hub.assert_not_called()
+                return
+            self.assertEqual(main(), 0)
+            result = json.loads(out.getvalue())
+            if result["counts"] == {"pending": result["repositories"]}:
+                hub.assert_not_called()
+                registry.assert_not_called()
+            return result
+
+    def test_after_rejects_unrelated_phase_snapshot_or_scope_before_login(self):
+        prepare = self.cli("prepare")
+        for field, value in (("mode", "sync"), ("commit", None), ("commit", "b"*40),
+                             ("index_sha256", "a"*64), ("policy_sha256", "b"*64),
+                             ("scope", ["other"]), ("repositories", 2)):
+            with self.subTest(field=field):
+                self.cli("sync", after={**prepare, field: value}, reject=True)
+        self.assertFalse(self.world.writes)
+
+    def test_after_blocks_only_incomplete_repository_without_reading_it(self):
+        self.add_second_repository()
+        prepare = self.cli("prepare")
+        self.world.writes.clear()
+        for status in ("pending", "error", None):
+            previous = deepcopy(prepare)
+            if status:
+                previous["events"][0]["status"] = status
+            else:
+                previous["events"].pop(0)
+            with self.subTest(status=status), patch.object(self.world, "repo", wraps=self.world.repo) as read:
+                sync = self.cli("sync", after=previous, scope="second,fixture")
+                self.assertEqual(sync["counts"]["pending"], 1)
+                self.assertEqual(sync["events"][0]["repository"], self.name)
+                read.assert_called_once_with("second")
+                self.assertTrue(all(op[1] == "second" for op in self.world.writes))
+        describe = self.cli("describe", after=sync)
+        self.assertEqual(describe["counts"], {"pending": 1, "same": 2, "absent": 1, "updated": 1})
+        self.assertEqual(self.world.writes[-1], ("describe", "second"))
+
+    def test_after_requires_complete_unique_registry_evidence(self):
+        sync = self.cli("sync", after=self.cli("prepare"))
+        self.world.writes.clear()
+        for tag in (self.backup, NEW, OLD, "latest"):
+            row, = [e for e in sync["events"] if e["tag"] == tag]
+            cases = [[e for e in sync["events"] if e != row], [*sync["events"], row]]
+            if tag != "latest":
+                cases += [[dict(e, **fault) if e == row else e for e in sync["events"]]
+                          for fault in (dict(registry_verified=False), dict(platforms={}), dict(digest="bad"))]
+            for events in cases:
+                with self.subTest(tag=tag), patch.object(self.world, "repo") as read:
+                    result = self.cli("describe", after=dict(sync, events=events))
+                    self.assertEqual(result["counts"], {"pending": 1})
+                    read.assert_not_called()
+        self.assertFalse(self.world.writes)
+        self.assertEqual(self.cli("describe", after=sync)["counts"]["updated"], 1)
+
+    def test_after_accepts_held_current_and_deferred_sibling(self):
+        self.policy["latest_hold"][self.name] = "Compatibility"
+        self.policy["defer"][f"{self.name}:{OLD}"] = "Under review"
+        for state in ("held", "current"):
+            sync = self.cli("sync", after=self.cli("prepare"))
+            self.assertEqual(sync["counts"][state], 1)
+            self.assertEqual(self.cli("describe", after=sync)["counts"]["updated"], 1)
+            if state == "held":
+                self.policy["latest_hold"].clear()
+                self.run_phase(promote=True)
+
+    def add_second_repository(self):
+        extra = self.doc["packages"]["second"] = package("second", "second")
+        for record in extra["versions"].values():
+            record.update(license="MIT", smoke={"status": "passed"}, trust={"status": "passed"})
+        self.world = World(self.doc, {self.name: {"latest": self.old}})
 
     def test_auto_prepare_partial_and_failure_isolation(self):
         for name in ("extra", "third"):
@@ -311,6 +403,77 @@ class Reconciliation(unittest.TestCase):
         self.world.store[location] = missing
         self.assertEqual(self.run_phase()["copied"], 1)
 
+    def test_failed_copy_verification_must_pass_on_replay(self):
+        inspect = self.world.inspect
+        location = ("docker.io", self.name, self.recommendation["digest"])
+
+        def unavailable(origin, name, digest, platforms):
+            if (origin, name, digest) == location:
+                raise RegistryError("inspect", status=429, retry_after=9)
+            return inspect(origin, name, digest, platforms)
+
+        with patch.object(self.world, "inspect", unavailable):
+            self.run_phase(promote=True, error=True)
+            self.assertEqual(identity(self.rows[NEW]), self.recommendation)
+            self.world.writes.clear()
+            retry = self.world.run(self.doc, policy=self.policy, promote=True)
+            failed, = [row for row in retry["events"] if row["status"] == "error"]
+            self.assertEqual((failed["tag"], failed["kind"], failed["http_status"],
+                              failed["retryable"], failed["retry_after"]),
+                             (NEW, "rate-limit", 429, True, 9))
+            self.assertEqual(retry["counts"]["same"], 1)
+            self.assertEqual(self.world.writes, [])
+        self.assertEqual(self.run_phase(promote=True)["promoted"], 1)
+        self.assertEqual(self.world.writes, [("copy", self.name, "latest")])
+
+    def test_success_cache_scoped_to_this_run_and_exact_platforms(self):
+        mirror = Mirror(self.policy, "sync", self.world, self.world, promote=True)
+        for state in ("staged", "promoted", "current"):
+            with patch.object(self.world, "inspect", wraps=self.world.inspect) as inspect:
+                result = mirror.run(self.doc)
+            self.assertEqual(result["counts"][state], 1)
+            checks = [c for c in inspect.call_args_list if c.args[0] == "docker.io"]
+            self.assertEqual(len(checks), 3)  # Only two releases and the original.
+            self.assertEqual([row["registry_verified"] for row in result["events"]
+                              if row["status"] != "staged"], [True] * (3 + (state != "staged")))
+        self.app["versions"][OLD]["container"]["digest"] = self.recommendation["digest"]
+        self.rows[OLD]["digest"] = self.recommendation["digest"]
+        self.rows[OLD]["images"][0]["digest"] = self.pin["digest"]
+        self.app["versions"][OLD]["container"]["platform_digests"]["linux/amd64"] = self.pin["digest"]
+        self.assertEqual(mirror.run(self.doc)["counts"]["error"], 1)
+
+    def test_broken_nondefault_platform_stops_only_its_own_alias(self):
+        self.add_second_repository()
+        self.run_phase("prepare")
+        self.run_phase()
+        self.world.writes.clear()
+        key = ("docker.io", self.name, self.world.rows[self.name][OLD]["digest"])
+        broken = deepcopy(self.world.store[key])
+        del broken["platforms"]["linux/arm64"]
+        self.world.store[key] = broken
+        counts = self.run_phase(promote=True, error=True)
+        self.assertEqual(counts["error"], 1)
+        self.assertEqual(self.world.writes, [("copy", "second", "latest")])
+
+    def test_invalid_inventory_sibling_blocks_promotion(self):
+        self.run_phase()
+        self.app["versions"][OLD]["container"]["digest"] = None
+        self.world.writes.clear()
+        self.run_phase(promote=True, error=True)
+        self.assertFalse(self.world.writes)
+
+    def test_legacy_and_held_must_have_readable_content(self):
+        self.policy["latest_hold"][self.name] = "Keep original"
+        result = self.world.run(self.doc, policy=self.policy, promote=True)
+        held, = [row for row in result["events"] if row["status"] == "held"]
+        self.assertTrue(held["registry_verified"])
+        self.world.store.pop(("docker.io", self.name, self.pin["digest"]))
+        self.world.writes.clear()
+        self.assertNotIn("held", self.run_phase(promote=True, error=True))
+        self.policy["latest_hold"].clear()
+        self.assertNotIn("retained", self.run_phase(promote=True, error=True))
+        self.assertFalse(self.world.writes)
+
     def test_no_recommendation_or_deferred(self):
         self.app["latest"] = None
         self.assertEqual(self.run_phase(promote=True)["copied"], len(self.app["versions"]))
@@ -345,7 +508,7 @@ class Reconciliation(unittest.TestCase):
         def uncertain(origin, name, digest, key):
             calls.append(key)
             if len(calls) == 1:
-                raise RuntimeError("offline")
+                raise RegistryError("offline", kind="transport")
             copy(origin, name, digest, key)
             raise RuntimeError("response lost")
 
@@ -353,6 +516,79 @@ class Reconciliation(unittest.TestCase):
             self.run_phase()
         self.assertEqual(calls.count(self.backup), 2)
         self.assertEqual(calls.count(self.latest), 1)
+
+    def test_transient_write_waits_and_checks_target_again_before_retry(self):
+        # The first copy becomes visible during backoff, after stale API reads.
+        original = self.world.copy
+
+        def wait(seconds):
+            if seconds == 17:
+                original("docker.io", self.name, self.pin["digest"], self.backup)
+
+        failure = RegistryError("copy", status=429, retry_after=15)
+        with patch("dockerhub.time.sleep", wait), patch("dockerhub.retry_delay", return_value=17) as delay, \
+                patch.object(self.world, "copy", side_effect=failure) as copy:
+            self.assertEqual(self.run_phase(limit=1)["preserved"], 1)
+            self.assertEqual(copy.call_count, 1)
+            delay.assert_called_once_with(0, 15)
+
+    def test_unclassified_or_permanent_failures_never_replayed(self):
+        for exc in (RuntimeError("unknown"), RegistryError("copy", status=403),
+                    RegistryError("copy", status=429, retry_after=180)):
+            with self.subTest(exc=exc), patch("dockerhub.time.sleep"), \
+                    patch.object(self.world, "copy", side_effect=exc) as copy:
+                self.run_phase(error=True)
+                self.assertEqual(copy.call_count, 1)
+
+    def test_transient_copy_retries_are_bounded_and_retain_category(self):
+        failure = RegistryError("copy", status=503)
+        with patch("dockerhub.time.sleep"), patch.object(self.world, "copy", side_effect=failure) as copy:
+            report = self.world.run(self.doc, policy=self.policy)
+            self.assertEqual(copy.call_count, 3)
+            self.assertEqual(report["events"][-1]["kind"], "server")
+            self.assertEqual(report["events"][-1]["http_status"], 503)
+
+    def test_changed_or_unreadable_target_after_timeout_stops_replay(self):
+        def changed(*unused):
+            self.rows[self.backup] = tag(self.backup, **self.recommendation)
+            raise RegistryError("copy", kind="timeout")
+
+        with patch("dockerhub.time.sleep"), patch.object(self.world, "copy", side_effect=changed) as copy:
+            self.run_phase(error=True)
+            self.assertEqual(copy.call_count, 1)
+        del self.rows[self.backup]
+        with patch.object(self.world, "tag", side_effect=[self.old, None, HubError("read", status=503)]), \
+                patch.object(self.world, "copy", side_effect=RegistryError("copy", kind="timeout")) as copy:
+            result = self.world.run(self.doc, policy=self.policy)
+            self.assertEqual(result["events"][-1]["http_status"], 503)
+            self.assertEqual(copy.call_count, 1)
+
+    def test_metadata_retries_only_when_unchanged_and_unconfirmed(self):
+        self.run_phase()
+        describe = self.world.describe
+        attempts = []
+
+        def uncertain(*args):
+            attempts.append(args)
+            if len(attempts) == 1:
+                raise HubError("description", status=429, retry_after=8)
+            describe(*args)
+            raise HubError("description", kind="timeout")
+
+        with patch("dockerhub.time.sleep"), patch("dockerhub.retry_delay", return_value=8) as delay, \
+                patch.object(self.world, "describe", uncertain):
+            self.assertEqual(self.run_phase("describe")["updated"], 1)
+            self.assertEqual(len(attempts), 2)
+            delay.assert_called_once_with(0, 8)
+
+        def conflict(*args):
+            self.world.repos[self.name]["description"] = "Independent change"
+            raise HubError("description", status=503)
+
+        self.app["versions"][NEW]["meta"] = {"summary": "A revision"}
+        with patch.object(self.world, "describe", side_effect=conflict) as write:
+            self.run_phase("describe", error=True)
+            self.assertEqual(write.call_count, 1)
 
     def test_stale_count_replay_does_not_recopy_or_move_tags(self):
         self.run_phase()

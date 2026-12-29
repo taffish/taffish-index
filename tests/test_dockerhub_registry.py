@@ -6,11 +6,12 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
+import traceback
 import unittest
 from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from dockerhub_registry import Registry
+from dockerhub_registry import Registry, RegistryError
 
 
 def data(doc):
@@ -55,6 +56,7 @@ class TestRegistry(unittest.TestCase):
     def setUp(self):
         self.run_cmd = self.enterContext(patch("dockerhub_registry.subprocess.run"))
         self.pause = self.enterContext(patch("dockerhub_registry.time.sleep"))
+        self.jitter = self.enterContext(patch("dockerhub_registry.random.uniform", return_value=0))
 
     def test_raw_list_checks_every_platform_without_layers_or_proof(self):
         self.run_cmd.side_effect = [ok(LIST), ok(FIRST), ok(SECOND)]
@@ -151,7 +153,7 @@ class TestRegistry(unittest.TestCase):
         self.pause.assert_not_called()
 
     def test_transient_read_retries_and_exhaustion(self):
-        fail = subprocess.CompletedProcess([], 1, stderr=TOKEN.encode())
+        fail = subprocess.CompletedProcess([], 1, stderr=b"connection reset by peer " + TOKEN.encode())
         self.run_cmd.side_effect = [fail, subprocess.TimeoutExpired([], 1), ok(FIRST), ok(CFG)]
         with Registry() as registry:
             registry.inspect("ghcr.io", "demo", digest(FIRST), {"linux/amd64": digest(FIRST)})
@@ -162,6 +164,50 @@ class TestRegistry(unittest.TestCase):
                 registry.inspect("ghcr.io", "demo", digest(LIST), PINS)
             self.assertNotIn(TOKEN, str(error.exception))
             self.assertEqual(self.run_cmd.call_count, 3)
+
+    def test_registry_rate_limit_backoff_and_config_phase(self):
+        self.jitter.side_effect = lambda low, high: high
+        busy = subprocess.CompletedProcess([], 1, stderr=b"StatusCode: 429; Retry-After: 8")
+        limited = subprocess.CompletedProcess([], 1, stderr=b"toomanyrequests: rate limit")
+        self.run_cmd.side_effect = [ok(FIRST), busy, limited, limited]
+        with Registry(TOKEN) as registry, self.assertRaises(RegistryError) as caught:
+            registry.inspect("docker.io", "demo", digest(FIRST), {"linux/amd64": digest(FIRST)})
+        self.assertEqual(self.pause.call_args_list, [call(12), call(3)])
+        self.assertEqual(self.run_cmd.call_count, 4)  # The successful manifest was not fetched again.
+        self.assertIn("phase=config", str(caught.exception))
+        self.assertEqual(caught.exception.kind, "rate-limit")
+        self.assertTrue(caught.exception.retryable)
+
+    def test_pull_quota_defers_remaining_shard_instead_of_retrying(self):
+        self.run_cmd.return_value = subprocess.CompletedProcess([], 1,
+            stderr=b"HTTP 429: You have reached your unauthenticated pull rate limit")
+        with Registry() as registry:
+            for name in ("first", "second"):
+                with self.assertRaises(RegistryError) as caught:
+                    registry.public_tags(name)
+                self.assertEqual(caught.exception.kind, "pull-quota")
+                self.assertFalse(caught.exception.retryable)
+        self.run_cmd.assert_called_once()
+        self.pause.assert_not_called()
+
+    def test_permanent_unknown_and_long_wait_failures_stop_immediately(self):
+        for message, kind in [
+            (b"unauthorized: authentication required", "unauthorized"),
+            (b"unexpected HTTP status: 403 Forbidden", "denied"),
+            (b"manifest unknown", "not-found"),
+            (b"HTTP/1.1 429 Too Many Requests\nRetry-After: 3600", "rate-limit"),
+            (b"error parsing HTTP 503 response body; Retry-After: junk", "server"),
+            (b"unknown error \xff", "unknown"),
+        ]:
+            with self.subTest(message=message):
+                self.run_cmd.reset_mock()
+                self.run_cmd.return_value = subprocess.CompletedProcess([], 1, stderr=message)
+                with Registry() as registry, self.assertRaises(RegistryError) as caught:
+                    registry.public_tags("demo")
+                self.assertEqual(caught.exception.kind, kind)
+                self.assertFalse(caught.exception.retryable)
+                self.run_cmd.assert_called_once()
+                self.pause.assert_not_called()
 
     def test_copy_uses_private_authfile_and_preserves_entire_index(self):
         self.run_cmd.return_value = ok()
@@ -183,7 +229,7 @@ class TestRegistry(unittest.TestCase):
                 self.assertEqual("--src-no-creds" in cmd, origin == "ghcr.io")
                 self.assertEqual(cmd[cmd.index("--retry-times") + 1], "0")
                 self.assertGreater(kwargs["timeout"], 0)
-                self.assertEqual(kwargs["stderr"], subprocess.DEVNULL)
+                self.assertEqual(kwargs["stderr"], subprocess.PIPE)
                 self.assertNotIn("REGISTRY_AUTH_FILE", kwargs["env"])
                 self.assertEqual(kwargs["env"]["DOCKER_CONFIG"], str(auth.parent))
                 for secret in (TOKEN, value):
@@ -203,6 +249,43 @@ class TestRegistry(unittest.TestCase):
             self.pause.assert_not_called()
             cmd = self.run_cmd.call_args.args[0]
             self.assertFalse(Path(cmd[cmd.index("--authfile") + 1]).exists())
+
+    def test_copy_reports_only_trusted_references_and_allowlisted_signals(self):
+        for phase, message, status, kind in [
+            ("source", "reading manifest: HTTP 429 Too Many Requests", 429, "rate-limit"),
+            ("destination", "writing manifest: Status Code: 503", 503, "server"),
+            ("destination", "trying to reuse blob at destination: denied", None, "denied"),
+        ]:
+            self.run_cmd.reset_mock()
+            raw = (f"https://private.example/path?signature={TOKEN}\nAuthorization: Bearer {TOKEN}\n"
+                   f"{message}\nRetry-After: 15").encode()
+            self.run_cmd.return_value = subprocess.CompletedProcess([], 1, stderr=raw)
+            with Registry(TOKEN) as registry, self.assertRaises(RegistryError) as caught:
+                registry.copy("ghcr.io", "demo", digest(LIST), "latest")
+            error = caught.exception
+            diagnostic = "".join(traceback.format_exception(error))
+            for secret in (TOKEN, "private.example", "signature=", "Bearer"):
+                self.assertNotIn(secret, diagnostic)
+            self.assertIn("source=docker://ghcr.io/taffish/demo@", str(error))
+            self.assertIn("target=docker://docker.io/taffish/demo:latest", str(error))
+            self.assertIn("phase=" + phase, str(error))
+            self.assertEqual((error.status, error.kind, error.retry_after), (status, kind, 15))
+            self.assertEqual(error.retryable, status in (429, 503))
+            self.run_cmd.assert_called_once()
+            self.pause.assert_not_called()
+
+    def test_timeout_also_respects_long_registry_retry_after(self):
+        raw = f"unexpected status from HEAD request to https://example.org/?token={TOKEN}: ".encode()
+        raw += b"429 Too Many Requests\nRetry-After: 7200\n"
+        self.run_cmd.side_effect = subprocess.TimeoutExpired([TOKEN], 60, stderr=raw)
+        with Registry() as registry, self.assertRaises(RegistryError) as caught:
+            registry.public_tags("demo")
+        error = caught.exception
+        self.assertEqual((error.status, error.kind, error.retry_after), (429, "rate-limit", 7200))
+        self.assertFalse(error.retryable)
+        self.assertNotIn(TOKEN, "".join(traceback.format_exception(error)))
+        self.run_cmd.assert_called_once()
+        self.pause.assert_not_called()
 
     def test_reject_unscoped_references_and_anonymous_writes(self):
         with Registry() as registry, self.assertRaises(RuntimeError):

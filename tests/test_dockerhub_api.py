@@ -2,11 +2,12 @@
 from io import BytesIO
 import json
 from pathlib import Path
+from ssl import SSLCertVerificationError
 import sys
 import traceback
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from dockerhub_api import Hub, HubError
@@ -37,6 +38,7 @@ class DockerHubAPI(unittest.TestCase):
         self.build = self.enterContext(patch("dockerhub_api.build_opener"))
         self.send = self.build.return_value.open
         self.pause = self.enterContext(patch("dockerhub_api.time.sleep"))
+        self.jitter = self.enterContext(patch("dockerhub_registry.random.uniform", return_value=0))
 
     def replies(self, *objects):
         self.send.reset_mock()
@@ -160,6 +162,41 @@ class DockerHubAPI(unittest.TestCase):
                 Hub(token="secret").create("demo")
             self.assertEqual(self.send.call_count, 2)
 
+    @patch("dockerhub_registry.time.time", return_value=1700000000)
+    def test_retry_after_date_and_jitter_are_bounded(self, now):
+        self.jitter.side_effect = lambda low, high: high
+        self.replies(error(429, **{"Retry-After": "Tue, 14 Nov 2023 22:13:30 GMT"}),
+                     error(503, **{"Retry-After": "60"}), INFO)
+        self.assertEqual(Hub().repo("demo"), INFO)
+        self.assertEqual([c.args for c in self.pause.call_args_list], [(15,), (60,)])
+        self.pause.reset_mock()
+        for value in ("61", "Tue, 14 Nov 2023 22:15:00 GMT", "secret", "9" * 5000):
+            self.replies(error(429, **{"Retry-After": value}))
+            with self.assertRaises(HubError) as caught:
+                Hub().repo("demo")
+            self.assertFalse(caught.exception.retryable)
+            self.assertNotIn(value, str(caught.exception))
+            self.send.assert_called_once()
+        self.pause.assert_not_called()
+
+    def test_uncertain_writes_expose_retry_policy_without_replay(self):
+        for failure, kind, retryable, delay in [
+            (error(429, **{"Retry-After": "9"}), "rate-limit", True, 9),
+            (error(503), "server", True, 0), (TimeoutError("secret"), "timeout", True, 0),
+            (URLError(SSLCertVerificationError("secret")), "tls", False, 0),
+            (URLError(TimeoutError("secret")), "timeout", True, 0),
+            (error(403), "denied", False, 0), (error(409), "conflict", False, 0),
+            (error(429, **{"Retry-After": "600"}), "rate-limit", False, 600),
+        ]:
+            self.replies(LOGIN, failure)
+            with self.assertRaises(HubError) as caught:
+                Hub(token="secret").describe("demo", "secret", "secret")
+            exc = caught.exception
+            self.assertEqual((exc.kind, exc.retryable, exc.retry_after), (kind, retryable, delay))
+            self.assertNotIn("secret", "".join(traceback.format_exception(exc)))
+            self.assertEqual(self.send.call_count, 2)
+            self.pause.assert_not_called()
+
     def test_no_error_body_or_secret_in_diagnostics(self):
         for failure in [error(401), error(403), error(404), error(302),
                         {"access_token": "secret\nbad"}, b"secret", {}, []]:
@@ -184,6 +221,10 @@ class DockerHubAPI(unittest.TestCase):
         with self.assertRaisesRegex(HubError, "HTTP 401"):
             Hub(token="secret").lock("demo", RULE)
         self.assertEqual(self.send.call_count, 4)
+        self.replies(LOGIN, error(401), error(403))
+        with self.assertRaisesRegex(HubError, "HTTP 403") as caught:
+            Hub(token="secret").lock("demo", RULE)
+        self.assertNotIn("secret", "".join(traceback.format_exception(caught.exception)))
 
     def test_invalid_inputs_and_responses_fail_closed(self):
         self.replies(LOGIN)

@@ -3,11 +3,12 @@ from http.client import HTTPException
 import json
 import logging
 import re
+from ssl import SSLCertVerificationError
 import time
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from dockerhub_registry import Registry
+from dockerhub_registry import Registry, TransportError, retry_delay, retry_seconds
 
 
 API = "https://hub.docker.com/v2"
@@ -16,7 +17,7 @@ MAX_RESPONSE = 16 * 1024**2
 PAGE_SIZE = 100
 
 
-class HubError(RuntimeError):
+class HubError(TransportError):
     """Never include response bodies, credentials or raw transport errors."""
 
 
@@ -68,7 +69,6 @@ class Hub:
         # Replay uncertain outcomes only for reads, token exchange and previews.
         for attempt in range(3):
             request = Request(API + path, data=data, headers=headers, method=method)
-            delay = 2**attempt
             try:
                 with self._client.open(request, timeout=30) as response:
                     if write:
@@ -86,26 +86,27 @@ class Hub:
                 exc.close()
                 if missing and exc.code == 404:
                     return None
-                # Long runs may outlive a bearer. A 401 explicitly rejected the request.
-                if exc.code == 401 and attempt == 0 and request.has_header("Authorization"):
-                    self._authenticate()
-                    headers["Authorization"] = "Bearer " + self._bearer
-                    continue
-                error = f"{label}: HTTP {exc.code}"
-                if exc.code not in (408, 429, 500, 502, 503, 504):
-                    raise HubError(error) from None
-                retry = (exc.headers or {}).get("Retry-After")
-                if retry:
-                    if not re.fullmatch(r"[0-9]{1,2}", retry) or int(retry) > 60:
-                        raise HubError(error) from None
-                    delay = max(delay, int(retry))
-            except (HTTPException, OSError):
-                error = f"{label}: transport error"
+                retry = retry_seconds((exc.headers or {}).get("Retry-After"))
+                error = HubError(label, status=exc.code, retry_after=retry)
+            except (HTTPException, OSError) as exc:
+                reason = getattr(exc, "reason", exc)  # urllib wraps some socket errors.
+                if isinstance(reason, SSLCertVerificationError):
+                    error = HubError(label, kind="tls")
+                elif isinstance(reason, TimeoutError):
+                    error = HubError(label, kind="timeout")
+                else:
+                    error = HubError(f"{label}: transport error", kind="transport")
             except (ValueError, RecursionError):
                 raise HubError(f"{label}: malformed response") from None
-            if write or attempt == 2:
-                raise HubError(error)
-            time.sleep(delay)
+            # A 401 explicitly rejected the request. Refresh outside the handler to avoid
+            # chaining the raw HTTP exception if authentication also fails.
+            if error.status == 401 and attempt == 0 and request.has_header("Authorization"):
+                self._authenticate()
+                headers["Authorization"] = "Bearer " + self._bearer
+                continue
+            if write or not error.retryable or attempt == 2:
+                raise error
+            time.sleep(retry_delay(attempt, error.retry_after))
 
     def repo(self, name):
         result = self._request("GET", repository(name), missing=True)

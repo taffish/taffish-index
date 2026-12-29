@@ -13,7 +13,7 @@ import time
 
 from dockerhub_api import Hub
 from dockerhub_inventory import inventory, render, repository
-from dockerhub_registry import Registry
+from dockerhub_registry import Registry, TransportError, retry_delay
 
 ROOT = Path(__file__).resolve().parents[1]
 # Docker Hub uses RE2. Leave latest mutable; never disable or edit an existing lock.
@@ -97,21 +97,116 @@ def latest_status(live, wanted, held):
     return "held" if held else "stale" if live else "absent"
 
 
-def update_metadata(write, read, confirmed):
-    """A lost HTTP response is not evidence the write failed."""
-    try:
-        write()
-    except RuntimeError as exc:
-        failure = str(exc)
-    else:
-        failure = "metadata readback mismatch"
-    for delay in (0, 2, 4):
-        if delay:
-            time.sleep(delay)
-        actual = read()
-        if actual is not None and confirmed(actual):
-            return actual
-    raise RuntimeError(failure)
+def metadata_state(repo):
+    """Ignore volatile pull counters and timestamps when guarding metadata writes."""
+    if repo is not None:
+        keys = ("is_private", "immutable_tags_settings", "description", "full_description", "repository_type")
+        return {k: repo[k] for k in keys if k in repo}
+
+
+def checked_write(label, write, read, confirmed, previous=None):
+    """Replay only known transient failures, after checking the target again."""
+    for attempt in range(3):
+        current = read()
+        if current is not None and confirmed(current):
+            return current
+        if current != previous:
+            raise ValueError(f"{label} changed before write")
+        try:
+            write()
+        except RuntimeError as exc:
+            failure = exc
+        else:
+            failure = None
+        for delay in (0, 2, 4):
+            if delay:
+                time.sleep(delay)
+            actual = read()
+            if actual is not None and confirmed(actual):
+                return actual
+            if actual != previous:
+                raise ValueError(f"{label} changed after write")
+        if failure is None:
+            raise RuntimeError(f"{label} write unconfirmed; reconcile on next run")
+        if not isinstance(failure, TransportError) or not failure.retryable or attempt == 2:
+            raise failure
+        time.sleep(retry_delay(attempt, failure.retry_after))
+
+
+def selection(doc, scope):
+    groups, errors = inventory(doc)
+    names = {repository(next(iter(rows.values()))): key for key, rows in groups.items()}
+    selected = set(names) if scope == "*" else set(scope.split(","))
+    if not selected or not selected <= names.keys():
+        raise ValueError("empty or unknown Docker Hub repository selection")
+    return groups, {name: names[name] for name in sorted(selected)}, errors
+
+
+def defer_reason(policy, name, version, record):
+    defer = policy["defer"]
+    reason = defer.get(name) or defer.get(f"{name}:{version}")
+    for gate in ("trust", "smoke"):
+        result = record.get(gate)
+        if not isinstance(result, dict) or result.get("status") != "passed":
+            reason = reason or f"missing successful Index {gate} gate"
+    if not isinstance(record.get("license"), str) or not record["license"].strip():
+        reason = reason or "missing package license"
+    return reason
+
+
+def blocked_repositories(report, mode, snapshot, doc, scope, policy):
+    """Require positive, unique evidence from the preceding phase of this snapshot."""
+    groups, names, _ = selection(doc, scope)
+    prior = {"sync": "prepare", "describe": "sync"}[mode]
+    expected = dict(snapshot, mode=prior, repositories=len(names), scope=list(names))
+    if (not re.fullmatch("[0-9a-f]{40}", snapshot["commit"] or "") or not isinstance(report, dict)
+            or any(report.get(k) != v for k, v in expected.items())
+            or not isinstance(report.get("events"), list)):
+        raise ValueError("preceding report does not match phase, snapshot or scope")
+    events = {name: {} for name in names}
+    blocked = set()
+    for row in report["events"]:
+        name, tag = row["repository"], row["tag"]
+        if name not in events:
+            raise ValueError("out-of-scope event in preceding report")
+        if tag in events[name] or row.get("status") in ("pending", "error", "missing"):
+            blocked.add(name)
+        events[name][tag] = row
+
+    def verified(row, statuses, obj):
+        return (row.get("status") in statuses and row.get("registry_verified") is True
+                and row.get("digest") == obj["digest"] and row.get("platforms") == obj["platforms"])
+
+    for name, key in names.items():
+        rows, versions = events[name], groups[key]
+        for version, record in versions.items():
+            if defer_reason(policy, name, version, record):
+                if rows.pop(version, {}).get("status") != "deferred":
+                    blocked.add(name)
+            elif prior == "sync" and not verified(rows.pop(version, {}), ("same", "copied"), image(record)):
+                blocked.add(name)
+        if prior == "prepare":
+            if rows.pop("@policy", {}).get("status") not in ("ready", "prepared"):
+                blocked.add(name)
+        else:
+            pin = policy["origins"].get(name)
+            if pin and not verified(rows.pop(legacy_tag(pin["pushed"]), {}), ("retained", "preserved"), pin):
+                blocked.add(name)
+            alias = rows.pop("latest", {})
+            latest = doc["packages"][key].get("latest")
+            if (not isinstance(latest, str) or latest not in versions
+                    or defer_reason(policy, name, latest, versions[latest])):
+                complete = alias.get("status") == "unchanged"
+            elif name in policy["latest_hold"]:
+                complete = verified(alias, ("held",), pin)
+            else:
+                complete = (alias.get("status") == "staged"
+                            or verified(alias, ("current", "promoted"), image(versions[latest])))
+            if not complete:
+                blocked.add(name)
+        if rows:
+            blocked.add(name)
+    return blocked
 
 
 class Mirror:
@@ -123,11 +218,18 @@ class Mirror:
         self.promote = promote
         self.onboarding = onboarding
         self.preparing = preparing
-        self.remaining = limit or None
+        self.limit = limit or None
         self.events = []
 
     def note(self, name, tag, status, **details):
         self.events.append(dict(repository=name, tag=tag, status=status, **details))
+
+    def error(self, name, tag, exc):
+        details = {}
+        if isinstance(exc, TransportError):
+            details.update(kind=exc.kind, http_status=exc.status, retryable=exc.retryable,
+                           retry_after=exc.retry_after)
+        self.note(name, tag, "error", reason=str(exc), **details)
 
     def slot(self, name, tag):
         if self.remaining is None:
@@ -138,36 +240,19 @@ class Mirror:
         self.remaining -= 1
         return True
 
+    def verify_target(self, name, expected):
+        """Only reuse successful content checks, never the mutable tag binding."""
+        key = name, expected["digest"]
+        if key not in self.verified:
+            self.registry.inspect("docker.io", name, **expected)
+            self.verified[key] = expected["platforms"].copy()
+        elif self.verified[key] != expected["platforms"]:
+            raise ValueError("conflicting platform sets for the same digest")
+
     def transfer(self, origin, name, tag, expected, previous=None):
-        # Retry a failed copy only after a fresh read confirms the original target.
-        # A reported success followed by an inconclusive read is never replayed here.
-        for attempt in range(3):
-            if attempt:
-                time.sleep(2**attempt)
-            current = identity(self.hub.tag(name, tag))
-            if current == expected:
-                self.registry.inspect("docker.io", name, **expected)
-                return
-            if current != previous:
-                raise ValueError(f"{tag} changed before copy")
-            try:
-                self.registry.copy(origin, name, expected["digest"], tag)
-            except RuntimeError as exc:
-                failure = str(exc)
-            else:
-                failure = None
-            for delay in (0, 2, 4):
-                if delay:
-                    time.sleep(delay)
-                actual = identity(self.hub.tag(name, tag))
-                if actual == expected:
-                    self.registry.inspect("docker.io", name, **expected)
-                    return
-                if actual != previous:
-                    raise ValueError(f"{tag} digest or platforms differ after copy")
-            if not failure:
-                raise RuntimeError(f"{tag} copy unconfirmed; reconcile on next run")
-        raise RuntimeError(failure)
+        checked_write(tag, lambda: self.registry.copy(origin, name, expected["digest"], tag),
+                      lambda: identity(self.hub.tag(name, tag)), lambda obj: obj == expected, previous)
+        self.verify_target(name, expected)
 
     def baseline(self, name, versions, tags, protected, latest):
         """Pin old latest even if it aliases another tag. Never adopt an unknown change."""
@@ -200,17 +285,16 @@ class Mirror:
             return
         if not self.slot(name, "@policy"):
             return
-        read = lambda: self.hub.repo(name)
+        read = lambda: metadata_state(self.hub.repo(name))
         if repo is None:
-            repo = update_metadata(lambda: self.hub.create(name), read, lambda data: True)
+            repo = checked_write("repository", lambda: self.hub.create(name), read, lambda data: True)
             if self.hub.tags(name):
                 raise ValueError("new repository is not empty")
         if not locked(repo):
             preview = set(self.hub.verify_rule(name, RULE))
             if preview != {tag for tag in tags if re.fullmatch(RULE, tag)}:
                 raise ValueError("Docker Hub immutable rule preview mismatch")
-            if not locked(read()):
-                update_metadata(lambda: self.hub.lock(name, RULE), read, locked)
+            checked_write("immutable rule", lambda: self.hub.lock(name, RULE), read, locked, metadata_state(repo))
         self.note(name, "@policy", "prepared", rule=RULE)
 
     def release(self, name, version, record, tags):
@@ -226,26 +310,30 @@ class Mirror:
             self.note(name, version, "verified" if version in tags else "missing",
                       size_bytes=size, **expected)
         elif version in tags:
-            self.note(name, version, "same", **expected)
+            if self.mode == "sync":
+                self.verify_target(name, expected)
+            self.note(name, version, "same", registry_verified=self.mode == "sync", **expected)
         elif self.mode == "describe":
             self.note(name, version, "missing")
             return False
         elif self.slot(name, version):
             size = self.registry.inspect("ghcr.io", name, **expected)
             self.transfer("ghcr.io", name, version, expected)
-            self.note(name, version, "copied", size_bytes=size, **expected)
+            self.note(name, version, "copied", size_bytes=size, registry_verified=True, **expected)
         else:
             return False
         return True
 
     def alias(self, name, latest, record, live, backup, saved, held):
         expected = image(record)
-        if held:
+        if held or live == expected:
             if identity(self.hub.tag(name, "latest")) != live:
-                raise ValueError("held latest changed")
-            self.note(name, "latest", "held", reason=held, **live)
-        elif live == expected:
-            self.note(name, "latest", "current", **expected)
+                raise ValueError("latest changed")
+            self.verify_target(name, live)
+            if held:
+                self.note(name, "latest", "held", registry_verified=True, reason=held, **live)
+            else:
+                self.note(name, "latest", "current", registry_verified=True, **live)
         elif not self.promote or (backup and not saved):
             self.note(name, "latest", "staged", reason="separate promotion required")
         elif self.slot(name, "latest"):
@@ -254,10 +342,10 @@ class Mirror:
             if backup:
                 if identity(self.hub.tag(name, backup)) != saved:
                     raise ValueError("legacy tag changed")
-                self.registry.inspect("docker.io", name, **saved)
-            self.registry.inspect("docker.io", name, **expected)
+                self.verify_target(name, saved)
+            self.verify_target(name, expected)
             self.transfer("docker.io", name, "latest", expected, live)
-            self.note(name, "latest", "promoted", **expected)
+            self.note(name, "latest", "promoted", registry_verified=True, **expected)
 
     def describe(self, name, repo, record, live, held):
         state = latest_status(live, image(record), held)
@@ -272,22 +360,15 @@ class Mirror:
             self.note(name, "@description", "unchanged")
         elif self.slot(name, "@description"):
             self.registry.inspect("docker.io", name, **image(record))
-            update_metadata(lambda: self.hub.describe(name, short, full),
-                            lambda: self.hub.repo(name), matches)
+            checked_write("description", lambda: self.hub.describe(name, short, full),
+                          lambda: metadata_state(self.hub.repo(name)), matches, metadata_state(repo))
             self.note(name, "@description", "updated")
 
-    def reconcile(self, name, versions, latest):
-        defer = self.policy["defer"]
+    def reconcile(self, name, versions, latest, *, valid=True):
         held = self.policy["latest_hold"].get(name)
         eligible = {}
         for version, record in versions.items():
-            reason = defer.get(name) or defer.get(f"{name}:{version}")
-            for gate in ("trust", "smoke"):
-                result = record.get(gate)
-                if not isinstance(result, dict) or result.get("status") != "passed":
-                    reason = reason or f"missing successful Index {gate} gate"
-            if not isinstance(record.get("license"), str) or not record["license"].strip():
-                reason = reason or "missing package license"
+            reason = defer_reason(self.policy, name, version, record)
             if reason:
                 self.note(name, version, "deferred", reason=reason)
             else:
@@ -324,9 +405,9 @@ class Mirror:
             if backup:
                 old = {key: self.policy["origins"][name][key] for key in ("digest", "platforms")}
                 if saved:
-                    if self.mode == "audit":
-                        self.registry.inspect("docker.io", name, **saved)
-                    self.note(name, backup, "retained", **old)
+                    if self.mode in ("sync", "audit"):
+                        self.verify_target(name, saved)
+                    self.note(name, backup, "retained", registry_verified=self.mode != "describe", **old)
                 elif self.mode == "audit":
                     size = self.registry.inspect("docker.io", name, **old)
                     self.note(name, backup, "needs-backup", size_bytes=size, **old)
@@ -334,11 +415,11 @@ class Mirror:
                     self.note(name, backup, "pending", reason="legacy backup required")
                     return
                 elif self.slot(name, backup):
-                    self.registry.inspect("docker.io", name, **old)
+                    self.verify_target(name, old)
                     if identity(self.hub.tag(name, "latest")) != live:
                         raise ValueError("latest changed before backup")
                     self.transfer("docker.io", name, backup, old)
-                    self.note(name, backup, "preserved", **old)
+                    self.note(name, backup, "preserved", registry_verified=True, **old)
                 else:
                     return
         ready = False
@@ -348,35 +429,42 @@ class Mirror:
                 if version == latest:
                     ready = done
             except (RuntimeError, ValueError, TypeError, KeyError) as exc:
-                self.note(name, version, "error", reason=str(exc))
+                valid = False
+                self.error(name, version, exc)
         if self.mode not in ("sync", "describe"):
             return
-        if not ready:
+        if self.mode == "sync" and not valid:
+            self.note(name, "latest", "unchanged", reason="version verification failed")
+        elif not ready:
             self.note(name, "latest", "unchanged", reason="no verified recommendation")
         elif self.mode == "sync":
             self.alias(name, latest, eligible[latest], live, backup, saved, held)
         else:
             self.describe(name, repo, eligible[latest], live, held)
 
-    def run(self, doc, scope="*"):
+    def run(self, doc, scope="*", *, blocked=()):
         if self.mode not in (*WRITES, "plan", "audit"):
             raise ValueError("invalid mode")
-        groups, errors = inventory(doc)
-        names = {repository(next(iter(rows.values()))): key for key, rows in groups.items()}
-        selected = set(names) if scope == "*" else set(scope.split(","))
-        if not selected or not selected <= names.keys():
-            raise ValueError("empty or unknown Docker Hub repository selection")
+        self.events, self.verified, self.remaining = [], {}, self.limit
+        groups, names, errors = selection(doc, scope)
+        invalid = {err["name"] for err in errors}
+        repositories = {key: name for name, key in names.items()}
         for err in errors:
-            self.note(err["name"], err["version"], "error", reason=err["reason"])
-        for name in sorted(selected):
-            key = names[name]
+            name = repositories.get(err["name"], err["name"])
+            if name not in blocked:
+                self.note(name, err["version"], "error", reason=err["reason"])
+        for name, key in names.items():
+            if name in blocked:
+                self.note(name, "@repository", "pending", reason="preceding phase incomplete")
+                continue
             latest = doc["packages"][key].get("latest")
             try:
-                self.reconcile(name, groups[key], latest if isinstance(latest, str) else None)
+                self.reconcile(name, groups[key], latest if isinstance(latest, str) else None,
+                               valid=key not in invalid)
             except (RuntimeError, ValueError, TypeError, KeyError) as exc:
-                self.note(name, "@repository", "error", reason=str(exc))
-        return {"mode": self.mode, "repositories": len(selected),
-                "images": sum(len(groups[names[name]]) for name in selected),
+                self.error(name, "@repository", exc)
+        return {"mode": self.mode, "repositories": len(names), "scope": list(names),
+                "images": sum(len(groups[key]) for key in names.values()),
                 "counts": dict(Counter(row["status"] for row in self.events)),
                 "events": self.events}
 
@@ -420,6 +508,7 @@ def main():
     parser.add_argument("--promote", action="store_true", help="allow latest after separate backup")
     parser.add_argument("--onboarding", action="store_true", help="accept only original or desired latest")
     parser.add_argument("--preparing", action="store_true", help="report unprepared repositories as pending")
+    parser.add_argument("--after", type=Path, help="require matching prepare report for sync or sync report for describe")
     parser.add_argument("--limit", type=int, default=0, help="max tags or repositories per phase; 0 = unlimited")
     parser.add_argument("--index", type=Path, default=ROOT / "index/index.json")
     parser.add_argument("--report", type=Path)
@@ -427,6 +516,8 @@ def main():
     args = parser.parse_args()
     if args.limit < 0 or (args.promote and args.mode != "sync"):
         parser.error("invalid limit or promotion mode")
+    if args.after and args.mode not in ("sync", "describe"):
+        parser.error("--after is only valid for sync and describe")
     if args.apply != (args.mode in WRITES) or (args.apply and not args.scope):
         parser.error("writes require a write mode, --apply and explicit --scope")
     if args.apply and args.index != ROOT / "index/index.json":
@@ -436,6 +527,14 @@ def main():
         parser.error("write selection exceeds DOCKERHUB_SCOPE")
     raw = args.index.read_bytes()
     policy = (ROOT / "dockerhub.json").read_bytes()
+    snapshot = dict(index_sha256=hashlib.sha256(raw).hexdigest(),
+                    policy_sha256=hashlib.sha256(policy).hexdigest(), commit=os.environ.get("INDEX_COMMIT"))
+    doc, policy = json.loads(raw), json.loads(policy)
+    blocked, offline = set(), args.mode == "plan"
+    if args.after:
+        prior = json.loads(args.after.read_bytes())
+        blocked = blocked_repositories(prior, args.mode, snapshot, doc, args.scope, policy)
+        offline = len(blocked) == prior["repositories"]
     token = None
     if args.apply:
         secret = {"prepare": "DOCKERHUB_ADMIN_TOKEN", "sync": "DOCKERHUB_TOKEN",
@@ -444,23 +543,23 @@ def main():
         if not token:
             parser.error(f"{secret} is required")
     destination = args.report.open("x", encoding="utf-8") if args.report else nullcontext(sys.stdout)
-    transport = Registry(token if args.mode == "sync" else None) if args.mode in ("sync", "audit", "describe") else nullcontext()
+    transport = nullcontext()
+    if not offline and args.mode in ("sync", "audit", "describe"):
+        transport = Registry(token if args.mode == "sync" else None)
     with destination as stream, transport as registry:
-        hub = None if args.mode == "plan" else Hub(token=token)
-        mirror = Mirror(json.loads(policy), args.mode, hub, registry,
+        hub = None if offline else Hub(token=token)
+        mirror = Mirror(policy, args.mode, hub, registry,
                         promote=args.promote, limit=args.limit, onboarding=args.onboarding,
                         preparing=args.preparing)
-        report = mirror.run(json.loads(raw), args.scope or "*")
-        report.update(index_sha256=hashlib.sha256(raw).hexdigest(),
-                      policy_sha256=hashlib.sha256(policy).hexdigest(),
-                      commit=os.environ.get("INDEX_COMMIT"), promote=args.promote)
+        report = mirror.run(doc, args.scope or "*", blocked=blocked)
+        report.update(**snapshot, promote=args.promote)
         json.dump(report, stream, indent=2)
         stream.write("\n")
     if args.summary:
         with args.summary.open("a", encoding="utf-8") as out:
             out.write(summary(report))
     if args.report:
-        print(json.dumps({key: val for key, val in report.items() if key != "events"}))
+        print(json.dumps({key: val for key, val in report.items() if key not in ("events", "scope")}))
     return int(bool(report["counts"].get("error")))
 
 

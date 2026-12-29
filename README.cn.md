@@ -661,6 +661,15 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 | `sync` | `DOCKERHUB_TOKEN` | 读写镜像，先留存旧入口和补齐版本，不切换别名 |
 | `promote` | `DOCKERHUB_TOKEN` | 确认历史标签可拉取、兼容性、下游通知和回退后，再同步并切换至核验通过的推荐版 |
 | `describe` | `DOCKERHUB_ADMIN_TOKEN` | 依据已同步并核验的推荐版更新短介绍和英文 Overview，仅在说明有变化时写入 |
+| `migrate` | 分步骤沿用上述凭据 | 必填明确仓名清单；建仓设锁、补齐版本、首次切换允许的别名、更新说明并公开回读 |
+
+同一时刻只运行一轮写入。GitHub Actions Matrix 按仓库分组，每仓只交给一路，
+使用相同的 main 提交。仓库变量 `DOCKERHUB_PARALLEL` 控制并行上限（默认 8，范围 1–16），
+每阶段总限额分摊到各路。单路失败不取消其他路。短期限流和网络故障按服务端提示、
+指数退避及随机延迟重试；写入结果不明先查远端。重跑逐版复验 Registry 清单和平台，
+不重复上传匹配的镜像。失败仓库留待复验，其他仓库独立继续。
+查看 `dockerhub-part-*` 分路报告和 `dockerhub-reconciliation-*` 汇总；
+`migrate` 和开启全部自动步骤的对账需全部仓库公开回读通过，限额不足时续跑。
 
 Actions 摘要分阶段统计。核对版本、别名和说明的进度，以及待办和错误；
 本批成功仍可能有下一批。手动切换后再运行 `describe`。Overview 建议使用固定版本或摘要，

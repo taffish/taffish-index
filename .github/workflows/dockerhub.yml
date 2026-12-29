@@ -6,7 +6,7 @@ on:
       mode:
         type: choice
         description: "plan = offline; audit = public metadata; writes use the approved environment scope"
-        options: [plan, audit, prepare, sync, promote, describe]
+        options: [plan, audit, prepare, sync, promote, describe, migrate]
         default: plan
       scope:
         type: string
@@ -60,24 +60,24 @@ jobs:
           name: dockerhub-preview-${{ github.run_attempt }}
           path: preview.json
 
-  reconcile:
+  partition:
     if: >-
       github.repository == 'taffish/taffish-index' && github.ref == 'refs/heads/main' &&
       vars.DOCKERHUB_ENABLED == 'true' &&
       ((github.event_name == 'workflow_dispatch' &&
-      contains(fromJSON('["prepare","sync","promote","describe"]'), inputs.mode)) ||
+      contains(fromJSON('["prepare","sync","promote","describe","migrate"]'), inputs.mode)) ||
       (vars.DOCKERHUB_AUTO == 'true' &&
       (github.event_name == 'schedule' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))))
-    environment: dockerhub
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    env:
-      DOCKERHUB_SCOPE: ${{ vars.DOCKERHUB_SCOPE }}
-      SCOPE: ${{ inputs.scope || vars.DOCKERHUB_SCOPE }}
-      LIMIT: ${{ vars.DOCKERHUB_LIMIT || '20' }}
+    timeout-minutes: 15
+    outputs:
+      plan: ${{ steps.verify.outputs.plan }}
+      matrix: ${{ steps.verify.outputs.matrix }}
+      parallel: ${{ steps.verify.outputs.parallel }}
+      commit: ${{ steps.verify.outputs.commit }}
     steps:
       # The Index run may have committed a newer snapshot than its own head_sha.
       # No code, metadata or artifacts from the triggering run are consumed.
@@ -88,8 +88,14 @@ jobs:
       - name: Verify the checked out snapshot before any credentials are exposed
         id: verify
         env:
+          DOCKERHUB_SCOPE: ${{ vars.DOCKERHUB_SCOPE }}
+          DOCKERHUB_AUTO_PREPARE: ${{ vars.DOCKERHUB_AUTO_PREPARE }}
+          DOCKERHUB_AUTO_DESCRIBE: ${{ vars.DOCKERHUB_AUTO_DESCRIBE }}
+          DOCKERHUB_FOLLOW_LATEST: ${{ vars.DOCKERHUB_FOLLOW_LATEST }}
+          LIMIT: ${{ vars.DOCKERHUB_LIMIT || '20' }}
+          PARALLEL: ${{ vars.DOCKERHUB_PARALLEL || '8' }}
           PILOT: ${{ inputs.pilot }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'auto' }}
           REQUESTED: ${{ inputs.scope }}
         run: |
           test -n "$DOCKERHUB_SCOPE"
@@ -98,15 +104,39 @@ jobs:
             [[ "$REQUESTED" =~ ^[a-z0-9][a-z0-9_-]*$ && "$REQUESTED" == "$DOCKERHUB_SCOPE" ]] || exit 1
           fi
           export INDEX_COMMIT="$(git rev-parse HEAD)"
-          echo "INDEX_COMMIT=$INDEX_COMMIT" >> "$GITHUB_ENV"
           python3 -B scripts/check-index-bundle.py index --require-staged
           python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
-          python3 -B scripts/dockerhub.py plan --scope "$SCOPE" --report mirror-plan.json
-          sudo apt-get update
-          sudo apt-get install -y skopeo
+          python3 -B scripts/dockerhub_matrix.py plan
+  reconcile:
+    needs: partition
+    name: Mirror shard ${{ matrix.slot }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.partition.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.partition.outputs.matrix) }}
+    environment: dockerhub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      DOCKERHUB_SCOPE: ${{ vars.DOCKERHUB_SCOPE }}
+      SCOPE: ${{ matrix.scope }}
+      LIMIT: ${{ matrix.limit }}
+      INDEX_COMMIT: ${{ needs.partition.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.partition.outputs.commit }}
+          persist-credentials: false
+      - name: Verify pinned snapshot and tooling
+        id: verify
+        run: |
+          test "$(git rev-parse HEAD)" = "$INDEX_COMMIT"
+          python3 -B scripts/check-index-bundle.py index --require-staged
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y skopeo
       - name: Create missing public repositories and install verified immutable rules
         id: prepare
-        if: inputs.mode == 'prepare' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_PREPARE == 'true')
+        if: inputs.mode == 'migrate' || inputs.mode == 'prepare' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_PREPARE == 'true')
         env:
           DOCKERHUB_ADMIN_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
         run: |
@@ -114,7 +144,7 @@ jobs:
       - name: Reconcile versions and permitted aliases
         if: >-
           !cancelled() && steps.verify.outcome == 'success' &&
-          (inputs.mode == 'sync' || inputs.mode == 'promote' || github.event_name != 'workflow_dispatch')
+          (inputs.mode == 'migrate' || inputs.mode == 'sync' || inputs.mode == 'promote' || github.event_name != 'workflow_dispatch')
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           MODE: ${{ inputs.mode }}
@@ -123,10 +153,10 @@ jobs:
           PREPARING: ${{ steps.prepare.outcome }}
         run: |
           opts=()
-          if [[ "$PREPARING" == success ]]; then opts+=(--preparing); fi
-          if [[ "$MODE" == promote ]]; then
+          if [[ "$PREPARING" != skipped ]]; then opts+=(--preparing --after mirror-prepare.json); fi
+          if [[ "$MODE" == promote || "$MODE" == migrate ]]; then
             opts+=(--promote)
-            if [[ "$FIRST" == true ]]; then opts+=(--onboarding); fi
+            if [[ "$FIRST" == true || "$MODE" == migrate ]]; then opts+=(--onboarding); fi
           elif [[ -z "$MODE" && "$FOLLOW" == true ]]; then
             opts+=(--promote)
           fi
@@ -134,14 +164,48 @@ jobs:
       - name: Reconcile descriptions separately
         if: >-
           !cancelled() && steps.verify.outcome == 'success' &&
-          (inputs.mode == 'describe' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'))
+          (inputs.mode == 'migrate' || inputs.mode == 'describe' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'))
         env:
           DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
-          PREPARING: ${{ steps.prepare.outcome }}
+          STANDALONE: ${{ inputs.mode == 'describe' }}
         run: |
           opts=()
-          if [[ "$PREPARING" == success ]]; then opts+=(--preparing); fi
+          if [[ "$STANDALONE" != true ]]; then opts+=(--after mirror-sync.json); fi
           python3 -B scripts/dockerhub.py describe --apply --scope "$SCOPE" --limit "$LIMIT" "${opts[@]}" --report mirror-describe.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: Independent public readback
+        if: >-
+          !cancelled() && steps.verify.outcome == 'success' &&
+          contains(fromJSON(needs.partition.outputs.plan).phases, 'readback')
+        run: python3 -B scripts/dockerhub_readback.py --scope "$SCOPE" --report mirror-readback.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dockerhub-part-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: mirror-*.json
+          if-no-files-found: error
+
+  collect:
+    needs: [partition, reconcile]
+    if: "!cancelled() && needs.partition.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.partition.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dockerhub-part-*
+          path: parts
+      - name: Check every shard against the same snapshot
+        env:
+          PLAN: ${{ needs.partition.outputs.plan }}
+          WRITER_RESULT: ${{ needs.reconcile.result }}
+          PARENT_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          export INDEX_COMMIT="$(git rev-parse HEAD)"
+          python3 -B scripts/dockerhub_matrix.py collect
       - uses: actions/upload-artifact@v7
         if: always()
         with:
