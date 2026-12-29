@@ -127,6 +127,26 @@ class InventoryTests(unittest.TestCase):
             self.assertIn(text, full)
         self.assertNotIn(reason, render(self.record)[1])
 
+    def test_taffish_citation_is_independent_of_upstream_metadata(self):
+        paper = "https://doi.org/10.1093/bioinformatics/btag825"
+        for upstream in (None, dict(citation="A. Author", doi="10.1/a", pmid="123")):
+            with self.subTest(upstream=upstream):
+                self.record.update(meta={"summary": "Example tool."}, upstream=upstream)
+                short, full = render(self.record)
+                self.assertEqual(short, "Example tool.")
+                intro, body = full.split("## Recommended image")
+                sources, reference = body.split("## Citing TAFFISH")
+                self.assertIn("[TAFFISH](https://taffish.com)", intro)
+                self.assertIn("shell-native", intro)
+                self.assertIn(f"[cite the TAFFISH paper]({paper})", intro)
+                self.assertEqual(reference.strip(), "Han K et al. [TAFFISH: shell-native command-level "
+                                 f"reproducibility for bioinformatics]({paper}). "
+                                 "*Bioinformatics*. 2026;42(12):btag825.")
+                if upstream:
+                    self.assertIn("- Citation: A. Author\n- DOI: 10.1/a\n- PMID: 123", sources)
+                else:
+                    self.assertNotIn("- Citation:", sources)
+
     def test_missing_metadata_and_untrusted_prose(self):
         self.record["meta"] = None
         self.assertIn("TAFFISH", render(self.record)[0])

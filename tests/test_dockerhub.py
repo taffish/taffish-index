@@ -367,6 +367,22 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(self.rows, before)
         self.assertEqual(self.rows["latest"], self.old)
 
+    def test_overview_only_change_writes_once_without_retagging(self):
+        self.run_phase()
+        self.run_phase("describe")
+        repo = self.world.repos[self.name]
+        short = repo["description"]
+        repo["full_description"] = "Previous overview without the TAFFISH reference."
+        before = deepcopy(self.rows)
+        self.world.writes.clear()
+        self.assertEqual(self.run_phase("describe")["updated"], 1)
+        self.assertEqual(repo["description"], short)
+        self.assertIn("## Citing TAFFISH", repo["full_description"])
+        self.assertEqual(self.run_phase("describe")["unchanged"], 1)
+        self.assertEqual(self.world.writes, [("describe", self.name)])
+        self.assertEqual(self.rows, before)
+        self.assertEqual(self.rows["latest"], self.old)
+
     def test_description_only_after_delivery_and_changed_metadata(self):
         self.assertEqual(self.run_phase("describe")["pending"], 1)
         self.run_phase()

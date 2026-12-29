@@ -4,6 +4,9 @@ import re
 import textwrap
 
 
+TAFFISH_PAPER = "https://doi.org/10.1093/bioinformatics/btag825"
+
+
 def _object(value):
     return value if isinstance(value, dict) else {}
 
@@ -138,6 +141,10 @@ def render(version_record: dict, hold_reason: str | None = None) -> tuple[str, s
     hub = f"https://taffish.github.io/en/apps/{name}/{version}/"
     lines = [
         f"# {_markdown(title)}", "", _markdown(summary), "",
+        "This image is packaged and maintained by [TAFFISH](https://taffish.com), "
+        "a shell-native framework for reproducible bioinformatics.", "",
+        "> If you use TAFFISH in your research, please "
+        f"[cite the TAFFISH paper]({TAFFISH_PAPER}).", "",
         f"[TAFFISH Hub]({hub}) · [Release README]({readme})", "",
         "## Recommended image", "",
     ]
@@ -160,7 +167,12 @@ def render(version_record: dict, hold_reason: str | None = None) -> tuple[str, s
         value = _markdown(upstream.get(key))
         if value:
             lines.append(f"- {label}: {value}")
-    lines += ["", "See the release README and upstream notices for component terms and citation guidance."]
+    lines += [
+        "", "See the release README and upstream notices for component terms and citation guidance.", "",
+        "## Citing TAFFISH", "",
+        "Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics]"
+        f"({TAFFISH_PAPER}). *Bioinformatics*. 2026;42(12):btag825.",
+    ]
     full = "\n".join(lines)
     if len(full.encode()) > 25000:
         raise ValueError("Overview too long; review attribution before publishing")
