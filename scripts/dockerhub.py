@@ -211,13 +211,14 @@ def blocked_repositories(report, mode, snapshot, doc, scope, policy):
 
 class Mirror:
     def __init__(self, policy, mode="plan", hub=None, registry=None, *, promote=False, limit=0,
-                 onboarding=False, preparing=False):
+                 onboarding=False, preparing=False, verified_sync=False):
         validate_policy(policy)
         self.policy, self.mode = policy, mode
         self.hub, self.registry = hub, registry
         self.promote = promote
         self.onboarding = onboarding
         self.preparing = preparing
+        self.verified_sync = verified_sync
         self.limit = limit or None
         self.events = []
 
@@ -359,7 +360,13 @@ class Mirror:
         if matches(repo):
             self.note(name, "@description", "unchanged")
         elif self.slot(name, "@description"):
-            self.registry.inspect("docker.io", name, **image(record))
+            # Same-job --after already verified every immutable digest and platform.
+            # Recheck the mutable references, not the identical manifest bytes.
+            if not self.verified_sync:
+                self.registry.inspect("docker.io", name, **image(record))
+            if (identity(self.hub.tag(name, record["version_id"])) != image(record)
+                    or identity(self.hub.tag(name, "latest")) != live):
+                raise ValueError("description references changed")
             checked_write("description", lambda: self.hub.describe(name, short, full),
                           lambda: metadata_state(self.hub.repo(name)), matches, metadata_state(repo))
             self.note(name, "@description", "updated")
@@ -530,6 +537,9 @@ def main():
     snapshot = dict(index_sha256=hashlib.sha256(raw).hexdigest(),
                     policy_sha256=hashlib.sha256(policy).hexdigest(), commit=os.environ.get("INDEX_COMMIT"))
     doc, policy = json.loads(raw), json.loads(policy)
+    job = [os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB")]
+    if all(job):
+        snapshot["job"] = job
     blocked, offline = set(), args.mode == "plan"
     if args.after:
         prior = json.loads(args.after.read_bytes())
@@ -550,7 +560,8 @@ def main():
         hub = None if offline else Hub(token=token)
         mirror = Mirror(policy, args.mode, hub, registry,
                         promote=args.promote, limit=args.limit, onboarding=args.onboarding,
-                        preparing=args.preparing)
+                        preparing=args.preparing,
+                        verified_sync=bool(args.mode == "describe" and args.after and "job" in snapshot))
         report = mirror.run(doc, args.scope or "*", blocked=blocked)
         report.update(**snapshot, promote=args.promote)
         json.dump(report, stream, indent=2)

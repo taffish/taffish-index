@@ -276,6 +276,26 @@ class Reconciliation(unittest.TestCase):
         self.assertFalse(self.world.writes)
         self.assertEqual(self.cli("describe", after=sync)["counts"]["updated"], 1)
 
+    def test_same_job_reuses_complete_verification_only_and_rechecks_bindings(self):
+        with patch.dict("os.environ", GITHUB_RUN_ID="77", GITHUB_RUN_ATTEMPT="1", GITHUB_JOB="reconcile"):
+            sync = self.cli("sync", after=self.cli("prepare"))
+            with patch.dict("os.environ", GITHUB_RUN_ATTEMPT="2"):
+                self.cli("describe", after=sync, reject=True)
+            with patch.object(self.world, "inspect", wraps=self.world.inspect) as inspect:
+                self.assertEqual(self.cli("describe", after=sync)["counts"]["updated"], 1)
+                inspect.assert_not_called()
+                self.world.repos[self.name]["description"] = "different"
+                self.assertEqual(self.cli("describe")["counts"]["updated"], 1)
+                inspect.assert_called_once()
+
+    def test_description_rechecks_references_before_writing(self):
+        self.run_phase("prepare")
+        self.run_phase("sync")
+        self.world.writes.clear()
+        with patch.object(self.world, "tag", return_value=None):
+            self.run_phase("describe", error=True)
+        self.assertFalse(self.world.writes)
+
     def test_after_accepts_held_current_and_deferred_sibling(self):
         self.policy["latest_hold"][self.name] = "Compatibility"
         self.policy["defer"][f"{self.name}:{OLD}"] = "Under review"
