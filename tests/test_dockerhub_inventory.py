@@ -1,6 +1,7 @@
 """Offline fixtures for immutable Docker Hub release selection and descriptions."""
 import copy
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -121,7 +122,7 @@ class InventoryTests(unittest.TestCase):
         for text in ("legacy image", "`latest`", reason, "docker pull taffish/a-tool:" + OLD,
                      "docker pull taffish/a-tool@" + DIGEST, self.record["container"]["image"],
                      "https://taffish.github.io/en/apps/a_tool/" + OLD + "/", AMD, ARM,
-                     "https://github.com/taffish/a-tool/tree/" + "a" * 40 + "#readme",
+                     "https://github.com/taffish/a-tool/blob/" + "a" * 40 + "/README.md",
                      "https://github.com/sample/tool", "TAFFISH package license: Apache-2.0",
                      "Upstream license: MIT", "A. Author", "10.1/a; 10.1/b", "123; 456"):
             self.assertIn(text, full)
@@ -140,12 +141,40 @@ class InventoryTests(unittest.TestCase):
         ):
             with self.subTest(state=state):
                 _, full = render(self.record, latest_state=state)
-                section = full.split("## Recommended image\n\n")[1].split("\n\n```sh")[0]
+                section = full.split("## Recommended image\n\n")[1].split("\n\n**Docker Hub**")[0]
                 self.assertEqual(section, (notice + "\n\n" if notice else "") + advice)
                 self.assertEqual(full.count(advice), 1)
-                self.assertIn(f"docker pull taffish/a-tool:{OLD}\ndocker pull taffish/a-tool@{DIGEST}", full)
         with self.assertRaisesRegex(ValueError, "latest state"):
             render(self.record, latest_state="unknown")
+
+    def test_navigation_uses_package_name_and_pinned_source(self):
+        for version, record in self.app["versions"].items():
+            with self.subTest(version=version):
+                record["source"]["commit"] = "b" * 40 if version == NEW else "a" * 40
+                intro = render(record)[1].split("## Recommended image")[0]
+                links = ("[Website](https://taffish.com) · "
+                         f"[TAFFISH Hub](https://taffish.github.io/en/apps/a_tool/{version}/) · "
+                         "[GitHub](https://github.com/taffish) · "
+                         "[TAFFISH Core](https://github.com/taffish/taffish) · "
+                         f"[Release README](https://github.com/taffish/a-tool/blob/{record['source']['commit']}/README.md)")
+                self.assertEqual(intro.splitlines().count(links), 1)
+
+    def test_separate_pull_blocks_for_both_registries(self):
+        for version, record in self.app["versions"].items():
+            with self.subTest(version=version):
+                digest = "sha256:" + "4" * 64 if version == NEW else DIGEST
+                record["container"]["digest"] = digest
+                full = render(record)[1]
+                blocks = re.findall(r"^([^\n]+)\n\n```sh\n([^\n]+)\n```$", full, re.M)
+                self.assertEqual(blocks, [
+                    ("**Docker Hub**", f"docker pull taffish/a-tool:{version}"),
+                    ("**GitHub Container Registry (GHCR)**", f"docker pull ghcr.io/taffish/a-tool:{version}"),
+                    ("Docker Hub:", f"docker pull taffish/a-tool@{digest}"),
+                    ("GHCR:", f"docker pull ghcr.io/taffish/a-tool@{digest}"),
+                ])
+                self.assertEqual(full.count("```"), 8)
+                self.assertIn("**Pin by digest**\n\nDocker Hub:", full)
+                self.assertIn("**Supported platforms:** `linux/amd64` · `linux/arm64`", full)
 
     def test_hold_notice_requires_a_different_or_unspecified_latest(self):
         reason = "Keep <legacy>\n# entry `point`."

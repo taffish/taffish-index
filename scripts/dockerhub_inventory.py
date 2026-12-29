@@ -140,7 +140,7 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         short = short.encode()[:97].decode(errors="ignore").rstrip() + "..."
     c = record["container"]
     target = record["repository_slug"]
-    readme = f"{record['repository_url']}/tree/{record['source']['commit']}#readme"
+    readme = f"{record['repository_url']}/blob/{record['source']['commit']}/README.md"
     hub = f"https://taffish.github.io/en/apps/{name}/{version}/"
     lines = [
         f"# {_markdown(title)}", "", _markdown(summary), "",
@@ -148,7 +148,9 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         "a shell-native framework for reproducible bioinformatics.", "",
         "> If you use TAFFISH in your research, please "
         f"[cite the TAFFISH paper]({TAFFISH_PAPER}).", "",
-        f"[TAFFISH Hub]({hub}) · [Release README]({readme})", "",
+        f"[Website](https://taffish.com) · [TAFFISH Hub]({hub}) · "
+        "[GitHub](https://github.com/taffish) · [TAFFISH Core](https://github.com/taffish/taffish) · "
+        f"[Release README]({readme})", "",
         "## Recommended image", "",
     ]
     if latest_state in (None, "different") and hold_reason is not None:
@@ -163,9 +165,16 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         "The `latest` tag may change as new versions are released. For reproducible research "
         "and long-term consistency, we recommend using an explicit version tag or pinning "
         "the image by digest.", "",
-        "```sh", f"docker pull {target}:{version}", f"docker pull {target}@{c['digest']}", "```", "",
-        f"- Canonical image: `{c['image']}` (GHCR)",
-        "- Platforms: " + ", ".join(f"`{p}`" for p in sorted(c["platforms"])), "",
+        "**Docker Hub**", "",
+        "```sh", f"docker pull {target}:{version}", "```", "",
+        "**GitHub Container Registry (GHCR)**", "",
+        "```sh", f"docker pull {c['image']}", "```", "",
+        "**Pin by digest**", "",
+        "Docker Hub:", "",
+        "```sh", f"docker pull {target}@{c['digest']}", "```", "",
+        "GHCR:", "",
+        "```sh", f"docker pull ghcr.io/{target}@{c['digest']}", "```", "",
+        "**Supported platforms:** " + " · ".join(f"`{p}`" for p in sorted(c["platforms"])), "",
         "## Sources, licenses and citation", "",
         "- TAFFISH package license: " + (_markdown(record.get("license")) or "See release README."),
     ]

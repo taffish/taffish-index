@@ -144,7 +144,15 @@ def rehearse(doc, tags, limit):
         if name not in holds:
             assert identity(world.rows[name]["latest"]) == image(records[latest])
         full = world.repos[name]["full_description"]
-        assert f"taffish/{name}:{latest}" in full and ("Compatibility notice" in full) == (name in holds)
+        record = records[latest]
+        assert re.findall(r"^```sh\n([^\n]+)\n```$", full, re.M) == [
+            f"docker pull {registry}taffish/{name}{pin}"
+            for pin in (":" + latest, "@" + record["container"]["digest"])
+            for registry in ("", "ghcr.io/")
+        ], name
+        assert f"https://taffish.github.io/en/apps/{key}/{latest}/" in full
+        assert f"https://github.com/taffish/{name}/blob/{record['source']['commit']}/README.md" in full
+        assert ("Compatibility notice" in full) == (name in holds)
         assert "The `latest` tag may change" in full and "Version notice" not in full
     return dict(repositories=len(names), versions=targets, platforms=sum(
         len(image(row)["platforms"]) for rows in groups.values() for row in rows.values()),
