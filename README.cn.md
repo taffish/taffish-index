@@ -659,6 +659,10 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 | `promote` | `DOCKERHUB_TOKEN` | 确认历史标签可拉取、兼容性、下游通知和回退后，再同步并切换至核验通过的推荐版 |
 | `describe` | `DOCKERHUB_DESCRIPTION_TOKEN` | 单独更新短介绍和英文 Overview，依据已同步推荐版，仅在说明有变化时写入 |
 
+单仓试点可在手动 `prepare`、`sync`、`describe` 时勾选 `pilot`，显式填写与
+`DOCKERHUB_SCOPE` 相同的单个仓名。仅用 `DOCKERHUB_TOKEN`，权限不足即停；
+不自动换用管理凭据，不切换 `latest`。默认关闭，常规凭据分工不变。
+
 首次切换保留 `onboarding` 勾选；日常手动升级取消勾选，允许从已核验的上一正式版转向新推荐版。
 同轮新留存的旧入口留待下轮切换。移除暂缓项前再次核对原入口与迁移条件。
 试点和首次切换完成后，仓库变量 `DOCKERHUB_AUTO=true` 启用主分支 Index 成功后

@@ -14,6 +14,7 @@ raise unless events.fetch("workflow_run") == {
   "branches" => ["main"], "types" => ["completed"]
 }
 raise unless events.dig("workflow_dispatch", "inputs", "mode", "default") == "plan"
+raise unless events.dig("workflow_dispatch", "inputs", "pilot", "default") == false
 raise unless mirror["permissions"] == { "contents" => "read" }
 raise unless mirror.dig("concurrency", "cancel-in-progress") == false
 preview, writer = mirror["jobs"].values_at("preview", "reconcile")
@@ -38,12 +39,26 @@ end
 steps = writer["steps"]
 checks = steps.index { |step| step["id"] == "verify" }
 raise unless steps[checks]["run"].include?("check-index-bundle.py index --require-staged")
+guard = steps[checks]["run"].split("export INDEX_COMMIT").first
+raise unless guard.include?("$PILOT")
+def approved?(guard, mode, scope, allowed="one", event="workflow_dispatch", pilot="true")
+  env = { "MODE" => mode, "PILOT" => pilot, "REQUESTED" => scope,
+          "DOCKERHUB_SCOPE" => allowed, "GITHUB_EVENT_NAME" => event }
+  Open3.capture3(env, "bash", "-e", stdin_data: guard).last.success?
+end
+%w[prepare sync describe].each { |mode| raise unless approved?(guard, mode, "one") }
+raise if approved?(guard, "promote", "one") || approved?(guard, "prepare", "")
+raise if approved?(guard, "prepare", "*", "*") || approved?(guard, "describe", "one,two", "one,two")
+raise if approved?(guard, "sync", "two") || approved?(guard, "prepare", "one", "one", "schedule")
+raise unless approved?(guard, "promote", "one,two", "*", "workflow_dispatch", "false")
 edits = steps.select { |step| step["run"].to_s.include?("--apply") }
 raise unless edits.size == 3
 edits.zip(%w[prepare sync describe], %w[ADMIN_TOKEN TOKEN DESCRIPTION_TOKEN]).each do |step, mode, key|
   raise unless steps.index(step) > checks && step["run"].include?("dockerhub.py #{mode} --apply")
   raise unless step["run"].include?('--scope "$SCOPE" --limit "$LIMIT"')
-  raise unless step.to_s.scan(/secrets\.([A-Z_]+)/).flatten == ["DOCKERHUB_#{key}"]
+  source = mode == "sync" ? "secrets.DOCKERHUB_TOKEN" :
+    "secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_#{key}']"
+  raise unless step["env"]["DOCKERHUB_#{key}"] == '${{ ' + source + ' }}'
 end
-raise unless writer.to_s.scan(/secrets\./).size == 3
+raise unless writer.to_s.scan(/secrets[.\[]/).size == 3
 puts "Docker Hub workflow: triggers, read-only preview, verification, scoped writes and shell syntax OK"

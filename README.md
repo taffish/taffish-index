@@ -776,6 +776,11 @@ separate steps of the same job.
 | `promote` | `DOCKERHUB_TOKEN` | After checking legacy pulls, compatibility, downstream notice and rollback, sync and move eligible aliases to verified recommendations |
 | `describe` | `DOCKERHUB_DESCRIPTION_TOKEN` | Update the short description and English Overview separately from the verified mirrored recommendation, only on content changes |
 
+For a single-repository trial, check `pilot` on manual `prepare`, `sync` or `describe`
+and enter the same single repository name as `DOCKERHUB_SCOPE`. This uses only
+`DOCKERHUB_TOKEN`, with no fallback on denial and no `latest` promotion.
+The default remains off with separate credentials as above.
+
 Keep `onboarding` checked for first cutover. Uncheck for normal manual upgrades
 from a verified previous release. A newly preserved alias must wait until a later
 run. Reconfirm the original and migration conditions before removing a hold.

@@ -15,6 +15,10 @@ on:
         type: boolean
         description: "First cutover: accept only the original or desired latest"
         default: true
+      pilot:
+        type: boolean
+        description: "Single approved repository: use only the mirror token for prepare, sync or describe"
+        default: false
   workflow_run:
     workflows: ["Build TAFFISH index"]
     branches: [main]
@@ -83,8 +87,16 @@ jobs:
           persist-credentials: false
       - name: Verify the checked out snapshot before any credentials are exposed
         id: verify
+        env:
+          PILOT: ${{ inputs.pilot }}
+          MODE: ${{ inputs.mode }}
+          REQUESTED: ${{ inputs.scope }}
         run: |
           test -n "$DOCKERHUB_SCOPE"
+          if [[ "$PILOT" == true ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MODE" =~ ^(prepare|sync|describe)$ ]] || exit 1
+            [[ "$REQUESTED" =~ ^[a-z0-9][a-z0-9_-]*$ && "$REQUESTED" == "$DOCKERHUB_SCOPE" ]] || exit 1
+          fi
           export INDEX_COMMIT="$(git rev-parse HEAD)"
           echo "INDEX_COMMIT=$INDEX_COMMIT" >> "$GITHUB_ENV"
           python3 -B scripts/check-index-bundle.py index --require-staged
@@ -96,7 +108,7 @@ jobs:
         id: prepare
         if: inputs.mode == 'prepare' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_PREPARE == 'true')
         env:
-          DOCKERHUB_ADMIN_TOKEN: ${{ secrets.DOCKERHUB_ADMIN_TOKEN }}
+          DOCKERHUB_ADMIN_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
         run: |
           python3 -B scripts/dockerhub.py prepare --apply --scope "$SCOPE" --limit "$LIMIT" --report mirror-prepare.json
       - name: Reconcile versions and permitted aliases
@@ -124,7 +136,7 @@ jobs:
           !cancelled() && steps.verify.outcome == 'success' &&
           (inputs.mode == 'describe' || (github.event_name != 'workflow_dispatch' && vars.DOCKERHUB_AUTO_DESCRIBE == 'true'))
         env:
-          DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_DESCRIPTION_TOKEN'] }}
           PREPARING: ${{ steps.prepare.outcome }}
         run: |
           opts=()
