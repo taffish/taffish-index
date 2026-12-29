@@ -170,6 +170,9 @@ class Registry:
         try:
             (self._root / "registries.conf").touch(mode=0o600)
             (self._root / "empty").mkdir()
+            # Read exactly what a public consumer sees, even inside a writer job.
+            self._public = self._root / "public.json"
+            self._public.write_text('{"auths": {}}')
             auths = {}
             if self._token:
                 auth = base64.b64encode(f"taffish:{self._token}".encode()).decode("ascii")
@@ -193,9 +196,10 @@ class Registry:
         root = str(self._root)
         env = {key: root for key in ("XDG_CONFIG_HOME", "XDG_RUNTIME_DIR", "XDG_CACHE_HOME",
                                      "XDG_DATA_HOME", "DOCKER_CONFIG", "TMPDIR")}
+        auth = ["--authfile", str(self._public)] if reading else ["--dest-authfile", self._auth]
         cmd = ["skopeo", "--registries-conf", str(self._root / "registries.conf"),
                "--registries.d", str(self._root / "empty"), action,
-               "--authfile", self._auth, "--retry-times", "0", *args]
+               *auth, "--retry-times", "0", *args]
         # These references are constructed exclusively from validated repository, digest and tag.
         label = f"skopeo {action} failed source={args[-1] if reading else args[-2]}"
         if not reading:
@@ -244,8 +248,7 @@ class Registry:
 
     def _read(self, origin, name, digest, *, size=None, config=None):
         args = ["--raw", "--tls-verify=true", "--cert-dir", str(self._root / "empty")]
-        if origin == "ghcr.io" or not self._token:
-            args.append("--no-creds")
+        args.append("--no-creds")
         if config:
             args.append("--config")
         raw = self._run("inspect", *args, _source(origin, name, digest))
@@ -297,6 +300,6 @@ class Registry:
         empty = str(self._root / "empty")
         args = ["--all", "--preserve-digests", "--src-tls-verify=true", "--dest-tls-verify=true",
                 "--src-cert-dir", empty, "--dest-cert-dir", empty]
-        if origin == "ghcr.io":
-            args.append("--src-no-creds")
+        # This includes public Docker Hub -> Docker Hub alias/backup copies.
+        args.append("--src-no-creds")
         self._run("copy", *args, src, f"docker://docker.io/taffish/{name}:{tag}")

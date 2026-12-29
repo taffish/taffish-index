@@ -645,6 +645,7 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 - 使用 Skopeo 按摘要复制全部架构且保留原摘要，复核顶层与平台。新建仓库公开；
   [不可变规则](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)
   保护完整包装版、历史留存、旧架构标签和纯数字点分版本，保留 `latest` 可变。
+  在 GitHub 托管运行器上，清单复验与复制源端均按公开访问读取，Registry 写凭据只用于目标端。
   先预览匹配结果，设置后回读，已有不同策略交维护者核对。写入结果不明先回读；
   重跑按远端状态续办。每阶段默认每批 20 个仓库或标签操作，`pending` 继续下一批，
   `deferred` 对应待确认条件，`error` 需检查报告。错误不会回写 Index。

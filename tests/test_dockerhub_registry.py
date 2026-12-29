@@ -209,6 +209,18 @@ class TestRegistry(unittest.TestCase):
                 self.run_cmd.assert_called_once()
                 self.pause.assert_not_called()
 
+    def test_writer_verifies_docker_hub_as_a_public_reader(self):
+        self.run_cmd.side_effect = [ok(LIST), ok(FIRST), ok(SECOND), ok(FIRST), ok(CFG)]
+        with Registry(TOKEN) as registry:
+            registry.inspect("docker.io", "demo", digest(LIST), PINS)
+            registry.inspect("docker.io", "demo", digest(FIRST), {"linux/amd64": digest(FIRST)})
+            self.assertEqual(self.run_cmd.call_count, 5)
+            for invocation in self.run_cmd.call_args_list:
+                cmd = invocation.args[0]
+                self.assertIn("--no-creds", cmd)
+                auth = Path(cmd[cmd.index("--authfile") + 1])
+                self.assertEqual(json.loads(auth.read_text()), {"auths": {}})
+
     def test_copy_uses_private_authfile_and_preserves_entire_index(self):
         self.run_cmd.return_value = ok()
         with Registry(TOKEN) as registry:
@@ -216,8 +228,9 @@ class TestRegistry(unittest.TestCase):
                 registry.copy(origin, "demo", digest(LIST), "1.0-r1")
                 args, kwargs = self.run_cmd.call_args
                 cmd = args[0]
-                self.assertLess(cmd.index("copy"), cmd.index("--authfile"))
-                auth = Path(cmd[cmd.index("--authfile") + 1])
+                self.assertNotIn("--authfile", cmd)
+                self.assertLess(cmd.index("copy"), cmd.index("--dest-authfile"))
+                auth = Path(cmd[cmd.index("--dest-authfile") + 1])
                 self.assertEqual(stat.S_IMODE(auth.stat().st_mode), 0o600)
                 self.assertEqual(stat.S_IMODE(auth.parent.stat().st_mode), 0o700)
                 value = base64.b64encode(f"taffish:{TOKEN}".encode()).decode()
@@ -226,7 +239,8 @@ class TestRegistry(unittest.TestCase):
                                            "docker://docker.io/taffish/demo:1.0-r1"])
                 self.assertIn("--all", cmd)
                 self.assertIn("--preserve-digests", cmd)
-                self.assertEqual("--src-no-creds" in cmd, origin == "ghcr.io")
+                self.assertIn("--src-no-creds", cmd)
+                self.assertNotIn("--dest-no-creds", cmd)
                 self.assertEqual(cmd[cmd.index("--retry-times") + 1], "0")
                 self.assertGreater(kwargs["timeout"], 0)
                 self.assertEqual(kwargs["stderr"], subprocess.PIPE)
@@ -248,7 +262,7 @@ class TestRegistry(unittest.TestCase):
             self.run_cmd.assert_called_once()
             self.pause.assert_not_called()
             cmd = self.run_cmd.call_args.args[0]
-            self.assertFalse(Path(cmd[cmd.index("--authfile") + 1]).exists())
+            self.assertFalse(Path(cmd[cmd.index("--dest-authfile") + 1]).exists())
 
     def test_copy_reports_only_trusted_references_and_allowlisted_signals(self):
         for phase, message, status, kind in [

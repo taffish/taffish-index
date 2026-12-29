@@ -760,7 +760,9 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
   [immutable rule](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)
   protects full versions, legacy backups, old architecture tags and numeric
   dotted versions, leaving `latest` mutable. Preview matches and read back the
-  setting; leave conflicting policies for review. Read back uncertain writes
+  setting; leave conflicting policies for review. On GitHub-hosted runners,
+  verify manifests and read copy sources as public consumers; Registry write
+  credentials are for the destination only. Read back uncertain writes
   before retrying. Reconcile from remote state on rerun. The default phase
   limit is 20 repositories or tag operations. Continue `pending` next batch;
   review `deferred` conditions and `error` reports. Errors never update the Index.
