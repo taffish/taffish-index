@@ -187,6 +187,8 @@ raise 'aggregate must retrieve the exact producer attempts for the selected rout
   downloads.call('aggregate').map { |s| [s['with']['name'], s['with']['path'], s['if']] } == expected
 
 bundle_step = plan['steps'].find { |s| s['id'] == 'bundles' }
+raise 'observe READMEs only in scheduled and normal manual runs' unless
+  bundle_step.dig('env', 'MODE') == "${{ (github.event_name == 'schedule' || (!inputs.retry_failed && inputs.backfill_limit == '')) && 'scan' || 'retain' }}"
 raise 'plan must carry observations bound to its digest' unless
   plan.dig('outputs', 'bundles') == '${{ steps.bundles.outputs.digest }}' &&
   plan['steps'].last.dig('with', 'path').lines.map(&:strip) == %w[work/plan.json work/bundles.json] &&
@@ -328,7 +330,14 @@ Dir.mktmpdir('index-routes') do |root|
         doc['backend'] == backend && doc['results'] == [] && doc['workers_used'] == 0 && doc['runtime_version'] == 'not-run'
     end
     File.write(output, '')
+    env['MODE'] = 'retain'
     run.call(bundle_step['run'])
+    bundles_file = File.join(work, 'bundles.json')
+    raise 'retry observed mutable docs' if JSON.parse(File.read(bundles_file)).key?('readmes')
+    File.write(output, '')
+    env['MODE'] = 'scan'
+    run.call(bundle_step['run'])
+    raise 'empty plan skipped README observer' unless JSON.parse(File.read(bundles_file))['readmes'] == {}
     env['BUNDLES'] = File.read(output).strip.split('=').last
     env['OBSERVER'] = 'skipped'
     env['CATALOG'] = ''

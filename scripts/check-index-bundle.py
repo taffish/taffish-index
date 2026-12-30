@@ -10,6 +10,7 @@ import re
 import sys
 
 import interface_state
+import readme
 
 
 C0_ESCAPES = {json.dumps(chr(i))[1:-1]: f"\\u{i:04X}" for i in range(32) if i not in (9, 10, 13)}
@@ -289,6 +290,7 @@ def check_packages(index, report, channels):
             require(task not in tasks, f"duplicate release {task}")
             tasks.add(task)
             check_public_evidence(record, key)
+            readme.validate(record)
             records[key] = record
             repos[repo].add(name)
         latest = package["latest"]
@@ -351,6 +353,11 @@ def check_bundle(root, require_staged=False, *, baseline=False):
     report, history = check_reports(root, index, stamp)
     channels, gate = check_state(root, stamp, report, require_staged, baseline=baseline)
     records, rejected, pins = check_packages(index, report, channels)
+    pending = report.get("readme_retry", [])
+    eligible = {f"{app}@{version}" for (app, version), row in records.items()
+                if row.get("kind") == "tool" and "readme" not in row}
+    require(isinstance(pending, list) and all(isinstance(k, str) and k in eligible for k in pending)
+            and pending == sorted(set(pending)), "invalid pending Tool READMEs")
     check_observations(records, gate)
     if require_staged and not baseline:
         retired = {repo + "|" + version for repo, version, _ in rejected}
@@ -396,6 +403,10 @@ def compare(previous, current):
                     f"removed release without matching rejection: {key}")
             continue
         after = records[key]
+        if "readme" in before:
+            require("readme" in after, f"lost README for {key}")
+            if before["readme"]["commit"] == after["readme"]["commit"]:
+                require(before["readme"] == after["readme"], f"changed README at the same commit: {key}")
         require(source["repository"].lower() == after["source"]["repository"].lower()
                 and all(source[field] == after["source"][field] for field in ("ref", "commit"))
                 and before.get("repository_url") == after.get("repository_url")

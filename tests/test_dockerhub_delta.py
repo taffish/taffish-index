@@ -73,6 +73,45 @@ class Selection(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         self.finish(plan, ["aa"])
 
+    def test_readme_change_updates_only_the_recommended_overview(self):
+        world = World(self.doc)
+
+        def reconcile():
+            for phase in ("prepare", "sync", "describe"):
+                report = world.run(self.doc, phase, "aa", self.rules, promote=phase == "sync")
+                self.assertNotIn("error", report["counts"])
+
+        reconcile()
+        public_world(world)
+        world.writes.clear()
+        versions = self.doc["packages"]["aa"]["versions"]
+        versions[NEW]["readme"] = dict(commit="b" * 40, included="Other release.")
+        self.assertEqual(self.plan()["matrix"], [])
+        versions[OLD]["readme"] = dict(commit="c" * 40, included="Current release.")
+        plan = self.plan()
+        self.assertEqual(plan["matrix"], [dict(scope="aa", limit=5, slot=0)])
+        raw, rules = (json.dumps(x).encode() for x in (self.doc, self.rules))
+        with patch.dict(os.environ, self.env), patch("dockerhub_readback.time.sleep"):
+            self.assertEqual(readback(raw, rules, "aa", world)["errors"], {"aa": "Overview mismatch"})
+            reconcile()
+            self.assertEqual(world.writes, [("describe", "aa")])
+            verified = readback(raw, rules, "aa", world)
+        self.prior = build_baseline(plan, {"readback": verified}, "124", self.now)
+        versions[OLD]["readme"]["commit"] = "d" * 40
+        self.assertEqual(self.plan()["matrix"], [])
+        versions[OLD]["readme"]["included"] = "Revised text."
+        self.assertEqual(self.plan()["matrix"], plan["matrix"])
+        del versions[OLD]["readme"]
+        self.assertEqual(self.plan()["matrix"], plan["matrix"])
+
+    def test_invalid_recommended_readme_stops_planning_before_public_reads(self):
+        row = self.doc["packages"]["aa"]["versions"][OLD]
+        row["readme"] = dict(commit="main", included="Current release.")
+        with patch("dockerhub_delta.readback") as observe:
+            with self.assertRaises(ValueError):
+                self.plan("daily")
+            observe.assert_not_called()
+
     def test_daily_and_age_fallback(self):
         with patch("dockerhub_delta.readback", return_value={"errors":{"bb":"missing"}}):
             plan = self.plan("daily")

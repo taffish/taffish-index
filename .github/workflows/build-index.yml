@@ -152,6 +152,7 @@ jobs:
           sbcl --script tests/reliability.lisp
           python3 -B tests/test_index_bundle.py
           python3 -B tests/test_interface_catalog.py
+          python3 -B tests/test_readme.py
           ruby tests/catalog-workflow.rb --empty-plan
 
       - name: Check the previous index before planning
@@ -167,11 +168,15 @@ jobs:
           RETRY_FAILED_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.retry_failed && 'true' || 'false' }}
         run: bash scripts/action-plan.sh
 
-      - name: Observe bundled help at immutable App commits
+      - name: Observe bundled help and versioned Tool README sections
         id: bundles
+        env:
+          MODE: ${{ (github.event_name == 'schedule' || (!inputs.retry_failed && inputs.backfill_limit == '')) && 'scan' || 'retain' }}
         run: |
           set -euo pipefail
-          python3 -B scripts/check-interface-catalog.py --plan work/plan.json --output work/bundles.json
+          args=(--plan work/plan.json --output work/bundles.json)
+          if [[ "$MODE" == scan ]]; then args+=(--readmes); fi
+          python3 -B scripts/check-interface-catalog.py "${args[@]}"
           echo "digest=$(sha256sum work/bundles.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Choose runners by container task count

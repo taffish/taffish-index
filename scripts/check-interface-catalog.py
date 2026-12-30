@@ -15,6 +15,7 @@ from interfaces import (BUNDLE, MAIN, MAX_CATALOG, MAX_FILE, REPO, SCHEMA, SCHEM
                         catalog_entries, catalog_source, check_delivery, check_description,
                         check_progress, decode, digest, identity, key, matches, require, tag_version)
 from interface_state import POLICY, baseline, bind, fingerprint, read, releases, write
+import readme_source
 
 API = "https://api.github.com/repos/taffish/interface-catalog/"
 ERRORS = (KeyError, ValueError, TypeError, AttributeError, RecursionError, HTTPException, OSError)
@@ -130,8 +131,8 @@ def observe(root, ref, commit, fetch=download, *, full=False):
     return dict(policy=POLICY, base=base, source=source, manifest=raw.decode("utf-8"))
 
 
-def scan_bundles(root, plan, fetch=download):
-    base, _, _, state = baseline(root)
+def scan_bundles(root, plan, fetch=download, *, readmes=False):
+    base, index, _, state = baseline(root)
     require(plan["schema_version"] == "taffish.index.plan/v1"
             and matches("[a-f0-9]{64}", plan["plan_id"]), "expected a frozen plan")
     candidates = list(plan["accepted"]) + [task["record"] for task in plan["tasks"]]
@@ -165,7 +166,11 @@ def scan_bundles(root, plan, fetch=download):
         for token, result in zip(pending, pool.map(scan, pending.values())):
             observed[token] = result
     print(f"Bundled help: {len(pending)} checked, {len(observed) - len(pending)} unchanged.")
-    return dict(policy=POLICY, base=base, plan_id=plan["plan_id"], bundles=observed)
+    receipt = dict(policy=POLICY, base=base, plan_id=plan["plan_id"], bundles=observed)
+    if readmes:
+        retry = read(root / "reports/latest.json").get("readme_retry", []) if index else []
+        receipt["readmes"] = readme_source.scan(candidates, index, fetch, raw_url, retry=retry)
+    return receipt
 
 
 def main():
@@ -175,13 +180,15 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ref", help="main, refs/tags/<tag>, or latest-release")
     mode.add_argument("--plan", type=Path, help="check bundled interfaces instead of the Catalog")
+    parser.add_argument("--readmes", action="store_true", help="also observe versioned Tool README sections")
     parser.add_argument("--full", action="store_true", help="recheck every catalog delivery")
     args = parser.parse_args()
     try:
         if args.plan:
             require(not args.full, "--full is for the Catalog")
-            doc = scan_bundles(args.index_dir, read(args.plan))
+            doc = scan_bundles(args.index_dir, read(args.plan), readmes=args.readmes)
         else:
+            require(not args.readmes, "--readmes requires --plan")
             ref, commit = resolve(args.ref or os.getenv("TAFFISH_INTERFACE_REF") or "main")
             doc = observe(args.index_dir, ref, commit, full=args.full)
         write(args.output, doc)

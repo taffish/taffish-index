@@ -167,6 +167,25 @@ Catalog 绑定还在 `members` 中分别给出 `interface.cwl`、`review.json` �
 同修订仅在 CWL 摘要相同时优先随包，否则不切换至候选快照。未收录的发行版本单独计数，不借给相邻版本。
 网络失败不等于缺件。
 
+### Tool 的 README 摘要
+
+单个 Tool 版本可有 `readme`。其中 `commit` 是根 README.md 原件的提交，
+`included` 是该版英文 `## What's Included` 正文。放在 Tool 名称、完整包装版
+和短目录之后、`## Installation` 之前。只写一次。支持段落、单层短横列表、
+有表头和外侧竖线的表格、粗体、行内代码及指向仓内普通文件的相对链接。
+原正文和展开链接后各限 12 KiB。文件链接固定到 `source.commit`。
+
+正常计划用 `--readmes` 将观察结果装入现有的带摘要计划产物。新发行版可直接
+取发行提交。读取 main 时先按包名和完整版本匹配，用 Git 树核实原件与每次
+单父修改，仅允许同模式的根 README.md 内容变化。读取或核实失败保留同一发行
+身份的上次结果，未核实的小节不展示。新标签读取失败在报告的 `readme_retry`
+中留待常规轮次重试。回填和重试任务保留原文案，首收版本留待下一常规轮。
+未提供此字段的旧版本及 Flow 保持原展示。文案不参与安装、推荐、镜像或测试判定。
+
+Hub 随版本页显示正文。Docker Hub 只在推荐版的 Overview 写入本节，
+位于 Recommended image 之前。原 Release README 仍指向发行提交。
+说明按实际渲染结果判变，其他版本或单独的文档提交号变化不触发镜像增量。
+
 ### 默认安装推荐
 
 - 明确的 GitHub Release **Latest** 优先于版本号比较，包括维护者有意指定的较低版本；
@@ -709,6 +728,7 @@ Actions 摘要分阶段统计。核对版本、别名和说明的进度，以及
 
 ```sh
 python3 -B tests/test_interface_catalog.py
+python3 -B tests/test_readme.py
 python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
 python3 -B tests/dockerhub-simulation.py
 ruby tests/dockerhub-workflow.rb
@@ -781,7 +801,7 @@ sbcl --script scripts/index-phase.lisp plan \
 
 # 只读获取两份观察结果，使用同一份 Index 副本。
 python3 -B scripts/check-interface-catalog.py --index-dir work/index \
-  --plan work/plan.json --output work/bundles.json
+  --plan work/plan.json --output work/bundles.json --readmes
 python3 -B scripts/check-interface-catalog.py --index-dir work/index \
   --output work/catalog.json
 

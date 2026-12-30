@@ -159,6 +159,22 @@ class InventoryTests(unittest.TestCase):
                          f"[Release README](https://github.com/taffish/a-tool/blob/{record['source']['commit']}/README.md)")
                 self.assertEqual(intro.splitlines().count(links), 1)
 
+    def test_included_is_inserted_verbatim_without_changing_release_links(self):
+        marker = "## Recommended image\n\n"
+        short, original = render(self.record, "Keep legacy.")
+        self.assertNotIn("## What's Included", original)
+        self.assertIn(f"/blob/{'a' * 40}/README.md)\n\n{marker}", original)
+        body = "**Example** includes two commands.\n\n- `first`\n- `second`"
+        self.record["readme"] = dict(commit="b" * 40, included=body)
+        expected = original.replace(marker, f"## What's Included\n\n{body}\n\n{marker}")
+        self.assertEqual(render(self.record, "Keep legacy."), (short, expected))
+
+    def test_invalid_readme_cannot_enter_overview(self):
+        for bad in (None, dict(commit="main", included="Example."),
+                    dict(commit="b" * 40, included="<script>bad</script>")):
+            with self.subTest(readme=bad), self.assertRaises(ValueError):
+                render(dict(self.record, readme=bad))
+
     def test_separate_pull_blocks_for_both_registries(self):
         for version, record in self.app["versions"].items():
             with self.subTest(version=version):

@@ -179,6 +179,33 @@ Within that identity choose the higher description revision. On a tie prefer bun
 identical CWL. A mismatch prevents promotion of the candidate snapshot. Unindexed entries
 are counted, never attached to adjacent versions. A network error is not a missing description.
 
+### Tool README excerpts
+
+A Tool version may carry a `readme` object. Its `commit` identifies the root
+README.md and `included` contains the English body of `## What's Included`.
+Write the section once, after the Tool name, full package version and navigation
+and before `## Installation`. Use paragraphs, flat dash lists, pipe tables with
+headers and outer pipes, bold, inline code and relative links to regular files
+in the repository. The UTF-8 body must fit in 12 KiB both before and after file
+links expand to URLs pinned to `source.commit`.
+
+Normal plans use `--readmes` to include these observations in the existing
+digest-checked plan artifact. New releases can supply their tagged README.
+For main, the observer matches the exact package and version and checks the
+blob and every intervening Git tree. Each commit must have one parent and
+change only the contents of the regular root README.md, preserving its mode.
+If a check fails, the last verified excerpt for that release stays in place.
+The report lists failed first reads of tags in `readme_retry` for the next
+normal scan. Backfill and retry runs retain existing excerpts and defer new
+ones. Older records without excerpts and Flows keep their original behavior.
+This display data has no role in installation, selection, images or tests.
+
+TAFFISH Hub shows the excerpt on the matching version page. Docker Hub shows
+the recommended version's excerpt before Recommended image. Release README
+still links to the tagged commit. The mirror compares rendered descriptions,
+so a documentation commit alone or a change to a non-default excerpt does
+not trigger incremental reconciliation.
+
 ### Default install recommendation
 
 - A verified GitHub Release **Latest** takes priority over version ordering,
@@ -842,6 +869,7 @@ last command reads the existing staged snapshot. Omit `--require-staged` for old
 
 ```sh
 python3 -B tests/test_interface_catalog.py
+python3 -B tests/test_readme.py
 python3 -B -m unittest discover -s tests -p 'test_dockerhub*.py'
 python3 -B tests/dockerhub-simulation.py
 ruby tests/dockerhub-workflow.rb
@@ -916,7 +944,7 @@ sbcl --script scripts/index-phase.lisp plan \
 
 # Read both observations against the same Index copy.
 python3 -B scripts/check-interface-catalog.py --index-dir work/index \
-  --plan work/plan.json --output work/bundles.json
+  --plan work/plan.json --output work/bundles.json --readmes
 python3 -B scripts/check-interface-catalog.py --index-dir work/index \
   --output work/catalog.json
 

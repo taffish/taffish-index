@@ -3,6 +3,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import sys
+import readme
 
 from interfaces import (BUNDLE, MAX_FILE, UNKNOWN, Conflict, catalog_entries, catalog_source,
                         check_file, check_progress, decode, digest, fields, identity, key,
@@ -137,9 +138,45 @@ def receipt(path, expected, base, kind):
     require(matches("[a-f0-9]{64}", expected) and digest(raw) == expected,
             f"{kind} artifact digest mismatch")
     doc = decode(raw)
-    fields(doc, "policy base " + ("source manifest" if kind == "catalog" else "plan_id bundles"))
+    names = "source manifest" if kind == "catalog" else "plan_id bundles"
+    if kind == "bundles" and isinstance(doc, dict) and "readmes" in doc:
+        names += " readmes"
+        require(isinstance(doc["readmes"], dict) and isinstance(doc.get("bundles"), dict)
+                and doc["readmes"].keys() <= doc["bundles"].keys(), "orphaned README observation")
+    fields(doc, "policy base " + names)
     require(doc["policy"] == POLICY and doc["base"] == base, f"{kind} artifact baseline mismatch")
     return doc
+
+
+def project_readmes(index, old, changes, retry=()):
+    """Only attach to an exact accepted identity, independently of the Catalog."""
+    previous = {fingerprint(identity(row)): row.get("readme") for row in releases(old)} if old else {}
+    pending = []
+    for row in releases(index):
+        release = identity(row)
+        token = fingerprint(release)
+        row.pop("readme", None)
+        if row.get("kind") != "tool":
+            continue
+        data = changes.get(token) if changes else None
+        if data is None:
+            data = previous.get(token)
+        if data is not None:
+            row["readme"] = data
+            readme.validate(row)
+        elif (changes is None and (token not in previous or key(release) in retry)
+              or changes is not None and token in changes):
+            pending.append(key(release))
+    return sorted(pending)
+
+
+def write_packages(staging, index, report):
+    write(staging / "index.json", index)
+    for path in (staging / "packages").glob("*.json"):
+        write(path, index["packages"][path.stem])
+    dated = index["generated_at"].replace("-", "_").replace(":", "_") + ".json"
+    write(staging / "reports/latest.json", report)
+    write(staging / "reports" / dated, report)
 
 
 def project(staging, previous, plan_id, observations=None, catalog=None, unavailable=False):
@@ -147,13 +184,19 @@ def project(staging, previous, plan_id, observations=None, catalog=None, unavail
     base, old, prior, state = baseline(previous)
     index = read(staging / "index.json")
     source, text, entries = old.get("interface_source"), state.get("manifest"), prior
-    by_name = {}
+    by_name, seen = {}, {}
     if observations:
         seen = receipt(*observations, base, "bundles")
         require(seen["plan_id"] == plan_id, "bundled observations for a different plan")
         by_name = seen["bundles"]
-    elif not source:
+    report = read(staging / "reports/latest.json")
+    retry = read(previous / "reports/latest.json").get("readme_retry", []) if old else []
+    pending = project_readmes(index, old, seen.get("readmes"), retry)
+    if pending:
+        report["readme_retry"] = pending
+    if not observations and not source:
         require(not catalog, "missing bundled observations")
+        write_packages(staging, index, report)
         return
     bundles = {}
     for row in releases(index):
@@ -180,6 +223,7 @@ def project(staging, previous, plan_id, observations=None, catalog=None, unavail
             mode = "verified"
     if not source:
         # First observation not available yet: keep the historical shape and pointer.
+        write_packages(staging, index, report)
         return
 
     result = bind(index, entries, bundles, strict=False)
@@ -190,19 +234,13 @@ def project(staging, previous, plan_id, observations=None, catalog=None, unavail
     stamp = index["generated_at"]
     next_state = dict(policy=POLICY, generated_at=stamp, manifest=text, bundles=bundles)
     compare(old, prior, state, index, entries, next_state)
-    report = read(staging / "reports/latest.json")
     counts = metrics(result, entries)
     report["interfaces"] = {"mode": mode, "counts": counts}
     for name, item in result.items():
         if item in (UNKNOWN, CONFLICT):
             print(f"::warning::Interface {item['status']}: {name}", file=sys.stderr)
     write(staging / STATE, next_state)
-    write(staging / "index.json", index)
-    for path in (staging / "packages").glob("*.json"):
-        write(path, index["packages"][path.stem])
-    dated = stamp.replace("-", "_").replace(":", "_") + ".json"
-    write(staging / "reports/latest.json", report)
-    write(staging / "reports" / dated, report)
+    write_packages(staging, index, report)
     validate(staging, index, report)
     print(f"Interface: {mode} {source['commit']}, {counts}")
 

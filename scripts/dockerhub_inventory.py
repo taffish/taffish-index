@@ -3,6 +3,8 @@ import html
 import re
 import textwrap
 
+import readme
+
 
 TAFFISH_PAPER = "https://doi.org/10.1093/bioinformatics/btag825"
 
@@ -140,7 +142,7 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         short = short.encode()[:97].decode(errors="ignore").rstrip() + "..."
     c = record["container"]
     target = record["repository_slug"]
-    readme = f"{record['repository_url']}/blob/{record['source']['commit']}/README.md"
+    release_readme = f"{record['repository_url']}/blob/{record['source']['commit']}/README.md"
     hub = f"https://taffish.github.io/en/apps/{name}/{version}/"
     lines = [
         f"# {_markdown(title)}", "", _markdown(summary), "",
@@ -150,9 +152,12 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         f"[cite the TAFFISH paper]({TAFFISH_PAPER}).", "",
         f"[Website](https://taffish.com) · [TAFFISH Hub]({hub}) · "
         "[GitHub](https://github.com/taffish) · [TAFFISH Core](https://github.com/taffish/taffish) · "
-        f"[Release README]({readme})", "",
-        "## Recommended image", "",
+        f"[Release README]({release_readme})", "",
     ]
+    included = readme.validate(record)
+    if included is not None:
+        lines += [readme.HEADING, "", included, ""]
+    lines += ["## Recommended image", ""]
     if latest_state in (None, "different") and hold_reason is not None:
         lines += ["> **Compatibility notice:** `latest` still points to the legacy image. "
                   + _markdown(hold_reason), ""]
