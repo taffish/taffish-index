@@ -1,6 +1,6 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-30T07:15:38Z",
+  "generated_at": "2026-12-30T07:25:06Z",
   "organization": "taffish",
   "counts": {
     "packages": 283,
@@ -389,6 +389,10 @@
             "license": "GPL-3.0",
             "citation": "Dainat J. 2022. Another Gtf/Gff Analysis Toolkit (AGAT): Resolve interoperability issues and accomplish more with your annotations. Plant and Animal Genome XXIX Conference. https://github.com/NBISweden/AGAT.",
             "doi": "10.5281/zenodo.3552717"
+          },
+          "readme": {
+            "commit": "190ccd3fd35ff4b3f11b23cd02e0d8093c3b8b89",
+            "included": "AGAT 1.7.0 defaults to `agat`. Use `agat --tools` for the full list. Pass script names like these directly after the launcher.\n\n- **Annotation formats** — `agat_convert_sp_gxf2gxf.pl` standardizes GFF/GTF files. `agat_convert_sp_gff2gtf.pl` and `agat_convert_sp_gff2bed.pl` export GTF and BED.\n- **Feature summaries and sequences** — `agat_sp_statistics.pl` reports annotation statistics. `agat_sp_extract_sequences.pl` needs your matching genome FASTA."
           },
           "interface": {
             "source": "catalog",
@@ -2640,6 +2644,10 @@
             "doi": "10.1038/s41598-021-91456-0",
             "pmid": "34135355"
           },
+          "readme": {
+            "commit": "b48df5244369339addecdf1ed30d246f891770fe",
+            "included": "**AMRFinderPlus 4.2.22** runs as `amrfinder`. The image includes upstream companion programs and support files. The main database is separate and has its own version. The image also supplies the maintenance commands `amrfinder_update` for network downloads and `amrfinder_index` for local indexes. To select either command, give its name after the launcher."
+          },
           "interface": {
             "source": "bundled",
             "revision": 1,
@@ -3014,6 +3022,10 @@
             "doi": "10.1093/nar/gkaf334",
             "pmid": "40276974"
           },
+          "readme": {
+            "commit": "8f8ed1b4b4c4dcc755cfdafa24655fd40750c76d",
+            "included": "**antiSMASH 8.0.4** is the standalone Linux amd64 distribution. Select `antismash` after the TAFFISH launcher for the local command-line program.\n\n- The required databases are already in `/local/databases`. The separate `download-antismash-databases` utility uses the network.\n- Bundled helpers include `prodigal` for gene prediction and `diamond`, `hmmscan`, `hmmsearch`, `blastp` and `makeblastdb` for searches and database preparation."
+          },
           "interface": null
         }
       }
@@ -3227,6 +3239,10 @@
             "doi": "10.1101/gr.257246.119",
             "pmid": "33441414"
           },
+          "readme": {
+            "commit": "b9ae356dfe2c55fc2538e60efa45c4a57d87fbf5",
+            "included": "Arriba 2.5.1 defaults to `arriba` for fusion calls from STAR alignments. The release includes STAR, samtools and scripts such as those listed below.\n\n- `run_arriba.sh` and `run_arriba_on_prealigned_bam.sh` provide workflows for reads and existing alignments.\n- `draw_fusions.R` produces PDF plots, `convert_fusions_to_vcf.sh` exports VCF and `annotate_exon_numbers.sh` adds exon numbers.\n- `download_references.sh` downloads references and builds STAR indexes in the working directory. Filter and annotation databases are bundled. Genomes, GTF files and STAR indexes are separate."
+          },
           "interface": {
             "source": "catalog",
             "revision": 1,
@@ -3417,6 +3433,10 @@
             "citation": "Florea L, Song L, Salzberg SL. F1000Research 2013, 2:188.",
             "doi": "10.12688/f1000research.2-188.v2",
             "pmid": "24555089"
+          },
+          "readme": {
+            "commit": "68d90b3a06432be8dd8e19173af34e5696cec79b",
+            "included": "ASprofile b-1.0.4 includes four commands. Name the program after the launcher.\n\n- **Splicing events** — `extract-as` is the default. `summarize_as.pl` summarizes events.\n- **Expression** — `extract-as-fpkm` extracts event expression and `collect_fpkm.pl` combines tables.\n\n**Both Perl scripts can delete unrelated files even on success.** Use a fresh disposable directory with copies of inputs only. Event IDs, set labels and numeric values can match filenames.\n\nOn ARM64, `extract-as-fpkm` can fail on valid input even when it writes plausible output. The same tests passed on native Linux amd64."
           },
           "interface": {
             "source": "bundled",
@@ -3822,6 +3842,10 @@
             "doi": "10.1016/j.cels.2020.02.009",
             "pmid": "32213349"
           },
+          "readme": {
+            "commit": "f4f858310621f0c36879d2d7594a5b8859dabbe4",
+            "included": "**ataqv 1.5.0** includes ATAC-seq quality metrics and report tools. Choose a program after the TAFFISH launcher.\n\n- `ataqv` calculates alignment metrics. `mkarv` builds an offline HTML report from bulk or read-group JSON. Single-nucleus tables need a separate table viewer.\n- `ataqv-viewer` serves an existing report over HTTP. `srvarv` is the original upstream server.\n\nKeep the unauthenticated report server on localhost. It has no TLS."
+          },
           "interface": {
             "source": "catalog",
             "revision": 1,
@@ -4212,6 +4236,10 @@
             "doi": "10.1093/bioinformatics/btn013",
             "pmid": "18218656"
           },
+          "readme": {
+            "commit": "0b743465e5a95078e10d23c25c0db6c2659ca7bf",
+            "included": "AUGUSTUS 3.6.0 includes species parameters and defaults to `augustus` for gene prediction. Selected utilities cover training, alignment data and comparative prediction.\n\n- `bam2hints` and `bam2wig` produce hints and coverage tracks. `getAnnoFasta.pl` extracts predicted sequences.\n- `new_species.pl` and `etraining` need a writable copy of the configuration for training.\n- `load2sqlitedb` prepares local data for comparative prediction. `homGeneMapping` requires external HAL tools.\n\nSome scripts need extra software, including BLAT for autoAug and Compleasm for `compleasm_to_hints.py`. The optional `bamToWig.py` can download UCSC executables."
+          },
           "interface": {
             "source": "catalog",
             "revision": 1,
@@ -4405,6 +4433,10 @@
             "citation": "Eberhardt et al. 2021",
             "doi": "10.1021/acs.jcim.1c00203",
             "pmid": "34278794"
+          },
+          "readme": {
+            "commit": "ceddfffb044ed3a6ad434c9335c40a5d27daa300",
+            "included": "**AutoDock Vina 1.2.7** defaults to `vina`. Select another executable by name after the launcher.\n\n- **Files** — `vina_split` splits a multi-model output.\n- **Meeko scripts** — `mk_prepare_ligand.py`, `mk_prepare_receptor.py` and `mk_export.py` are separate programs.\n- **Scripting** — `python` runs **Python 3.10.20** with the `vina` module."
           },
           "interface": {
             "source": "catalog",
