@@ -672,8 +672,11 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 **启用顺序（另行授权）**：在 GitHub 配置仅允许 main 的 `dockerhub` Environment。
 仓库变量 `DOCKERHUB_SCOPE` 填已核准的短仓名（逗号分隔，全部明确获准才用 `*`），
 `DOCKERHUB_LIMIT` 控制每阶段批量（0 不限）。手动 `scope` 只能缩小写入范围。
-按步骤配置账号 `taffish` 的 Environment Secrets，核实权限后设仓库变量
-`DOCKERHUB_ENABLED=true` 开放手动写入。各步骤凭据分别传入，同属一个作业。
+仓库变量 `DOCKERHUB_USERNAME` 只指定登录用的 Docker ID（小写；未设或为空时用 `taffish`）。
+镜像和仓库始终归属 `taffish/`。用组织维护者的个人令牌时，填维护者的 Docker ID，
+并按下表配置同一账号的两枚 Environment Secrets。各步骤独立传入对应凭据；预览和公开回读保持匿名。
+切换前关闭自动同步和写入，等在途作业结束后一起更换登录名和凭据。
+核实权限后设仓库变量 `DOCKERHUB_ENABLED=true` 开放手动写入，先做单仓验证再恢复自动同步。
 
 | 手动阶段 | Secret | 操作 |
 | --- | --- | --- |

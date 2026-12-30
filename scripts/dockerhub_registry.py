@@ -158,10 +158,11 @@ def _image_size(image):
 class Registry:
     """Use as a context manager. No ambient Docker login or caller environment."""
 
-    def __init__(self, token=None):
+    def __init__(self, token=None, *, username="taffish"):
         _check(token is None or (isinstance(token, str) and token.strip() == token and token),
                "invalid Docker Hub credentials")
         self._token = token
+        self._username = username
         self._quota_exhausted = False
 
     def __enter__(self):
@@ -175,7 +176,7 @@ class Registry:
             self._public.write_text('{"auths": {}}')
             auths = {}
             if self._token:
-                auth = base64.b64encode(f"taffish:{self._token}".encode()).decode("ascii")
+                auth = base64.b64encode(f"{self._username}:{self._token}".encode()).decode("ascii")
                 auths = {"docker.io": {"auth": auth}}
             with tempfile.NamedTemporaryFile("w", dir=self._root, delete=False) as out:
                 self._auth = out.name  # Created with mode 0600, including on the first write.

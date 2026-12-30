@@ -797,10 +797,16 @@ python3 -B tests/test_dockerhub.py --index index/index.json --tags /path/to/tag-
 **Enabling writes (separate approval):** restrict the GitHub `dockerhub` Environment
 to main. Set repository variable `DOCKERHUB_SCOPE` to approved comma-separated
 short names (`*` only after approving all); `DOCKERHUB_LIMIT` sets the per-phase
-limit (0 unlimited). Manual `scope` can only narrow writes. Configure Environment
-Secrets for account `taffish` by phase, verify permissions, then set repository
-variable `DOCKERHUB_ENABLED=true` for manual writes. Secrets are passed to
-separate steps of the same job.
+limit (0 unlimited). Manual `scope` can only narrow writes. Repository variable
+`DOCKERHUB_USERNAME` selects the login Docker ID only (lowercase; unset or empty
+defaults to `taffish`). Repositories and images always stay under `taffish/`.
+For personal tokens from an organization maintainer, use that person's Docker ID
+and configure both Environment Secrets below for that account. Each step receives
+its own credentials; previews and public readback stay anonymous.
+Before switching accounts, disable automatic sync and writes, then drain active
+jobs. Rotate both secrets together with the login, check permissions, then set
+repository variable `DOCKERHUB_ENABLED=true` for manual writes. Verify one
+repository before resuming automatic sync.
 
 | Manual phase | Secret | Operation |
 | --- | --- | --- |

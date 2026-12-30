@@ -94,7 +94,9 @@ preview_step = preview["steps"].find { |s| s["run"].to_s.include?("--report prev
   raise "missing phase summary" unless step.fetch("run").include?('--summary "$GITHUB_STEP_SUMMARY"')
 end
 management = "secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN']"
+raise unless mirror.to_s.scan(/vars\.DOCKERHUB_USERNAME/).size == edits.size
 edits.zip(%w[prepare sync describe], %w[ADMIN_TOKEN TOKEN DESCRIPTION_TOKEN]).each do |step, mode, key|
+  raise unless step.dig("env", "DOCKERHUB_USERNAME") == '${{ vars.DOCKERHUB_USERNAME }}'
   raise unless steps.index(step) > checks && step["run"].include?("dockerhub.py #{mode} --apply")
   raise unless step["if"].include?("contains(fromJSON(needs.partition.outputs.plan).phases, '#{mode}')")
   raise unless step["run"].include?('--scope "$SCOPE" --limit "$LIMIT"')

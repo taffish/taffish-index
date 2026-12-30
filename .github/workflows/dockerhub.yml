@@ -168,6 +168,7 @@ jobs:
         id: prepare
         if: contains(fromJSON(needs.partition.outputs.plan).phases, 'prepare')
         env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_ADMIN_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
         run: |
           python3 -B scripts/dockerhub.py prepare --apply --scope "$SCOPE" --limit "$LIMIT" --report mirror-prepare.json --summary "$GITHUB_STEP_SUMMARY"
@@ -176,6 +177,7 @@ jobs:
           !cancelled() && steps.verify.outcome == 'success' &&
           contains(fromJSON(needs.partition.outputs.plan).phases, 'sync')
         env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           MODE: ${{ fromJSON(needs.partition.outputs.plan).mode }}
           PROMOTE: ${{ fromJSON(needs.partition.outputs.plan).promote }}
@@ -194,6 +196,7 @@ jobs:
           !cancelled() && steps.verify.outcome == 'success' &&
           contains(fromJSON(needs.partition.outputs.plan).phases, 'describe')
         env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
           STANDALONE: ${{ inputs.mode == 'describe' }}
         run: |

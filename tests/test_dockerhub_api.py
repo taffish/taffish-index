@@ -213,9 +213,10 @@ class DockerHubAPI(unittest.TestCase):
 
     def test_refresh_bearer_only_once_after_explicit_rejection(self):
         self.replies(LOGIN, error(401), {"access_token": "renewed"}, INFO)
-        self.assertEqual(Hub(token="secret").repo("demo"), INFO)
+        self.assertEqual(Hub("owner123", "secret").repo("demo"), INFO)
+        for attempt in (0, 2):
+            self.check(attempt, "POST", "/auth/token", {"identifier": "owner123", "secret": "secret"})
         self.check(1, "GET", REPO, auth=True)
-        self.check(2, "POST", "/auth/token", {"identifier": "taffish", "secret": "secret"})
         self.assertEqual(self.send.call_args.args[0].get_header("Authorization"), "Bearer renewed")
         self.replies(LOGIN, error(401), LOGIN, error(401))
         with self.assertRaisesRegex(HubError, "HTTP 401"):

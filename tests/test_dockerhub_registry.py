@@ -222,8 +222,13 @@ class TestRegistry(unittest.TestCase):
                 self.assertEqual(json.loads(auth.read_text()), {"auths": {}})
 
     def test_copy_uses_private_authfile_and_preserves_entire_index(self):
+        for options in ({}, {"username": "owner123"}):
+            with self.subTest(options=options):
+                self.check_copy(options)
+
+    def check_copy(self, options):
         self.run_cmd.return_value = ok()
-        with Registry(TOKEN) as registry:
+        with Registry(TOKEN, **options) as registry:
             for origin in ("docker.io", "ghcr.io"):
                 registry.copy(origin, "demo", digest(LIST), "1.0-r1")
                 args, kwargs = self.run_cmd.call_args
@@ -233,7 +238,8 @@ class TestRegistry(unittest.TestCase):
                 auth = Path(cmd[cmd.index("--dest-authfile") + 1])
                 self.assertEqual(stat.S_IMODE(auth.stat().st_mode), 0o600)
                 self.assertEqual(stat.S_IMODE(auth.parent.stat().st_mode), 0o700)
-                value = base64.b64encode(f"taffish:{TOKEN}".encode()).decode()
+                login = options.get("username", "taffish")
+                value = base64.b64encode(f"{login}:{TOKEN}".encode()).decode()
                 self.assertEqual(json.loads(auth.read_text()), {"auths": {"docker.io": {"auth": value}}})
                 self.assertEqual(cmd[-2:], [f"docker://{origin}/taffish/demo@{digest(LIST)}",
                                            "docker://docker.io/taffish/demo:1.0-r1"])

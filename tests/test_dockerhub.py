@@ -205,7 +205,7 @@ class Reconciliation(unittest.TestCase):
             main()
         hub.assert_not_called()
 
-    def cli(self, mode, *, after=None, scope="*", reject=False):
+    def cli(self, mode, *, after=None, scope="*", reject=False, username=""):
         contents = {ROOT / "index/index.json": self.doc, ROOT / "dockerhub.json": self.policy}
         argv = ["mirror", mode, "--apply", "--scope", scope]
         if after is not None:
@@ -213,6 +213,8 @@ class Reconciliation(unittest.TestCase):
             argv += ["--after", "previous.json"]
         env = dict(DOCKERHUB_SCOPE="*", INDEX_COMMIT="a"*40, DOCKERHUB_ADMIN_TOKEN="admin",
                    DOCKERHUB_TOKEN="mirror", DOCKERHUB_DESCRIPTION_TOKEN="description")
+        if username is not None:
+            env["DOCKERHUB_USERNAME"] = username
         with patch.dict("os.environ", env), patch.object(sys, "argv", argv), \
                 patch.object(Path, "read_bytes", lambda p: json.dumps(contents[p]).encode()), \
                 patch("dockerhub.Registry", return_value=nullcontext(self.world)) as registry, \
@@ -228,7 +230,55 @@ class Reconciliation(unittest.TestCase):
             if result["counts"] == {"pending": result["repositories"]}:
                 hub.assert_not_called()
                 registry.assert_not_called()
+            else:
+                login = username or "taffish"
+                token = {"prepare": "admin", "sync": "mirror", "describe": "description"}[mode]
+                hub.assert_called_once_with(username=login, token=token)
+                if mode == "sync":
+                    registry.assert_called_once_with(username=login, token=token)
+                elif mode == "describe":
+                    registry.assert_called_once_with()
+                else:
+                    registry.assert_not_called()
             return result
+
+    def test_login_is_not_part_of_the_mirror_identity(self):
+        with patch.dict("os.environ", {}, clear=True):
+            for login in (None, "", "owner123"):
+                with self.subTest(login=login):
+                    prepare = self.cli("prepare", username=login)
+                    sync = self.cli("sync", username=login, after=prepare)
+                    report = self.cli("describe", username=login, after=sync)
+                    self.assertNotIn("owner123", json.dumps([prepare, sync, report]))
+
+    def test_bad_login_stops_before_authentication(self):
+        for value in (" ", "user:pass", "owner/repo", "id@example.org", "user\n", "x"*31):
+            env = dict(DOCKERHUB_SCOPE="*", DOCKERHUB_TOKEN="mock", DOCKERHUB_USERNAME=value)
+            with self.subTest(value=value), patch.dict("os.environ", env, clear=True), \
+                    patch.object(sys, "argv", ["mirror", "sync", "--apply", "--scope", "fixture"]), \
+                    patch("dockerhub.Hub") as hub, patch("dockerhub.Registry") as registry, \
+                    patch("sys.stderr", new_callable=io.StringIO) as err:
+                with self.assertRaises(SystemExit):
+                    main()
+                self.assertIn("DOCKERHUB_USERNAME", err.getvalue())
+                if value.strip():
+                    self.assertNotIn(value, err.getvalue())
+                hub.assert_not_called()
+                registry.assert_not_called()
+
+    def test_preview_ignores_writer_login(self):
+        env = dict(DOCKERHUB_USERNAME="not:a:login", DOCKERHUB_TOKEN="mock", DOCKERHUB_ADMIN_TOKEN="mock")
+        for mode in ("plan", "audit"):
+            with self.subTest(mode=mode), patch.dict("os.environ", env, clear=True), \
+                    patch.object(sys, "argv", ["mirror", mode]), patch("sys.stdout"), \
+                    patch("dockerhub.Mirror.run", return_value={"counts": {}}), \
+                    patch("dockerhub.Hub") as hub, patch("dockerhub.Registry") as registry:
+                self.assertEqual(main(), 0)
+                for client in (hub, registry):
+                    if mode == "plan":
+                        client.assert_not_called()
+                    else:
+                        client.assert_called_once_with()
 
     def test_after_rejects_unrelated_phase_snapshot_or_scope_before_login(self):
         prepare = self.cli("prepare")

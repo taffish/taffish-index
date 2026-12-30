@@ -545,19 +545,24 @@ def main():
         prior = json.loads(args.after.read_bytes())
         blocked = blocked_repositories(prior, args.mode, snapshot, doc, args.scope, policy)
         offline = len(blocked) == prior["repositories"]
-    token = None
+    credentials = {}
     if args.apply:
+        # Only the writer's login is configurable. All repositories stay under taffish.
+        username = os.environ.get("DOCKERHUB_USERNAME") or "taffish"
+        if not re.fullmatch(r"[a-z0-9]{4,30}", username):
+            parser.error("DOCKERHUB_USERNAME must be a lowercase Docker ID (4-30 letters or digits)")
         secret = {"prepare": "DOCKERHUB_ADMIN_TOKEN", "sync": "DOCKERHUB_TOKEN",
                   "describe": "DOCKERHUB_DESCRIPTION_TOKEN"}[args.mode]
         token = os.environ.get(secret)
         if not token:
             parser.error(f"{secret} is required")
+        credentials = dict(username=username, token=token)
     destination = args.report.open("x", encoding="utf-8") if args.report else nullcontext(sys.stdout)
     transport = nullcontext()
     if not offline and args.mode in ("sync", "audit", "describe"):
-        transport = Registry(token if args.mode == "sync" else None)
+        transport = Registry(**credentials) if args.mode == "sync" else Registry()
     with destination as stream, transport as registry:
-        hub = None if offline else Hub(token=token)
+        hub = None if offline else Hub(**credentials)
         mirror = Mirror(policy, args.mode, hub, registry,
                         promote=args.promote, limit=args.limit, onboarding=args.onboarding,
                         preparing=args.preparing,
