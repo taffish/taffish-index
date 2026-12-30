@@ -192,8 +192,13 @@ links expand to URLs pinned to `source.commit`.
 Normal plans use `--readmes` to include these observations in the existing
 digest-checked plan artifact. New releases can supply their tagged README.
 For main, the observer matches the exact package and version and checks the
-blob and every intervening Git tree. Each commit must have one parent and
-change only the contents of the regular root README.md, preserving its mode.
+blob and every intervening Git tree. Each commit must have one parent.
+Only the contents of the regular root README.md may change, preserving its
+mode. [Five reviewed historical commits](scripts/readme_source.py) are
+accepted only as direct children of their exact releases, with the same
+README blob and mode. The repository, Tool, command, version and both commit
+IDs must match. All later commits follow the usual README-only rule. File
+links still resolve against the original release.
 If a check fails, the last verified excerpt for that release stays in place.
 The report lists failed first reads of tags in `readme_retry` for the next
 normal scan. Backfill and retry runs retain existing excerpts and defer new

@@ -3,12 +3,14 @@ from contextlib import redirect_stderr
 from copy import deepcopy
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 scripts = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(scripts))
@@ -111,10 +113,74 @@ class GitHistory(unittest.TestCase):
             if ref in fail:
                 raise TimeoutError()
             return (self.git("show", ref + ":README.md") + "\n").encode()
-        with redirect_stderr(StringIO()):
+        # Use the production URL for identity checks, but allow only our local Git fixture.
+        with redirect_stderr(StringIO()), patch.dict(os.environ, {
+            "GIT_ALLOW_PROTOCOL": "file", "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": f"url.{self.repo.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_0": REPO,
+        }):
             return readme_source.scan(
                 rows or [self.record], old or index(self.record), fetch, lambda repo, ref, path: ref,
-                retry=retry, prove=lambda repo, *args: readme_source.verify(self.repo.as_uri(), *args))
+                retry=retry)
+
+    def test_reviewed_child_preserves_release_links_and_later_checks(self):
+        release = self.record["source"]["commit"]
+        path = self.repo / "docs/extra.tsv"
+        path.write_text("added after release")
+        child = self.commit("# Previous")
+        tip = self.commit(markdown())
+        self.assertEqual(self.scan(), {})
+        with patch.dict(readme_source.REVIEWED_EDGES, {("demo", VERSION): (release, child)}):
+            changes = self.scan()
+            self.assertEqual(changes[self.token]["commit"], tip)
+            self.assertIn(f"/blob/{release}/docs/list.tsv", changes[self.token]["included"])
+            previous = index(self.record)
+            state.project_readmes(previous, index(self.record), changes)
+            self.commit(markdown("[extra](docs/extra.tsv)"))
+            self.assertEqual(self.scan(), {})
+            self.assertEqual(self.scan(previous), {})
+            path.write_text("edited again")
+            self.commit("intermediate")
+            path.write_text("added after release")
+            self.commit(markdown("Updated."))
+            self.assertEqual(self.scan(), {})
+            self.assertEqual(self.scan(previous), {})
+
+    def test_review_requires_exact_identity_and_commit_pair(self):
+        release = self.record["source"]["commit"]
+        (self.repo / "taffish.toml").write_text("metadata")
+        child = self.commit("# Previous")
+        sibling = self.git("commit-tree", "HEAD^{tree}", "-p", release, "-m", "same tree")
+        self.commit(markdown())
+        with patch.dict(readme_source.REVIEWED_EDGES, {("demo", VERSION): (release, sibling)}):
+            self.assertEqual(self.scan(), {})
+            self.assertIsNone(readme_source.reviewed_child(REPO + "-fork", self.record))
+            for changed in (row("b"*40), row(release, "1.0-r2"), dict(self.record, kind="flow"),
+                            dict(self.record, repository_slug="taffish/other"),
+                            dict(self.record, command={"name": "taf-other"})):
+                self.assertIsNone(readme_source.reviewed_child(REPO, changed))
+        with patch.dict(readme_source.REVIEWED_EDGES, {("demo", VERSION): (sibling, child)}):
+            self.assertEqual(self.scan(), {})
+
+    def test_reviewed_edge_cannot_change_readme_or_merge(self):
+        release = self.record["source"]["commit"]
+        (self.repo / "taffish.toml").write_text("metadata")
+        changed = self.commit(markdown())
+        with patch.dict(readme_source.REVIEWED_EDGES, {("demo", VERSION): (release, changed)}):
+            self.assertEqual(self.scan(), {})
+        self.commit("# Previous")
+        merge = self.git("commit-tree", "HEAD^{tree}", "-p", release, "-p", changed, "-m", "merge")
+        self.git("update-ref", "refs/heads/main", merge)
+        self.commit(markdown())
+        with patch.dict(readme_source.REVIEWED_EDGES, {("demo", VERSION): (release, merge)}):
+            self.assertEqual(self.scan(), {})
+
+    def test_reviewed_edge_cannot_change_readme_mode(self):
+        release = self.record["source"]["commit"]
+        (self.repo / "README.md").chmod(0o755)
+        child = self.commit("# Previous")
+        self.commit(markdown())
+        with patch.dict(readme_source.REVIEWED_EDGES, {("demo", VERSION): (release, child)}):
+            self.assertEqual(self.scan(), {})
 
     def test_readme_only_and_unchanged(self):
         self.commit("# Docs")

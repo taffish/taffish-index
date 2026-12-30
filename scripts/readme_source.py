@@ -11,6 +11,33 @@ from interfaces import identity, key, require
 from readme import HEADING, extract
 
 
+# Frozen release -> direct child pairs reviewed in hubctl's release-exceptions.toml.
+# The first three added package metadata. The last two changed the image workflow.
+# No path is exempt, and these commits never replace the release as a file source.
+REVIEWED_EDGES = {
+    ("autodock-vina", "1.2.7-r1"): ("9e538ee4f34957d08241604824687e4b74e2d4c6",
+                                   "6d4cee6d33ac996a09cb82b0759659651bec3851"),
+    ("bamtools", "2.5.3-r1"): ("580ad7aa5e1e66b0eba2f075758195746db56b6f",
+                              "fe8f1d051f21be02af26d34ebb34ce19d860c0c5"),
+    ("bedtools", "2.31.1-r1"): ("f24ea4d406cb00de1ad5fd812f67008c1fc158c0",
+                               "b5d1b8ad93b8035d1fd1bfdf5725b3d9908bc2e8"),
+    ("meme-suite", "5.5.9-r1"): ("2dcd592accf2bf4edb6616f69d1f7c054b61f54d",
+                                "4540a84730c669e7f82487c517d4fe4a4a64eb6e"),
+    ("signac", "1.17.1-r2"): ("19d3b305a17308ab326b1c396b4a529f2560e524",
+                             "c1a580a44742d47357ff25bb308ff0f7947ddc95"),
+}
+
+
+def reviewed_child(repo, record):
+    url, name, version, command, release = identity(record)
+    edge = REVIEWED_EDGES.get((name, version))
+    if (edge and edge[0] == release and record["kind"] == "tool"
+            and repo == url == f"https://github.com/taffish/{name}"
+            and record["repository_slug"] == f"taffish/{name}" and command == f"taf-{name}"):
+        return edge[1]
+    return None
+
+
 def verify(repo, ref, raw, record, paths, previous):
     """The raw download is only a hint. Prove its blob and each edge by Git tree."""
     with tempfile.TemporaryDirectory() as directory:
@@ -43,14 +70,18 @@ def verify(repo, ref, raw, record, paths, previous):
             require(head == release, "wrong release")
         if head != anchor:
             git("merge-base", "--is-ancestor", anchor, head)
+            reviewed = reviewed_child(repo, record) if anchor == release and ref == "refs/heads/main" else None
             tip = head
             for line in git("rev-list", "--first-parent", "--parents", anchor + ".." + head).splitlines():
                 edge = line.decode().split()
                 require(len(edge) == 2 and edge[0] == tip, "not a single-parent chain")
-                tip = edge[1]
-                rest, perm, before = tree(tip)
-                require(rest == other and mode == perm and before != blob, "not a README-only change")
-                blob = before
+                parent = edge[1]
+                rest, perm, before = tree(parent)
+                if tip == reviewed and parent == release:
+                    require(mode == perm and before == blob, "reviewed edge changed the README")
+                else:
+                    require(rest == other and mode == perm and before != blob, "not a README-only change")
+                tip, blob = parent, before
             require(tip == anchor, "different release ancestry")
         for path in paths:
             entry = git("ls-tree", "-z", release, "--", path)
