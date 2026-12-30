@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-30T16:24:23Z",
+  "generated_at": "2026-12-30T22:05:13Z",
   "organization": "taffish",
   "counts": {
     "packages": 283,
-    "versions": 691,
+    "versions": 693,
     "commands": 283,
     "repositories": 283,
     "warnings": 0,
@@ -17,9 +17,9 @@
   "packages": {
     "abricate": {
       "name": "abricate",
-      "latest": "1.4.0-r1",
-      "recent_version": "1.4.0-r1",
-      "recent_at": "2026-06-21T08:24:11Z",
+      "latest": "2.2.0-r1",
+      "recent_version": "2.2.0-r1",
+      "recent_at": "2026-12-30T18:33:27Z",
       "repository_url": "https://github.com/taffish/abricate",
       "command": {
         "name": "taf-abricate"
@@ -211,6 +211,209 @@
             "included": "**ABRicate 1.4.0** runs on Perl 5.32.1. The default command is `abricate`. The image also includes BLAST+ 2.16.0, `any2fasta` 0.8.1 and a fixed database snapshot."
           },
           "interface": null
+        },
+        "2.2.0-r1": {
+          "name": "abricate",
+          "kind": "tool",
+          "version": "2.2.0",
+          "release": 1,
+          "version_id": "2.2.0-r1",
+          "tag": "v2.2.0-r1",
+          "published_at": "2026-12-30T18:33:27Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/abricate",
+          "repository_slug": "taffish/abricate",
+          "command": {
+            "name": "taf-abricate"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "antimicrobial-resistance",
+            "categories": [
+              "antimicrobial-resistance",
+              "virulence",
+              "genome-annotation",
+              "microbial-genomics",
+              "blast"
+            ],
+            "keywords": [
+              "abricate",
+              "amr",
+              "antimicrobial resistance",
+              "virulence",
+              "blast",
+              "contigs",
+              "resfinder",
+              "card",
+              "ncbi amr",
+              "vfdb",
+              "plasmidfinder",
+              "virulencefinder",
+              "cryptogenotyper",
+              "gff3",
+              "bed",
+              "json",
+              "fasta",
+              "translated search",
+              "custom database"
+            ],
+            "summary": "ABRicate 2.2.0 command-line tool with bundled database snapshot, metadata, multiple output formats, custom FASTA databases, and translated protein search.",
+            "description": "ABRicate 2.2.0 command-line tool with bundled database snapshot, metadata, multiple output formats, custom FASTA databases, and translated protein search."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/abricate:2.2.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.2.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:f192d46f01712695ee2c5c45f12fcea293fb8b3151bb2004b65f5b0d87d56301",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:cbbb4c1ffb59c396cbb90b498146b19b25b349a818341abcd58b7a8af58b5ff5",
+              "linux/arm64": "sha256:586a24b58c00dafd6dca1d67702b9f76dc9328aff8514257fc5a8a4f4fb6a67f"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "abricate",
+              "abricate-get_db",
+              "blastn",
+              "blastx",
+              "makeblastdb",
+              "blastdbcmd",
+              "any2fasta",
+              "perl",
+              "gzip",
+              "bzip2",
+              "unzip",
+              "git",
+              "bash",
+              "sh",
+              "grep",
+              "sed",
+              "awk"
+            ],
+            "test": [
+              "set -eu; abricate --version 2>&1 | grep -Fx 'abricate 2.2.0' >/dev/null; abricate --help 2>&1 | grep -F -- '--db-fasta' >/dev/null; abricate --help 2>&1 | grep -F 'gffseq' >/dev/null; abricate --help 2>&1 | grep -F 'fasta' >/dev/null; abricate-get_db --help 2>&1 | grep -F 'Download databases for abricate' >/dev/null; abricate --check 2>&1 | grep -F 'OK.' >/dev/null; out=$(abricate --list); printf '%s\\n' \"$out\" | grep -E '^ncbi[[:space:]]' >/dev/null; printf '%s\\n' \"$out\" | grep -E '^card[[:space:]]' >/dev/null; printf '%s\\n' \"$out\" | grep -E '^resfinder[[:space:]]' >/dev/null; printf '%s\\n' \"$out\" | grep -E '^vfdb[[:space:]]' >/dev/null; printf '%s\\n' \"$out\" | grep -E '^virulencefinder[[:space:]]' >/dev/null; printf '%s\\n' \"$out\" | grep -E '^cryptogenotyper[[:space:]]' >/dev/null; test \"$(find /opt/abricate/db -mindepth 2 -maxdepth 2 -name metadata.json | wc -l)\" -eq 14; test -s /opt/abricate/db/card/sequences.aa",
+              "set -eu; micromamba list -n base | grep -E 'blast[[:space:]]+2\\.16\\.0[[:space:]]+' >/dev/null; micromamba list -n base | grep -E 'any2fasta[[:space:]]+0\\.8\\.1[[:space:]]+' >/dev/null; blastn -version 2>&1 | grep -F 'blastn: 2.16.0+' >/dev/null; blastx -version 2>&1 | grep -F 'blastx: 2.16.0+' >/dev/null; makeblastdb -version 2>&1 | grep -F 'makeblastdb: 2.16.0+' >/dev/null; blastdbcmd -version 2>&1 | grep -F 'blastdbcmd: 2.16.0+' >/dev/null; command -v any2fasta >/dev/null; { any2fasta -h 2>&1 || true; } | grep -iF 'any2fasta' >/dev/null; perl -MBio::SeqIO -MBio::Seq -MJSON -MPath::Tiny -MList::MoreUtils -MFile::Fetch -MLWP::Protocol::https -e 'print q(perl-deps-ok)' | grep -F 'perl-deps-ok' >/dev/null; gzip --version 2>&1 | grep -F 'gzip' >/dev/null; unzip -v 2>&1 | grep -F 'UnZip' >/dev/null; bzip2 --version 2>&1 | grep -F 'bzip2' >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-tsv-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; abricate --datadir \"$tmp/db\" --db tinyamr --minid 90 --mincov 90 \"$tmp/query.fa\" > \"$tmp/out.tsv\" 2> \"$tmp/run.log\"; test -s \"$tmp/out.tsv\"; grep -F '#FILE' \"$tmp/out.tsv\" >/dev/null; grep -F 'tafA' \"$tmp/out.tsv\" >/dev/null; grep -F 'tinyamr' \"$tmp/out.tsv\" >/dev/null; grep -F 'beta_lactam' \"$tmp/out.tsv\" >/dev/null; grep -F 'fullname: TAF synthetic test database' \"$tmp/run.log\" >/dev/null; grep -F 'license: Synthetic test fixture' \"$tmp/run.log\" >/dev/null; grep -F 'If you use the results of this search, please cite:' \"$tmp/run.log\" >/dev/null; grep -F 'TAF synthetic smoke fixture' \"$tmp/run.log\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-summary-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; abricate --datadir \"$tmp/db\" --db tinyamr --quiet \"$tmp/query.fa\" > \"$tmp/out.tsv\"; abricate --summary \"$tmp/out.tsv\" > \"$tmp/summary.tsv\" 2>/dev/null; grep -F 'NUM_FOUND' \"$tmp/summary.tsv\" >/dev/null; grep -F 'tafA' \"$tmp/summary.tsv\" >/dev/null; abricate --summary --count \"$tmp/out.tsv\" > \"$tmp/count.tsv\" 2>/dev/null; grep -E 'query\\.fa[[:space:]]+1[[:space:]]+1' \"$tmp/count.tsv\" >/dev/null; printf '>empty_contig\\nACGTACGTACGTACGTACGTACGTACGTACGT\\n' > \"$tmp/empty.fa\"; printf '%s\\n%s\\n' \"$tmp/query.fa\" \"$tmp/empty.fa\" > \"$tmp/samples.txt\"; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --fofn \"$tmp/samples.txt\" > \"$tmp/all.tsv\"; abricate --summary --fofn \"$tmp/samples.txt\" \"$tmp/all.tsv\" > \"$tmp/summary0.tsv\" 2>/dev/null; grep -F 'empty.fa' \"$tmp/summary0.tsv\" >/dev/null; grep -E 'empty\\.fa[[:space:]]+0([[:space:]]|$)' \"$tmp/summary0.tsv\" >/dev/null; abricate --summary --mincov 100 \"$tmp/out.tsv\" > \"$tmp/filter.tsv\" 2>/dev/null; grep -F 'tafA' \"$tmp/filter.tsv\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-formats-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; for fmt in tsv csv bed gff gffseq json fasta; do abricate --datadir \"$tmp/db\" --db tinyamr --quiet --outfmt \"$fmt\" \"$tmp/query.fa\" > \"$tmp/$fmt.out\" 2> \"$tmp/$fmt.err\"; test -s \"$tmp/$fmt.out\"; done; grep -F '#FILE' \"$tmp/tsv.out\" >/dev/null; grep -F '#FILE,SEQUENCE' \"$tmp/csv.out\" >/dev/null; awk -F '\\t' 'NF!=6 { exit 1 }' \"$tmp/bed.out\"; grep -F '##gff-version 3' \"$tmp/gff.out\" >/dev/null; awk -F '\\t' '$3==\"region\" { found=1 } END { exit !found }' \"$tmp/gff.out\"; grep -F '##sequence-region ' \"$tmp/gffseq.out\" >/dev/null; grep -F '##FASTA' \"$tmp/gffseq.out\" >/dev/null; grep -F '>taf_abricate_contig' \"$tmp/gffseq.out\" >/dev/null; perl -MJSON -0777 -e 'my $x=decode_json(<>); die unless ref($x) eq \"ARRAY\" && @$x==1 && $x->[0]{GENE} eq \"tafA\"' \"$tmp/json.out\"; grep -E '^>tafA_' \"$tmp/fasta.out\" >/dev/null; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --scores \"$tmp/query.fa\" > \"$tmp/scores.tsv\" 2>/dev/null; head -n 1 \"$tmp/scores.tsv\" | grep -F 'EVALUE' >/dev/null; head -n 1 \"$tmp/scores.tsv\" | grep -F 'BITSCORE' >/dev/null; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --scores --outfmt json \"$tmp/query.fa\" > \"$tmp/scores.json\" 2>/dev/null; grep -F 'EVALUE' \"$tmp/scores.json\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-db-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; cp /opt/abricate/share/testdata/tinyamr/sequences \"$tmp/custom.fa\"; abricate --db-fasta \"$tmp/custom.fa\" --quiet \"$tmp/query.fa\" > \"$tmp/fasta.out\" 2> \"$tmp/fasta.err\"; test -s \"$tmp/fasta.out\"; grep -F 'tafA' \"$tmp/fasta.out\" >/dev/null; if abricate --db ncbi --db-fasta \"$tmp/custom.fa\" --quiet \"$tmp/query.fa\" > \"$tmp/bad.out\" 2> \"$tmp/bad.err\"; then exit 1; fi; grep -F 'Cannot specify both --db and --db-fasta' \"$tmp/bad.err\" >/dev/null; abricate --translated --datadir \"$tmp/db\" --db tinyamr --quiet \"$tmp/query.fa\" > \"$tmp/trans.tsv\" 2> \"$tmp/trans.err\"; test -s \"$tmp/trans.tsv\"; grep -F 'tafA' \"$tmp/trans.tsv\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-fofn-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; gzip -c \"$tmp/query.fa\" > \"$tmp/query.fa.gz\"; printf '%s\\n' \"$tmp/query.fa.gz\" > \"$tmp/fofn.txt\"; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --fofn \"$tmp/fofn.txt\" --csv --nopath > \"$tmp/out.csv\" 2> \"$tmp/run.log\"; test -s \"$tmp/out.csv\"; head -n 1 \"$tmp/out.csv\" | grep -F '#FILE,SEQUENCE,START' >/dev/null; grep -F 'query.fa.gz' \"$tmp/out.csv\" >/dev/null; grep -F 'tafA' \"$tmp/out.csv\" >/dev/null; test -s /opt/abricate/share/doc/abricate/source.txt; test -s /opt/abricate/share/licenses/abricate/LICENSE; test -s /opt/abricate/share/testdata/tinyamr/sequences; test -s /opt/abricate/share/testdata/tinyamr/query.fa; test -s /opt/abricate/share/testdata/tinyamr/metadata.json; test -e /opt/abricate/db"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-30T22:10:28Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-30T22:10:48Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "35febb3cb63b1e998ea343fc3ec7587f6af2b9bd",
+                "image_digest": "sha256:f192d46f01712695ee2c5c45f12fcea293fb8b3151bb2004b65f5b0d87d56301",
+                "smoke_sha256": "507fe2b7de1d024a66fb07ccf8dfb318c1a54142725c1845b5cbcfa4b3de1997",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-30T22:10:28Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "35febb3cb63b1e998ea343fc3ec7587f6af2b9bd",
+                "image_digest": "sha256:f192d46f01712695ee2c5c45f12fcea293fb8b3151bb2004b65f5b0d87d56301",
+                "smoke_sha256": "507fe2b7de1d024a66fb07ccf8dfb318c1a54142725c1845b5cbcfa4b3de1997",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-30T22:10:30Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "35febb3cb63b1e998ea343fc3ec7587f6af2b9bd",
+                "image_digest": "sha256:f192d46f01712695ee2c5c45f12fcea293fb8b3151bb2004b65f5b0d87d56301",
+                "smoke_sha256": "507fe2b7de1d024a66fb07ccf8dfb318c1a54142725c1845b5cbcfa4b3de1997",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-30T22:05:13Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/abricate",
+            "ref": "v2.2.0-r1",
+            "commit": "35febb3cb63b1e998ea343fc3ec7587f6af2b9bd",
+            "html_url": "https://github.com/taffish/abricate/tree/v2.2.0-r1"
+          },
+          "upstream": {
+            "name": "ABRicate",
+            "type": "github",
+            "homepage": "https://github.com/tseemann/abricate",
+            "repository": "tseemann/abricate",
+            "release_url": "https://github.com/tseemann/abricate/tree/v2.2.0",
+            "version": "2.2.0",
+            "license": "GPL-2.0-only; bundled database snapshots retain their source database terms and citation requirements",
+            "citation": "Seemann T. ABRicate. https://github.com/tseemann/abricate; cite the selected database according to its metadata.json guidance."
+          },
+          "readme": {
+            "commit": "35febb3cb63b1e998ea343fc3ec7587f6af2b9bd",
+            "included": "ABRicate 2.2.0 is a Perl command-line tool that screens assembled nucleotide contigs against nucleotide or protein reference databases using BLAST+ 2.16.0. The `abricate` entry point provides database listing and setup, matching, report summaries, seven output formats, ad hoc `--db-fasta` searches, translated search with `--translated`, and optional `--scores`. The `abricate-get_db` helper downloads selected databases when you explicitly request it.\n\nThe image also ships `blastn`, `blastx`, `makeblastdb`, `blastdbcmd`, `any2fasta` 0.8.1, and Perl dependencies. A fixed snapshot of 14 databases is included with prebuilt BLAST indices, translated indices, and each database's `metadata.json` notice: `ncbi`, `card`, `resfinder`, `argannot`, `megares`, `ecoh`, `plasmidfinder`, `vfdb`, `ecoli_vf`, `victors`, `bacmet2`, `upec_expec_vf`, `virulencefinder`, and `cryptogenotyper`. The wrapper does not read raw FASTQ reads or call point mutations."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 264378,
+            "sha256": "c69b3cc134062ce879fcb8b4f1fd160f0c371193f02f72ba32e8839c7fd21543"
+          }
         }
       }
     },
@@ -23227,7 +23430,23 @@
             "commit": "d9003760d6e390039020837ab35bd966dddb4cdd",
             "included": "CRAQ 1.10 provides `craq` for reference-free assembly quality reports. It requires an uncompressed assembly FASTA, read evidence and a new output directory. The launcher also accepts `minimap2` for alignment and `samtools` for alignment files.\n\nThe image also includes the Bash scripts `runLR.sh`, `runSR.sh` and `runAQI.sh` and the Perl utility `fetch_size.pl` under `/opt/craq/src`."
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/craq/1.10-r1/rev-1/interface.zip",
+            "bytes": 34652,
+            "sha256": "5f84ecbd7e1ddec490147a422acb85f0e282090ec4a51f19ac16e54204e56444",
+            "members": {
+              "interface.cwl": {
+                "bytes": 201904,
+                "sha256": "2e8bd6164ebe4e1f732225d9f34cb2d01e3c81ec099e8db22359be49991aacc4"
+              },
+              "review.json": {
+                "bytes": 1646,
+                "sha256": "b5bf327c314168f4f0220609479a4830ac5e1c311c7c6c1ad402e7f60d7e7ef8"
+              }
+            }
+          }
         }
       }
     },
@@ -24532,7 +24751,23 @@
             "commit": "baa2999a95e4693943a8067236066183fec5615b",
             "included": "**Cutadapt 5.2** runs on Python 3.12. The default command is `cutadapt`. The image also includes `gzip`, `pigz`, `bzip2`, `pbzip2`, `xz` and `zstd` for file compression."
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/cutadapt/5.2-r1/rev-1/interface.zip",
+            "bytes": 60279,
+            "sha256": "766a98f84e50834dc80d40ce69c836a181916800a99fab781d62909d5e7027b0",
+            "members": {
+              "interface.cwl": {
+                "bytes": 534163,
+                "sha256": "da58c2365367a6c625cfe4b8f0a6745d92424ca0dbb984367025eefca708b783"
+              },
+              "review.json": {
+                "bytes": 1603,
+                "sha256": "842da4404a283ebfd01a303f6a065c78d69583aa44ce680fad8025d0431d0a70"
+              }
+            }
+          }
         }
       }
     },
@@ -25121,7 +25356,23 @@
             "commit": "a585d2dc156eadc41c57c1c0732e28e25f8495c0",
             "included": "**Cytoscape 3.10.5** starts a graphical desktop with `cytoscape-gui`. It needs a browser connection to the container display. Use `cytoscape-identity` after the launcher to check the installation without opening the desktop. Online services and additional apps require separate access."
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/cytoscape/3.10.5-r1/rev-1/interface.zip",
+            "bytes": 11473,
+            "sha256": "1778edb9ef5c4fed11f309879834ad21a3f1e9ca395a830b4d53aac575564fbc",
+            "members": {
+              "interface.cwl": {
+                "bytes": 71162,
+                "sha256": "48e75439d32422b910a5212cd618913227a9e961c0582bc31e93e0d683fb6320"
+              },
+              "review.json": {
+                "bytes": 1983,
+                "sha256": "c55c220d0a12895ffe8f19d28ee44ffd6810efea0a4433ebcf36ead10c0eca70"
+              }
+            }
+          }
         }
       }
     },
@@ -25705,7 +25956,23 @@
             "commit": "1053f084a822a123441c9a54832195d5cc662bff",
             "included": "**DAS Tool 1.1.7** includes the bacterial and archaeal single-copy gene database. Put the selected command after the TAFFISH launcher.\n\n- `DAS_Tool` scores and selects bins from assignments you supply. Initial binning programs are separate.\n- `Fasta_to_Contig2Bin.sh` converts FASTA bins to a table. `Contigs2Bin_to_Fasta.sh` converts a table and assembly to FASTA bins.\n- Bundled search and sequence tools include `diamond`, `blastp`, `makeblastdb`, `prodigal` and `pullseq`. USEARCH is excluded.\n\nThe assembly must be uncompressed. Use simple paths without spaces or shell metacharacters."
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/das_tool/1.1.7-r1/rev-1/interface.zip",
+            "bytes": 37939,
+            "sha256": "37ab34a1e59be2840144d9d2a1ddb2de319acd8c46fff250949de5375d0fe64e",
+            "members": {
+              "interface.cwl": {
+                "bytes": 245595,
+                "sha256": "2f87fb5d4154aa3fd9a3bf26df02047814705941832261b9b112f88f656a7464"
+              },
+              "review.json": {
+                "bytes": 1710,
+                "sha256": "0ccef379c56a71fb8713b9273972c44e17f619af5f5e71ce31f7c7a10ba94b81"
+              }
+            }
+          }
         }
       }
     },
@@ -41345,9 +41612,9 @@
     },
     "goatools": {
       "name": "goatools",
-      "latest": "1.6.11-r1",
-      "recent_version": "1.6.11-r1",
-      "recent_at": "2026-12-23T16:12:38Z",
+      "latest": "1.6.12-r1",
+      "recent_version": "1.6.12-r1",
+      "recent_at": "2026-12-30T17:37:34Z",
       "repository_url": "https://github.com/taffish/goatools",
       "command": {
         "name": "taf-goatools"
@@ -41547,6 +41814,206 @@
             "path": "docs/interface.cwl",
             "bytes": 605490,
             "sha256": "02c22b8ec22cb302c808937500fb8f89257bee32a34f3fc5796951f93f0d5593"
+          }
+        },
+        "1.6.12-r1": {
+          "name": "goatools",
+          "kind": "tool",
+          "version": "1.6.12",
+          "release": 1,
+          "version_id": "1.6.12-r1",
+          "tag": "v1.6.12-r1",
+          "published_at": "2026-12-30T17:37:34Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/goatools",
+          "repository_slug": "taffish/goatools",
+          "command": {
+            "name": "taf-goatools"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "functional-genomics",
+            "categories": [
+              "functional-genomics",
+              "gene-ontology",
+              "enrichment-analysis",
+              "bioinformatics-utilities"
+            ],
+            "keywords": [
+              "goatools",
+              "gene ontology",
+              "go enrichment",
+              "goea",
+              "go dag",
+              "go slim",
+              "gaf",
+              "gpad",
+              "gene2go",
+              "cytoscape",
+              "networkx",
+              "pydot",
+              "pygraphviz"
+            ],
+            "summary": "GOATOOLS 1.6.12 command-line and Python runtime for Gene Ontology enrichment, ontology DAG analysis, GO slim mapping, annotation parsing, reporting, and Graphviz visualization.",
+            "description": "GOATOOLS 1.6.12 command-line and Python runtime for Gene Ontology enrichment, ontology DAG analysis, GO slim mapping, annotation parsing, reporting, and Graphviz visualization."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/goatools:1.6.12-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.6.12-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:e30df7d6cd72857481f4a22f19da1dc13a5484708be1d7fee833218471fb8260",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:55439e1708ec788c9c8bbca53e9711ae918992e2035ae934504918db9ab0fd69",
+              "linux/arm64": "sha256:f88a49cc13fd7236560bf795e2913723a2db4e8172d7d008f651fb1573def2f5"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "goatools",
+              "find_enrichment.py",
+              "go_plot.py",
+              "map_to_slim.py",
+              "wr_hier.py",
+              "plot_go_term.py",
+              "ncbi_gene_results_to_python.py",
+              "python",
+              "dot",
+              "curl",
+              "gzip",
+              "sh",
+              "grep",
+              "ldd",
+              "goatools-resources"
+            ],
+            "test": [
+              "/opt/goatools/share/testdata/goatools-smoke.sh identity",
+              "/opt/goatools/share/testdata/goatools-smoke.sh goea",
+              "/opt/goatools/share/testdata/goatools-smoke.sh spreadsheet",
+              "/opt/goatools/share/testdata/goatools-smoke.sh slim",
+              "/opt/goatools/share/testdata/goatools-smoke.sh graphics",
+              "/opt/goatools/share/testdata/goatools-smoke.sh algorithms",
+              "python /opt/goatools/share/testdata/test-resources.py",
+              "python /opt/goatools/share/testdata/test-network-policy.py",
+              "python /opt/goatools/share/testdata/test-semantic.py",
+              "python /opt/goatools/share/testdata/test-upstream.py",
+              "python /opt/goatools/share/testdata/test-169.py"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-30T22:10:28Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-30T22:10:48Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "2b724c5bd39178b1cea217f5b49825811694e5ee",
+                "image_digest": "sha256:e30df7d6cd72857481f4a22f19da1dc13a5484708be1d7fee833218471fb8260",
+                "smoke_sha256": "2c291b676594eec478b74aedbf4bfb4fbf59eec07af2745c032eb56765f6ca55",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-30T22:10:28Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "2b724c5bd39178b1cea217f5b49825811694e5ee",
+                "image_digest": "sha256:e30df7d6cd72857481f4a22f19da1dc13a5484708be1d7fee833218471fb8260",
+                "smoke_sha256": "2c291b676594eec478b74aedbf4bfb4fbf59eec07af2745c032eb56765f6ca55",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-30T22:10:30Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "2b724c5bd39178b1cea217f5b49825811694e5ee",
+                "image_digest": "sha256:e30df7d6cd72857481f4a22f19da1dc13a5484708be1d7fee833218471fb8260",
+                "smoke_sha256": "2c291b676594eec478b74aedbf4bfb4fbf59eec07af2745c032eb56765f6ca55",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-30T22:05:13Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/goatools",
+            "ref": "v1.6.12-r1",
+            "commit": "2b724c5bd39178b1cea217f5b49825811694e5ee",
+            "html_url": "https://github.com/taffish/goatools/tree/v1.6.12-r1"
+          },
+          "upstream": {
+            "name": "GOATOOLS",
+            "type": "github",
+            "homepage": "https://github.com/tanghaibao/goatools",
+            "repository": "tanghaibao/goatools",
+            "release_url": "https://github.com/tanghaibao/goatools/tree/v1.6.12",
+            "version": "1.6.12",
+            "license": "BSD-2-Clause",
+            "citation": "Klopfenstein DV et al. GOATOOLS: A Python library for Gene Ontology analyses. Scientific Reports. 2018;8:10872.",
+            "doi": "10.1038/s41598-018-28948-z",
+            "pmid": "30022098"
+          },
+          "readme": {
+            "commit": "2b724c5bd39178b1cea217f5b49825811694e5ee",
+            "included": "GOATOOLS 1.6.12 provides ten Gene Ontology (GO) subcommands and a Python API. Put the subcommand after `taf-goatools goatools`. To run a standalone script or use the bundled Python 3.12 interpreter, put the script name or `python` directly after `taf-goatools`.\n\n| Task | Subcommands | Standalone scripts |\n| --- | --- | --- |\n| Test for enrichment and map terms to a GO slim | `find_enrichment`, `map_to_slim` | `find_enrichment.py`, `map_to_slim.py` |\n| Inspect terms and their hierarchy | `prt_terms`, `wr_hier` | `wr_hier.py` |\n| Group terms and compare GO lists | `wr_sections`, `compare_gos` | — |\n| Draw GO graphs and term lineages | `go_plot`, `plot_go_term` | `go_plot.py`, `plot_go_term.py` |\n| Convert NCBI Gene exports to Python modules | `ncbi_gene_results_to_python` | `ncbi_gene_results_to_python.py` |\n| Query GOlr online | `fetch_associations` | — |\n\nGraphviz renders plots to files without a desktop. The image includes `goatools.test_data` and [four resource recipes](https://github.com/taffish/goatools/blob/2b724c5bd39178b1cea217f5b49825811694e5ee/src/resource-catalog.json). Supply your own production ontologies and annotations or install selected snapshots with `goatools-resources`. The helper requires `--allow-network` for downloads.\n\nUse fresh output paths and inspect the files even after exit 0. For `compare_gos`, use text output because workbook headings can mislabel GO IDs."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 606167,
+            "sha256": "f0b015dd8414929629c4e9ab48377ab382d7836d795a495a8c7c874d91d38656"
           }
         },
         "1.6.5-r1": {
@@ -66780,7 +67247,23 @@
             "doi": "10.1093/bioinformatics/btw354",
             "pmid": "27312411"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/multiqc/1.35-r1/rev-1/interface.zip",
+            "bytes": 58076,
+            "sha256": "eb5c650b74789068954764160bb389f249575a52d3d3114adf660edb4b516135",
+            "members": {
+              "interface.cwl": {
+                "bytes": 309967,
+                "sha256": "ac8439a8cd3067b13747db0cc422f8fcee628f7ec46dca965f79464676e0a151"
+              },
+              "review.json": {
+                "bytes": 1725,
+                "sha256": "3b8583ace46790323da37f947296a8d2acb80e0dc5766d69f65e4fa92e38a70d"
+              }
+            }
+          }
         },
         "1.35-r2": {
           "name": "multiqc",
@@ -66952,7 +67435,23 @@
             "commit": "714b5d604a7ec655352cb61894c338d2442cab5d",
             "included": "MultiQC 1.35 provides `multiqc` to combine existing tool logs into an interactive HTML report and a data directory. Flat plot export is included. The programs that generate the input logs are separate."
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/multiqc/1.35-r2/rev-1/interface.zip",
+            "bytes": 42200,
+            "sha256": "cf4388207c7f161d800aeb9933451727ab21812a7555aa9b10bdc236b6e12124",
+            "members": {
+              "interface.cwl": {
+                "bytes": 242670,
+                "sha256": "a2259d8f0dae0d28c323cc8809181609ca7a9ade0759a1e9484b18a7ee811fe6"
+              },
+              "review.json": {
+                "bytes": 1374,
+                "sha256": "c926163668a3c2321ec51fef7977af65c13fa2dcbd01db464935752a8a5a3586"
+              }
+            }
+          }
         }
       }
     },
@@ -127346,7 +127845,7 @@
   "commands": {
     "taf-abricate": {
       "package": "abricate",
-      "version": "1.4.0-r1"
+      "version": "2.2.0-r1"
     },
     "taf-agat": {
       "package": "agat",
@@ -127730,7 +128229,7 @@
     },
     "taf-goatools": {
       "package": "goatools",
-      "version": "1.6.11-r1"
+      "version": "1.6.12-r1"
     },
     "taf-gromacs": {
       "package": "gromacs",
@@ -130183,13 +130682,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "b938a5e54c559c852680bfeb6d4bf49cbd5ec1ef",
-    "committed_at": "2026-12-30T04:15:03Z",
+    "commit": "1e0ac1a6d77e1355152e06796c2323d214fe733c",
+    "committed_at": "2026-12-30T17:56:15Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 115437,
-      "sha256": "9d0fc3a3ffcc18e4adf6ebc75ec441b7963a77c7d3f416e64d77f89773cf0cf4"
+      "bytes": 120892,
+      "sha256": "d3b028c13900464004896df98f983fcf4c2d2c14fb7910e4a2822773c060afe4"
     }
   }
 }
