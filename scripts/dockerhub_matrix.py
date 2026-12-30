@@ -179,6 +179,10 @@ def collect(plan, raw, policy_bytes, root, attempt):
     names = [name for part in plan["matrix"] for name in part["scope"].split(",")]
     require(len(names) == len(set(names)) == plan["repositories"]
             and sum(len(groups[n]) for n in names) == plan["images"], "incomplete or overlapping plan")
+    # download-artifact extracts one match directly into parts/, even with a pattern.
+    flat = (len(plan["matrix"]) == 1 and plan["matrix"][0]["slot"] == 0
+            and not any(root.glob("dockerhub-part-*")) and any(root.glob("mirror-*.json")))
+    flat_job = None
     results = {}
     for phase in plan["phases"]:
         base = {k: plan[k] for k in ("commit", "index_sha256", "policy_sha256", "images", "repositories")}
@@ -188,10 +192,17 @@ def collect(plan, raw, policy_bytes, root, attempt):
         else:
             combined.update(promote=phase == "sync" and plan["promote"], events=[])
         for part in plan["matrix"]:
-            directory = receipts(root, part["slot"], attempt)
+            directory = root if flat else receipts(root, part["slot"], attempt)
             file = directory / f"mirror-{phase}.json"
             require(file.is_file(), f"{directory.name}: missing {phase}")
             report = json.loads(file.read_bytes())
+            if flat and phase != "readback" and "run" in plan:
+                # No directory suffix: bind all writer reports to one attempt of this run.
+                job = report.get("job")
+                require(isinstance(job, list) and len(job) == 3 and job[0] == plan["run"]
+                        and isinstance(job[1], str) and job[1].isdecimal() and 1 <= int(job[1]) <= attempt
+                        and job[2] == "reconcile" and flat_job in (None, job), "wrong flat receipt job")
+                flat_job = job
             verify_slice(plan, part, phase, report, groups, policy, "readback" in plan["phases"])
             if phase == "readback":
                 combined["records"].update(report["records"])
