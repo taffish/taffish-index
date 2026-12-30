@@ -1,6 +1,6 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-30T01:16:25Z",
+  "generated_at": "2026-12-30T04:23:40Z",
   "organization": "taffish",
   "counts": {
     "packages": 283,
@@ -12366,6 +12366,10 @@
             "doi": "10.1186/1471-2105-10-421",
             "pmid": "20003500"
           },
+          "readme": {
+            "commit": "a45a8abc6a02b632a681ec23c174c56c6c1711f4",
+            "included": "**NCBI BLAST+ 2.17.0** includes 24 programs and 4 scripts. There is no `blast` executable. Use `blastn` for nucleotide searches or `blastp` for protein searches.\n\n| Task | Programs |\n| --- | --- |\n| Nucleotide and protein searches | `blastn`, `blastp` |\n| Translated searches | `blastx`, `tblastn`, `tblastx` |\n| Iterative, domain and profile searches | `psiblast`, `deltablast`, `rpsblast`, `rpstblastn` |\n| Build and inspect databases | `makeblastdb`, `blastdbcmd`, `blastdbcheck`, `blastdb_aliastool` |\n| Profiles, indexes and reports | `makeprofiledb`, `makembindex`, `blast_formatter` |\n| Sequence masking | `dustmasker`, `segmasker`, `windowmasker`, `convert2blastmask` |\n| Virtual databases (VDB) | `blastn_vdb`, `tblastn_vdb`, `blast_vdb_cmd`, `blast_formatter_vdb` |\n\nThe image includes no search databases. Profile searches and VDB tools need compatible databases.\n\n**Bundled scripts.** `update_blastdb.pl` downloads databases over the network. `cleanup-blastdb-volumes.py` can delete old volumes. `legacy_blast.pl` tries to run translated commands by default. Use `--print_only` to preview them. For execution, specify `--path /opt/ncbi-blast/bin`. The taxonomy helper `get_species_taxids.sh` requires EDirect and cannot run in this image as shipped.\n\nWith TAFFISH, run `taf-blast-v2.17.0-r1` alone for a command summary or `taf-blast-v2.17.0-r1 blastn -help` for BLASTN options."
+          },
           "interface": {
             "source": "catalog",
             "revision": 1,
@@ -16825,7 +16829,23 @@
             "citation": "Dominguez Conde et al. Cross-tissue immune cell analysis reveals tissue-specific features in humans. Science 376, eabl5197 (2022).",
             "doi": "10.1126/science.abl5197"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/celltypist/1.7.1-r1/rev-1/interface.zip",
+            "bytes": 26351,
+            "sha256": "5d24c31c820273dfdb45a51fff85706e1d05d7f9c1949f7f02bbed40ff8b8e67",
+            "members": {
+              "interface.cwl": {
+                "bytes": 133599,
+                "sha256": "ef12da948959c4a950ce0449204b17b541a6d9929bf4c6ec12210cc768b6698f"
+              },
+              "review.json": {
+                "bytes": 1524,
+                "sha256": "6e4db783af471b69e328d596e6990708f29860d6aecc6f01291d9ad52da20fbe"
+              }
+            }
+          }
         }
       }
     },
@@ -17007,7 +17027,23 @@
             "citation": "Megill et al. 2021. cellxgene: a performant, scalable exploration platform for high dimensional sparse matrices.",
             "doi": "10.1101/2021.04.05.438318"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/cellxgene/1.3.0-r1/rev-1/interface.zip",
+            "bytes": 53507,
+            "sha256": "b1238e9f8a1f1dd2f39a5d937d13603e9fb3f85757ceceef8be2b0911b70d2b1",
+            "members": {
+              "interface.cwl": {
+                "bytes": 291658,
+                "sha256": "9e7dfc8f369d63ea77b1668b37da456ccb8649b965df715c29efb554b62cf4e6"
+              },
+              "review.json": {
+                "bytes": 1443,
+                "sha256": "b1a3d1df20aa57ed7a4e117398c41db76c0c45862ab3d5b438a8c7e62e82f910"
+              }
+            }
+          }
         }
       }
     },
@@ -17194,7 +17230,23 @@
             "doi": "10.1038/s41592-023-01940-w",
             "pmid": "37500759"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/checkm2/1.1.0-r1/rev-1/interface.zip",
+            "bytes": 23395,
+            "sha256": "3f9a73c622d92f85c2275625abdd31e3904df11c218e9b848bf5e44b1d6d50dd",
+            "members": {
+              "interface.cwl": {
+                "bytes": 157794,
+                "sha256": "d9f1625adfc2f9e00bebc96e3f4849c96d44bc8f81856db09329744a999802fe"
+              },
+              "review.json": {
+                "bytes": 1673,
+                "sha256": "f8a5171c25b4fb406a36668ca91c5cf9a34ba8b97cdb092c595461e210bdcab9"
+              }
+            }
+          }
         }
       }
     },
@@ -17739,7 +17791,23 @@
             "doi": "10.1101/gr.092759.109",
             "pmid": "19541911"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/circos/0.69-10-r1/rev-1/interface.zip",
+            "bytes": 37323,
+            "sha256": "a542a14d332a6d683a3645749dae505e4fe52d4ad0556109e37ac33c7fe25ef5",
+            "members": {
+              "interface.cwl": {
+                "bytes": 207703,
+                "sha256": "6cd061b19879bded065b05d9d530bb231703b91517494bba796094ff1f7ad92e"
+              },
+              "review.json": {
+                "bytes": 2081,
+                "sha256": "50211fa27ec3b674fb3c541fd13bffb4859d82498b7bfd0ea76b42e16f97d148"
+              }
+            }
+          }
         }
       }
     },
@@ -18298,7 +18366,23 @@
             "doi": "10.1093/bioinformatics/btab007",
             "pmid": "33459763"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/clinker/0.0.32-r1/rev-1/interface.zip",
+            "bytes": 36752,
+            "sha256": "b596cf0f618dbfab3bcc7d62f0d17ed7b91266b4d2f13c040041a4ff394db32c",
+            "members": {
+              "interface.cwl": {
+                "bytes": 303361,
+                "sha256": "a7b6bd959f766d927d77361b35c2f5f6186d6e6dead7456df58d4b644f60791e"
+              },
+              "review.json": {
+                "bytes": 2363,
+                "sha256": "7d58b24d9fe2bda45c516b939d5242b60e7fd1e881687a18344149719b2ed293"
+              }
+            }
+          }
         }
       }
     },
@@ -20263,7 +20347,23 @@
             "doi": "10.1038/msb.2011.75",
             "pmid": "21988835"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/clustal-omega/1.2.4-r1/rev-1/interface.zip",
+            "bytes": 27398,
+            "sha256": "354a61c411cab2acf18dbcd002e012b376fec0cf7900d3ffb0132f1189c1993b",
+            "members": {
+              "interface.cwl": {
+                "bytes": 262041,
+                "sha256": "f7c14fad2a59942647c64de469de2bfd18b5b6f6803adb7d250258cbfbe274b9"
+              },
+              "review.json": {
+                "bytes": 1819,
+                "sha256": "349d92986fda2cdeef17097e6e33efb1118182944847c4301bc974ff634b8423"
+              }
+            }
+          }
         }
       }
     },
@@ -20464,7 +20564,23 @@
             "doi": "10.1371/journal.pcbi.1004873",
             "pmid": "27100738"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/cnvkit/0.9.14-r1/rev-1/interface.zip",
+            "bytes": 73640,
+            "sha256": "e8074c0e1918b9e4889fd47d2da273a0cf42ba27f626917a8c4f5c69be7bc80b",
+            "members": {
+              "interface.cwl": {
+                "bytes": 758349,
+                "sha256": "ecd1bf083229d042415a464452b3aa52e72eb0ca5bbe6d0ca9c79863d22fb3dd"
+              },
+              "review.json": {
+                "bytes": 1045,
+                "sha256": "7d4861ffa59c713a58378c36965b71ef22b6398a49e0032268a5882c3e39acaf"
+              }
+            }
+          }
         }
       }
     },
@@ -22127,7 +22243,23 @@
             "citation": "Open2C et al. Cooltools: enabling high-resolution Hi-C analysis in Python. bioRxiv (2022).",
             "doi": "10.1101/2022.10.31.514564"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/cooltools/0.7.1-r2/rev-1/interface.zip",
+            "bytes": 35635,
+            "sha256": "7e2f9341e321d9be690c17b0dd3680e1ef7ca179a4326ac3b4c0f36b27e03b6d",
+            "members": {
+              "interface.cwl": {
+                "bytes": 401494,
+                "sha256": "36b1eef2f8b8f3df8ee1882cb2e84c54e390487b784bac6d06da8fd9adf831b2"
+              },
+              "review.json": {
+                "bytes": 1268,
+                "sha256": "d1ac12a56a15ac2cfbf998482a04c92a01305bfb572600274a0b2135953c858c"
+              }
+            }
+          }
         }
       }
     },
@@ -22691,7 +22823,23 @@
             "doi": "10.1093/nar/gkx428",
             "pmid": "28521017"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/cpc2/1.0.1-r1/rev-1/interface.zip",
+            "bytes": 23047,
+            "sha256": "129511c5e86b45370ea10c4fe54bba8bacfbdb4f267e84bc39b5e39db0cbf840",
+            "members": {
+              "interface.cwl": {
+                "bytes": 157189,
+                "sha256": "3c50447e4b7925557f411b89c77e514da2d0fa34892b1762e1cda7334c479b3a"
+              },
+              "review.json": {
+                "bytes": 1694,
+                "sha256": "8f3f1864089e50ef4b1701bed3464ad9e27ee6e5e854ec6450bd842122eda142"
+              }
+            }
+          }
         }
       }
     },
@@ -35868,6 +36016,10 @@
             "version": "0.13.0",
             "license": "GPL-3.0-or-later",
             "citation": "Andrews S. FastQC: a quality control tool for high throughput sequence data. 2010."
+          },
+          "readme": {
+            "commit": "6f878136f6094f643ea48c3261591d8f8992bc2f",
+            "included": "TAFFISH provides two entry points for **FastQC 0.13.0**.\n\n- `fastqc` writes an HTML report and ZIP archive for each input. Put `fastqc` between the TAFFISH launcher and the first filename.\n- `fastqc-gui` starts a desktop session. Open the displayed URL in your browser. Keep it on localhost because the session has no authentication."
           },
           "interface": null
         }
@@ -78131,6 +78283,10 @@
             "version": "0.1.0",
             "license": "Apache-2.0",
             "citation": "Cite R, the methods and the data used. See citation() and citation(package) in R and docker/SOURCES.md."
+          },
+          "readme": {
+            "commit": "2f167149f50938e597e32979333604ea854366d5",
+            "included": "**R 4.6.2** comes with 16 main packages and 7 supporting packages. Run scripts with `Rscript` or open a console with `R --vanilla --interactive`. In your script, load a package with `library(ape)` or use a qualified function name such as `ape::read.tree`.\n\n| Purpose | R packages and versions |\n| --- | --- |\n| Phylogenetics | `ape 5.8-1` · `V.PhyloMaker2 0.1.0` · `phytools 2.5-2` · `rtrees 2.1.1` · `phangorn 2.12.1` · `geiger 2.0.12` |\n| Ecology and models | `picante 1.8.4` · `vegan 2.7-8` · `phylolm 2.6.5` · `caper 1.0.4` |\n| Plant names | `LCVP 3.0.1` · `lcvplants 2.1.0` |\n| Tables and plots | `readxl 1.6.0` · `writexl 2.0.1` · `data.table 1.18.6.1` · `ggplot2 4.0.5` |\n| Support | `piggyback 0.1.5` · `gee 4.13-31` · `xml2 1.6.0` · `quantreg 6.1` · `brglm 0.7.3` · `ggseqlogo 0.2.2` · `svglite 2.3.0` |\n\nThe [full list of 122 additional packages](https://github.com/taffish/phylo-r/blob/147e2786b369e11679c2a01d2b8a6a942731a2d7/docker/packages.tsv) covers the 23 above and 99 dependencies. See [R and base image packages](https://github.com/taffish/phylo-r/blob/147e2786b369e11679c2a01d2b8a6a942731a2d7/docker/base.tsv) for the underlying environment.\n\nLCVP and six single trees from `megatrees 1.0.4` are included. The [nine multi-tree files](https://github.com/taffish/phylo-r/blob/147e2786b369e11679c2a01d2b8a6a942731a2d7/docker/optional.tsv) require separate downloads. The Apache-2.0 license covers the TAFFISH recipe. R, packages and data retain their [own licenses](https://github.com/taffish/phylo-r/blob/147e2786b369e11679c2a01d2b8a6a942731a2d7/docker/SOURCES.md)."
           },
           "interface": {
             "source": "bundled",
@@ -128987,13 +129143,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "a60dad9e435a5e4a5fac091fe732132a8201f097",
-    "committed_at": "2026-12-29T09:24:29Z",
+    "commit": "b938a5e54c559c852680bfeb6d4bf49cbd5ec1ef",
+    "committed_at": "2026-12-30T04:15:03Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 104456,
-      "sha256": "0228f59fa6cd7622bc999ade8a3572a33d63de44c792a563f229f26e76f92f64"
+      "bytes": 115437,
+      "sha256": "9d0fc3a3ffcc18e4adf6ebc75ec441b7963a77c7d3f416e64d77f89773cf0cf4"
     }
   }
 }

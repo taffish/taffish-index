@@ -211,6 +211,10 @@
         "doi": "10.1186/1471-2105-10-421",
         "pmid": "20003500"
       },
+      "readme": {
+        "commit": "a45a8abc6a02b632a681ec23c174c56c6c1711f4",
+        "included": "**NCBI BLAST+ 2.17.0** includes 24 programs and 4 scripts. There is no `blast` executable. Use `blastn` for nucleotide searches or `blastp` for protein searches.\n\n| Task | Programs |\n| --- | --- |\n| Nucleotide and protein searches | `blastn`, `blastp` |\n| Translated searches | `blastx`, `tblastn`, `tblastx` |\n| Iterative, domain and profile searches | `psiblast`, `deltablast`, `rpsblast`, `rpstblastn` |\n| Build and inspect databases | `makeblastdb`, `blastdbcmd`, `blastdbcheck`, `blastdb_aliastool` |\n| Profiles, indexes and reports | `makeprofiledb`, `makembindex`, `blast_formatter` |\n| Sequence masking | `dustmasker`, `segmasker`, `windowmasker`, `convert2blastmask` |\n| Virtual databases (VDB) | `blastn_vdb`, `tblastn_vdb`, `blast_vdb_cmd`, `blast_formatter_vdb` |\n\nThe image includes no search databases. Profile searches and VDB tools need compatible databases.\n\n**Bundled scripts.** `update_blastdb.pl` downloads databases over the network. `cleanup-blastdb-volumes.py` can delete old volumes. `legacy_blast.pl` tries to run translated commands by default. Use `--print_only` to preview them. For execution, specify `--path /opt/ncbi-blast/bin`. The taxonomy helper `get_species_taxids.sh` requires EDirect and cannot run in this image as shipped.\n\nWith TAFFISH, run `taf-blast-v2.17.0-r1` alone for a command summary or `taf-blast-v2.17.0-r1 blastn -help` for BLASTN options."
+      },
       "interface": {
         "source": "catalog",
         "revision": 1,
