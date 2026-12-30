@@ -1,12 +1,12 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-30T00:36:52Z",
+  "generated_at": "2026-12-30T01:16:25Z",
   "organization": "taffish",
   "counts": {
-    "packages": 281,
-    "versions": 688,
-    "commands": 281,
-    "repositories": 281,
+    "packages": 283,
+    "versions": 691,
+    "commands": 283,
+    "repositories": 283,
     "warnings": 0,
     "failed": 0,
     "advisory_failed": 18,
@@ -61790,6 +61790,185 @@
         }
       }
     },
+    "minibwa": {
+      "name": "minibwa",
+      "latest": "0.7-r1",
+      "recent_version": "0.7-r1",
+      "recent_at": "2026-12-30T00:58:57Z",
+      "repository_url": "https://github.com/taffish/minibwa",
+      "command": {
+        "name": "taf-minibwa"
+      },
+      "versions": {
+        "0.7-r1": {
+          "name": "minibwa",
+          "kind": "tool",
+          "version": "0.7",
+          "release": 1,
+          "version_id": "0.7-r1",
+          "tag": "v0.7-r1",
+          "published_at": "2026-12-30T00:58:57Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/minibwa",
+          "repository_slug": "taffish/minibwa",
+          "command": {
+            "name": "taf-minibwa"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genomics",
+            "categories": [
+              "genomics",
+              "alignment",
+              "sequence-alignment",
+              "short-read-alignment"
+            ],
+            "keywords": [
+              "minibwa",
+              "read-mapping",
+              "indexing",
+              "fasta",
+              "fastq",
+              "sam",
+              "paf"
+            ],
+            "summary": "Index a reference and align short or accurate long reads with Minibwa.",
+            "description": "Index a reference and align short or accurate long reads with Minibwa."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/minibwa:0.7-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.7-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:4b9c3b48926866f5294f32cf65c1355cf7405f4678c56740718ed8240ebf2093",
+              "linux/arm64": "sha256:f27c12d92551cfed498401c4543836ccdc346bdc2a2123191e016270b7eb1a24"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 60,
+            "exist": [
+              "minibwa"
+            ],
+            "test": [
+              "set -eu; test \"$(minibwa version)\" = 0.7-r421; minibwa --help | grep -F 'Usage: minibwa <command>'; minibwa genraw --help | grep -F 'Usage: minibwa genraw'; minibwa map --help | grep -F 'Usage: minibwa map'",
+              "set -eu; d=$(mktemp -d /tmp/taf-minibwa.XXXXXXXX); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; printf '>box\\nACGTACGTACGTACGTACGTACGTACGTACGT\\n' > in.fa; printf '>q\\nACGT\\n' > q.fa; minibwa index -t1 in.fa toy; test -s toy.l2b; test -s toy.mbw; minibwa getref toy.l2b > roundtrip.fa; cmp in.fa roundtrip.fa; minibwa map -t1 toy q.fa > out.sam; awk -F '\\t' '$1==\"@SQ\" && $2==\"SN:box\" && $3==\"LN:32\"{s++} $1==\"q\" && NF>=11 && $10==\"ACGT\"{n++} END{exit !(s==1 && n==1)}' out.sam"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:39Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:38Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+                "image_digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+                "smoke_sha256": "35afeb20b0ee4f0a447925ed87cb9ed5f75a8b5370389adea8d908cfe7a0e689",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+                "image_digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+                "smoke_sha256": "35afeb20b0ee4f0a447925ed87cb9ed5f75a8b5370389adea8d908cfe7a0e689",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:21Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+                "image_digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+                "smoke_sha256": "35afeb20b0ee4f0a447925ed87cb9ed5f75a8b5370389adea8d908cfe7a0e689",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:16:25Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/minibwa",
+            "ref": "v0.7-r1",
+            "commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+            "html_url": "https://github.com/taffish/minibwa/tree/v0.7-r1"
+          },
+          "upstream": {
+            "name": "Minibwa",
+            "type": "github",
+            "homepage": "https://github.com/lh3/minibwa",
+            "repository": "lh3/minibwa",
+            "release_url": "https://github.com/lh3/minibwa/releases/tag/v0.7",
+            "version": "0.7",
+            "license": "MIT with bundled components (default combined executable under GPL-3.0)",
+            "citation": "Li H, Homer N. Fast genomic read alignment with minibwa. Bioinformatics. 2026.",
+            "doi": "10.1093/bioinformatics/btag856",
+            "pmid": "43076048"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 272566,
+            "sha256": "c6ea29df410dc377c32c829bbfda8a0d0e16627a1d3a890bf5511aa649f76c40"
+          }
+        }
+      }
+    },
     "minigraph": {
       "name": "minigraph",
       "latest": "0.21-r1",
@@ -77762,6 +77941,204 @@
             "pmid": "36533606"
           },
           "interface": null
+        }
+      }
+    },
+    "phylo-r": {
+      "name": "phylo-r",
+      "latest": "0.1.0-r1",
+      "recent_version": "0.1.0-r1",
+      "recent_at": "2026-12-30T01:02:49Z",
+      "repository_url": "https://github.com/taffish/phylo-r",
+      "command": {
+        "name": "taf-phylo-r"
+      },
+      "versions": {
+        "0.1.0-r1": {
+          "name": "phylo-r",
+          "kind": "tool",
+          "version": "0.1.0",
+          "release": 1,
+          "version_id": "0.1.0-r1",
+          "tag": "v0.1.0-r1",
+          "published_at": "2026-12-30T01:02:49Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/phylo-r",
+          "repository_slug": "taffish/phylo-r",
+          "command": {
+            "name": "taf-phylo-r"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "phylogenetics",
+            "categories": [
+              "phylogenetics",
+              "ecology",
+              "statistics"
+            ],
+            "keywords": [
+              "r",
+              "rscript",
+              "phylo-r",
+              "ape",
+              "v.phylomaker2",
+              "picante",
+              "vegan",
+              "phytools",
+              "rtrees",
+              "megatrees",
+              "phangorn",
+              "geiger",
+              "lcvp",
+              "lcvplants",
+              "phylolm",
+              "caper",
+              "newick",
+              "mpd"
+            ],
+            "summary": "Run your own R scripts for plant phylogenetics and community ecology with versioned packages and bundled reference data.",
+            "description": "Run your own R scripts for plant phylogenetics and community ecology with versioned packages and bundled reference data."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/phylo-r:0.1.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "0.1.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:7f6ee190aac9d6ba3d8ac4e90762eb6ddbfb261aeef4573a60decdc144cccf6d",
+              "linux/arm64": "sha256:bce78eb9dd0ef3b3cf2510da87307afaefb7abcb17e8622e94d84b1cab72476b"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 180,
+            "exist": [
+              "Rscript",
+              "R",
+              "sh",
+              "bash",
+              "sed",
+              "uname",
+              "grep",
+              "expr",
+              "git",
+              "id",
+              "fc-match",
+              "sha256sum"
+            ],
+            "test": [
+              "out=$(Rscript --version 2>&1) && test \"$out\" = 'Rscript (R) version 4.6.2 (2026-10-29)' && R --vanilla --slave -e 'stopifnot(getRversion() == \"4.6.2\")'",
+              "Rscript --vanilla -e 'p <- read.delim(\"/opt/phylo-r/packages.tsv\", colClasses=\"character\"); stopifnot(nrow(p)==122L, all(installed.packages()[p$package,\"Version\"] == p$version), all(vapply(p$package[p$role != \"dependency\"], requireNamespace, logical(1), quietly=TRUE)))'",
+              "Rscript --vanilla -e 't <- ape::read.tree(text=\"((A:1,B:1):1,C:2);\"); x <- matrix(c(1,1,0),nrow=1,dimnames=list(\"site\",t$tip.label)); stopifnot(picante::mpd(x,stats::cophenetic(t))==2, ape::Ntip(megatrees::tree_plant_otl)>70000)'"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:39Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:38Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+                "image_digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+                "smoke_sha256": "c528224808b45bdcc5f82d7ae5299189c9d31bcd6184449059140d3f1d0a0443",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+                "image_digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+                "smoke_sha256": "c528224808b45bdcc5f82d7ae5299189c9d31bcd6184449059140d3f1d0a0443",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:21Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+                "image_digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+                "smoke_sha256": "c528224808b45bdcc5f82d7ae5299189c9d31bcd6184449059140d3f1d0a0443",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:16:25Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/phylo-r",
+            "ref": "v0.1.0-r1",
+            "commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+            "html_url": "https://github.com/taffish/phylo-r/tree/v0.1.0-r1"
+          },
+          "upstream": {
+            "name": "TAFFISH phylo-r",
+            "type": "first-party",
+            "homepage": "https://github.com/taffish/phylo-r",
+            "repository": "taffish/phylo-r",
+            "version": "0.1.0",
+            "license": "Apache-2.0",
+            "citation": "Cite R, the methods and the data used. See citation() and citation(package) in R and docker/SOURCES.md."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 1040832,
+            "sha256": "9e184ede1a44de8a82597a0c585eac448e500972d25a5b804c427903ce0036cd"
+          }
         }
       }
     },
@@ -106432,9 +106809,9 @@
     },
     "snippy": {
       "name": "snippy",
-      "latest": "4.6.0-r1",
-      "recent_version": "4.6.0-r1",
-      "recent_at": "2026-07-05T00:36:12Z",
+      "latest": "5.0.0-r1",
+      "recent_version": "5.0.0-r1",
+      "recent_at": "2026-12-30T01:03:37Z",
       "repository_url": "https://github.com/taffish/snippy",
       "command": {
         "name": "taf-snippy"
@@ -106624,6 +107001,201 @@
             "license": "GPL-2.0-only"
           },
           "interface": null
+        },
+        "5.0.0-r1": {
+          "name": "snippy",
+          "kind": "tool",
+          "version": "5.0.0",
+          "release": 1,
+          "version_id": "5.0.0-r1",
+          "tag": "v5.0.0-r1",
+          "published_at": "2026-12-30T01:03:37Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/snippy",
+          "repository_slug": "taffish/snippy",
+          "command": {
+            "name": "taf-snippy"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "microbial-genomics",
+            "categories": [
+              "microbial-genomics",
+              "variant-calling",
+              "snp",
+              "core-genome",
+              "alignment"
+            ],
+            "keywords": [
+              "snippy",
+              "haploid variant calling",
+              "snp",
+              "core genome alignment",
+              "bacterial genomics",
+              "freebayes",
+              "bwa",
+              "snippy-core",
+              "snippy-multi"
+            ],
+            "summary": "Snippy 5.0.0 runtime for rapid haploid SNP/indel calling and core genome alignment from Snippy outputs.",
+            "description": "Snippy 5.0.0 runtime for rapid haploid SNP/indel calling and core genome alignment from Snippy outputs."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/snippy:5.0.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "5.0.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:93c662d669d56d1c54215cf6d321311a9610fca14f14518f0c5acce6702100e3",
+            "platforms": [
+              "linux/amd64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:2824947e281e698398a491cfc1b0623a9e528713b4e8fccc397dfeaf329981f5"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 900,
+            "exist": [
+              "snippy",
+              "snippy-core",
+              "snippy-multi",
+              "snippy-clean_full_aln",
+              "snippy-vcf_report",
+              "snippy-vcf_to_tab",
+              "bwa",
+              "samtools",
+              "bcftools",
+              "java",
+              "snpEff",
+              "samclip",
+              "seqtk",
+              "parallel",
+              "freebayes",
+              "freebayes-parallel",
+              "fasta_generate_regions.py",
+              "vcfstreamsort",
+              "vcfuniq",
+              "vcffirstheader",
+              "vt",
+              "minimap2",
+              "bedtools",
+              "snp-sites",
+              "any2fasta",
+              "snippy-fasta_to_bed",
+              "snippy-vcf_extract_subs",
+              "coresnpfilter",
+              "perl",
+              "gzip",
+              "which"
+            ],
+            "test": [
+              "/opt/snippy/share/testdata/snippy-smoke.sh helpers",
+              "/opt/snippy/share/testdata/snippy-smoke.sh ctgs",
+              "/opt/snippy/share/testdata/snippy-smoke.sh core"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:39Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:38Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1197caa74a3e05abd44a21916d8030479b6b0a96",
+                "image_digest": "sha256:93c662d669d56d1c54215cf6d321311a9610fca14f14518f0c5acce6702100e3",
+                "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:39Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1197caa74a3e05abd44a21916d8030479b6b0a96",
+                "image_digest": "sha256:93c662d669d56d1c54215cf6d321311a9610fca14f14518f0c5acce6702100e3",
+                "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-30T01:22:21Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "1197caa74a3e05abd44a21916d8030479b6b0a96",
+                "image_digest": "sha256:93c662d669d56d1c54215cf6d321311a9610fca14f14518f0c5acce6702100e3",
+                "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:16:25Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/snippy",
+            "ref": "v5.0.0-r1",
+            "commit": "1197caa74a3e05abd44a21916d8030479b6b0a96",
+            "html_url": "https://github.com/taffish/snippy/tree/v5.0.0-r1"
+          },
+          "upstream": {
+            "name": "Snippy",
+            "type": "github",
+            "homepage": "https://github.com/tseemann/snippy",
+            "repository": "tseemann/snippy",
+            "version": "5.0.0",
+            "license": "GPL-2.0-only"
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 304429,
+            "sha256": "4596de0a8cd4a9d4763d9da578748235779941e8e65cf9f7001d474f5b1670db"
+          }
         }
       }
     },
@@ -126140,6 +126712,10 @@
       "package": "methylpy",
       "version": "1.4.7-r1"
     },
+    "taf-minibwa": {
+      "package": "minibwa",
+      "version": "0.7-r1"
+    },
     "taf-minigraph": {
       "package": "minigraph",
       "version": "0.21-r1"
@@ -126271,6 +126847,10 @@
     "taf-pharokka": {
       "package": "pharokka",
       "version": "1.10.1-r1"
+    },
+    "taf-phylo-r": {
+      "package": "phylo-r",
+      "version": "0.1.0-r1"
     },
     "taf-phylogeny-flow": {
       "package": "phylogeny-flow",
@@ -126514,7 +127094,7 @@
     },
     "taf-snippy": {
       "package": "snippy",
-      "version": "4.6.0-r1"
+      "version": "5.0.0-r1"
     },
     "taf-snpeff": {
       "package": "snpeff",
@@ -127548,6 +128128,12 @@
         "methylpy"
       ]
     },
+    "taffish/minibwa": {
+      "repository": "taffish/minibwa",
+      "packages": [
+        "minibwa"
+      ]
+    },
     "taffish/minigraph": {
       "repository": "taffish/minigraph",
       "packages": [
@@ -127744,6 +128330,12 @@
       "repository": "taffish/pharokka",
       "packages": [
         "pharokka"
+      ]
+    },
+    "taffish/phylo-r": {
+      "repository": "taffish/phylo-r",
+      "packages": [
+        "phylo-r"
       ]
     },
     "taffish/phylogeny-flow": {

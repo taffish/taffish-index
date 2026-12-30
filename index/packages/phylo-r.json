@@ -1,0 +1,198 @@
+{
+  "name": "phylo-r",
+  "latest": "0.1.0-r1",
+  "recent_version": "0.1.0-r1",
+  "recent_at": "2026-12-30T01:02:49Z",
+  "repository_url": "https://github.com/taffish/phylo-r",
+  "command": {
+    "name": "taf-phylo-r"
+  },
+  "versions": {
+    "0.1.0-r1": {
+      "name": "phylo-r",
+      "kind": "tool",
+      "version": "0.1.0",
+      "release": 1,
+      "version_id": "0.1.0-r1",
+      "tag": "v0.1.0-r1",
+      "published_at": "2026-12-30T01:02:49Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/phylo-r",
+      "repository_slug": "taffish/phylo-r",
+      "command": {
+        "name": "taf-phylo-r"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "phylogenetics",
+        "categories": [
+          "phylogenetics",
+          "ecology",
+          "statistics"
+        ],
+        "keywords": [
+          "r",
+          "rscript",
+          "phylo-r",
+          "ape",
+          "v.phylomaker2",
+          "picante",
+          "vegan",
+          "phytools",
+          "rtrees",
+          "megatrees",
+          "phangorn",
+          "geiger",
+          "lcvp",
+          "lcvplants",
+          "phylolm",
+          "caper",
+          "newick",
+          "mpd"
+        ],
+        "summary": "Run your own R scripts for plant phylogenetics and community ecology with versioned packages and bundled reference data.",
+        "description": "Run your own R scripts for plant phylogenetics and community ecology with versioned packages and bundled reference data."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/phylo-r:0.1.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.1.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:7f6ee190aac9d6ba3d8ac4e90762eb6ddbfb261aeef4573a60decdc144cccf6d",
+          "linux/arm64": "sha256:bce78eb9dd0ef3b3cf2510da87307afaefb7abcb17e8622e94d84b1cab72476b"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 180,
+        "exist": [
+          "Rscript",
+          "R",
+          "sh",
+          "bash",
+          "sed",
+          "uname",
+          "grep",
+          "expr",
+          "git",
+          "id",
+          "fc-match",
+          "sha256sum"
+        ],
+        "test": [
+          "out=$(Rscript --version 2>&1) && test \"$out\" = 'Rscript (R) version 4.6.2 (2026-10-29)' && R --vanilla --slave -e 'stopifnot(getRversion() == \"4.6.2\")'",
+          "Rscript --vanilla -e 'p <- read.delim(\"/opt/phylo-r/packages.tsv\", colClasses=\"character\"); stopifnot(nrow(p)==122L, all(installed.packages()[p$package,\"Version\"] == p$version), all(vapply(p$package[p$role != \"dependency\"], requireNamespace, logical(1), quietly=TRUE)))'",
+          "Rscript --vanilla -e 't <- ape::read.tree(text=\"((A:1,B:1):1,C:2);\"); x <- matrix(c(1,1,0),nrow=1,dimnames=list(\"site\",t$tip.label)); stopifnot(picante::mpd(x,stats::cophenetic(t))==2, ape::Ntip(megatrees::tree_plant_otl)>70000)'"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-30T01:22:39Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:38Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+            "image_digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+            "smoke_sha256": "c528224808b45bdcc5f82d7ae5299189c9d31bcd6184449059140d3f1d0a0443",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:39Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+            "image_digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+            "smoke_sha256": "c528224808b45bdcc5f82d7ae5299189c9d31bcd6184449059140d3f1d0a0443",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:21Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+            "image_digest": "sha256:502924f8a7a77ec9317ef5fafa76ecf95389955b246175549b4e0e6f42f942a0",
+            "smoke_sha256": "c528224808b45bdcc5f82d7ae5299189c9d31bcd6184449059140d3f1d0a0443",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-30T01:16:25Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/phylo-r",
+        "ref": "v0.1.0-r1",
+        "commit": "147e2786b369e11679c2a01d2b8a6a942731a2d7",
+        "html_url": "https://github.com/taffish/phylo-r/tree/v0.1.0-r1"
+      },
+      "upstream": {
+        "name": "TAFFISH phylo-r",
+        "type": "first-party",
+        "homepage": "https://github.com/taffish/phylo-r",
+        "repository": "taffish/phylo-r",
+        "version": "0.1.0",
+        "license": "Apache-2.0",
+        "citation": "Cite R, the methods and the data used. See citation() and citation(package) in R and docker/SOURCES.md."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 1040832,
+        "sha256": "9e184ede1a44de8a82597a0c585eac448e500972d25a5b804c427903ce0036cd"
+      }
+    }
+  }
+}

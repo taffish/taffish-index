@@ -1,0 +1,179 @@
+{
+  "name": "minibwa",
+  "latest": "0.7-r1",
+  "recent_version": "0.7-r1",
+  "recent_at": "2026-12-30T00:58:57Z",
+  "repository_url": "https://github.com/taffish/minibwa",
+  "command": {
+    "name": "taf-minibwa"
+  },
+  "versions": {
+    "0.7-r1": {
+      "name": "minibwa",
+      "kind": "tool",
+      "version": "0.7",
+      "release": 1,
+      "version_id": "0.7-r1",
+      "tag": "v0.7-r1",
+      "published_at": "2026-12-30T00:58:57Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/minibwa",
+      "repository_slug": "taffish/minibwa",
+      "command": {
+        "name": "taf-minibwa"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "genomics",
+        "categories": [
+          "genomics",
+          "alignment",
+          "sequence-alignment",
+          "short-read-alignment"
+        ],
+        "keywords": [
+          "minibwa",
+          "read-mapping",
+          "indexing",
+          "fasta",
+          "fastq",
+          "sam",
+          "paf"
+        ],
+        "summary": "Index a reference and align short or accurate long reads with Minibwa.",
+        "description": "Index a reference and align short or accurate long reads with Minibwa."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/minibwa:0.7-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "0.7-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:4b9c3b48926866f5294f32cf65c1355cf7405f4678c56740718ed8240ebf2093",
+          "linux/arm64": "sha256:f27c12d92551cfed498401c4543836ccdc346bdc2a2123191e016270b7eb1a24"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 60,
+        "exist": [
+          "minibwa"
+        ],
+        "test": [
+          "set -eu; test \"$(minibwa version)\" = 0.7-r421; minibwa --help | grep -F 'Usage: minibwa <command>'; minibwa genraw --help | grep -F 'Usage: minibwa genraw'; minibwa map --help | grep -F 'Usage: minibwa map'",
+          "set -eu; d=$(mktemp -d /tmp/taf-minibwa.XXXXXXXX); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; printf '>box\\nACGTACGTACGTACGTACGTACGTACGTACGT\\n' > in.fa; printf '>q\\nACGT\\n' > q.fa; minibwa index -t1 in.fa toy; test -s toy.l2b; test -s toy.mbw; minibwa getref toy.l2b > roundtrip.fa; cmp in.fa roundtrip.fa; minibwa map -t1 toy q.fa > out.sam; awk -F '\\t' '$1==\"@SQ\" && $2==\"SN:box\" && $3==\"LN:32\"{s++} $1==\"q\" && NF>=11 && $10==\"ACGT\"{n++} END{exit !(s==1 && n==1)}' out.sam"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-30T01:22:39Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:38Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+            "image_digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+            "smoke_sha256": "35afeb20b0ee4f0a447925ed87cb9ed5f75a8b5370389adea8d908cfe7a0e689",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:39Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+            "image_digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+            "smoke_sha256": "35afeb20b0ee4f0a447925ed87cb9ed5f75a8b5370389adea8d908cfe7a0e689",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-30T01:22:21Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+            "image_digest": "sha256:7f3bfd82f8448b19a852974245e6702e20491bdc39b9415c132e142a2af23524",
+            "smoke_sha256": "35afeb20b0ee4f0a447925ed87cb9ed5f75a8b5370389adea8d908cfe7a0e689",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-30T01:16:25Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/minibwa",
+        "ref": "v0.7-r1",
+        "commit": "8f7ad0277a5f4be0884bf87bd49dbca95eac37af",
+        "html_url": "https://github.com/taffish/minibwa/tree/v0.7-r1"
+      },
+      "upstream": {
+        "name": "Minibwa",
+        "type": "github",
+        "homepage": "https://github.com/lh3/minibwa",
+        "repository": "lh3/minibwa",
+        "release_url": "https://github.com/lh3/minibwa/releases/tag/v0.7",
+        "version": "0.7",
+        "license": "MIT with bundled components (default combined executable under GPL-3.0)",
+        "citation": "Li H, Homer N. Fast genomic read alignment with minibwa. Bioinformatics. 2026.",
+        "doi": "10.1093/bioinformatics/btag856",
+        "pmid": "43076048"
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 272566,
+        "sha256": "c6ea29df410dc377c32c829bbfda8a0d0e16627a1d3a890bf5511aa649f76c40"
+      }
+    }
+  }
+}
