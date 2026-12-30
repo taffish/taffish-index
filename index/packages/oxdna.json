@@ -546,6 +546,10 @@
         "citation": "Poppleton E, Matthies M, Mandal D, Romano F, Sulc P, Rovigatti L. oxDNA: coarse-grained simulations of nucleic acids made simple. Journal of Open Source Software. 2023;8(81):4693.",
         "doi": "10.21105/joss.04693"
       },
+      "readme": {
+        "commit": "6253d0891103de4c825be2d0649ffd45f8598134",
+        "included": "**oxDNA 3.8.1** includes CPU simulation, local MPI and Python tools. Put the program name after the launcher, including `oxDNA` before a positional input file.\n\n- **Simulation and analysis** include `oxDNA`, `DNAnalysis` and `confGenerator`. Use `mpirun` with `oxDNA_mpi` inside one container. CUDA and multi-node host MPI are unavailable.\n- **Python analysis** uses `oxdna-python` for Python 3.11.18 scripts with oxpy 3.8.1 and `oat` for OAT 2.6.5 subcommands. The [Python build requirements](https://github.com/taffish/oxdna/blob/c9869904a2ddeb2a04bf6d656e447cd373a9ed11/docker/requirements.lock) include NumPy 1.26.4, SciPy 1.13.1 and Matplotlib 3.11.2.\n- **Preparation and compression** include `oxdna-generate-sa`, `oxdna-convert-topology`, `oxdna-decompress-zstd`, `encode_trj` and `decode_trj`. VTJ1 compression rounds coordinates.\n\nThe bundled `prepare_sampling.py` script recursively replaces its output directory with `--force`. Keep original files separate. oxView and Jupyter are external tools."
+      },
       "interface": null
     }
   }
