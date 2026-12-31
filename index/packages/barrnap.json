@@ -1,8 +1,8 @@
 {
   "name": "barrnap",
-  "latest": "1.10.6-r1",
-  "recent_version": "1.10.6-r1",
-  "recent_at": "2026-06-07T05:47:20Z",
+  "latest": "1.13.0-r1",
+  "recent_version": "1.13.0-r1",
+  "recent_at": "2026-12-31T02:10:57Z",
   "repository_url": "https://github.com/taffish/barrnap",
   "command": {
     "name": "taf-barrnap"
@@ -215,6 +215,212 @@
             "sha256": "0089129b998c6df865c4f0b8d4e2c17bc2ca02a0f36091ceba1b86847e51e00c"
           }
         }
+      }
+    },
+    "1.13.0-r1": {
+      "name": "barrnap",
+      "kind": "tool",
+      "version": "1.13.0",
+      "release": 1,
+      "version_id": "1.13.0-r1",
+      "tag": "v1.13.0-r1",
+      "published_at": "2026-12-31T02:10:57Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/barrnap",
+      "repository_slug": "taffish/barrnap",
+      "command": {
+        "name": "taf-barrnap"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "genome-annotation",
+        "categories": [
+          "genome-annotation",
+          "rna-annotation",
+          "microbial-genomics",
+          "noncoding-rna",
+          "metagenomics"
+        ],
+        "keywords": [
+          "barrnap",
+          "rrna",
+          "trna",
+          "tmrna",
+          "ncrna",
+          "mrna",
+          "crispr",
+          "gff3",
+          "infernal",
+          "aragorn",
+          "rfam",
+          "uniprot",
+          "microbial annotation"
+        ],
+        "summary": "Barrnap 1.13.0 runtime for annotating RNA features and supported repeat regions from FASTA/GenBank/FASTQ inputs and writing GFF3 output.",
+        "description": "Barrnap 1.13.0 runtime for annotating RNA features and supported repeat regions from FASTA/GenBank/FASTQ inputs and writing GFF3 output."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/barrnap:1.13.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.13.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:c077570de7239b63f840a2de5e4c0d816b8d1c30560b0a90a0bc7e94d93d1118",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:05a4f5f5bea61787194d78254efd5c9496fb9b40abeef0511b7b63c9b47de5e5",
+          "linux/arm64": "sha256:9f33bf4f4243e3f7a06ca5609b7b2e5ea51d678946a55d507a18d6a3c0eb0492"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "barrnap",
+          "perl",
+          "cmsearch",
+          "cmscan",
+          "aragorn",
+          "bedtools",
+          "any2fasta",
+          "seqkit",
+          "pyrodigal",
+          "transterm",
+          "ziggypep",
+          "diamond",
+          "taxonkit",
+          "make",
+          "mmseqs",
+          "gzip",
+          "tar",
+          "bash",
+          "sh",
+          "awk",
+          "sed",
+          "grep",
+          "cmpress",
+          "cmfetch",
+          "pilercr",
+          "curl"
+        ],
+        "test": [
+          "set -eu; test \"$(barrnap --version)\" = \"barrnap 1.13.0\"; h=$(barrnap --help); echo \"$h\" | grep -F \"Rapid microbial RNA annotation\"; db=$(barrnap --listdb 2>&1); for k in bac arc fun; do echo \"$db\" | grep -F -- \"--kingdom '$k' has: tRNA tmRNA CDS ncRNA rRNA\"; done; echo \"$db\" | grep -F -- \"--kingdom 'euk' has: tRNA tmRNA ncRNA rRNA\"",
+          "set -eu; cmsearch -h 2>&1 | grep -F '# INFERNAL 1.1.5'; cmscan -h 2>&1 | grep -F '# INFERNAL 1.1.5'; aragorn -h 2>&1 | grep -F 'ARAGORN v1.2.41'; bedtools --version | grep -F 'bedtools v2.31.1'; seqkit version 2>&1 | grep -F 'seqkit v2.13.0'; diamond --version | grep -F 'diamond version 2.2.1'; ziggypep -v 2>&1 | grep -Fx 'ziggypep 0.3.1'; pilercr 2>&1 | grep -F 'pilercr v1.06'",
+          "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --threads 1 --kingdom bac /opt/barrnap/share/test/small.fa >result 2>log || { r=$?; echo \"stage=rrna exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( grep -Fx '##gff-version 3' result && grep -F 'Name=16S_rRNA' result && grep -F 'Name=23S_rRNA' result && grep -F 'Name=5S_rRNA' result ); then echo \"stage=rrna output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+          "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --threads 1 --all --outseq hits.fa --incseqreg --incseq --addids /opt/barrnap/share/test/small.fa >result 2>log || { r=$?; echo \"stage=all exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( grep -F '##sequence-region' result && grep -Fx '##FASTA' result && grep -F 'ID=16S' result && grep -Fq 'Dbxref=Rfam:' result && grep -F '>16S_rRNA::small:' hits.fa && awk -F '\\t' '$3==\"tRNA\"||$3==\"tmRNA\"{t=1} $3==\"ncRNA\"{n=1} $3==\"CDS\"{c=1} END{exit !(t&&n&&c)}' result ); then echo \"stage=all output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+          "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --fast --kingdom euk /opt/barrnap/share/test/fun.fa >result 2>log || { r=$?; echo \"stage=euk exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( awk -F '\\t' '$3==\"rRNA\"{found=1}END{exit !found}' result ); then echo \"stage=euk output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+          "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --no-rrna --crispr /opt/barrnap/share/test/crispr.fa >result 2>log || { r=$?; echo \"stage=repeat exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( awk -F '\\t' '$3==\"repeat_region\" && /rpt_family=CRISPR/{found=1}END{exit !found}' result ); then echo \"stage=repeat output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+          "set -eu; r=0; msg=$(barrnap --kingdom wrong /opt/barrnap/share/test/nohits.fa 2>&1) || r=$?; echo \"$msg\" >&2; test \"$r\" -eq 2; echo \"$msg\" | grep -F \"Invalid --kingdom\""
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-31T02:43:01Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-31T02:43:19Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "93992cf25575a81f7657efa6f9f37266748004c4",
+            "image_digest": "sha256:c077570de7239b63f840a2de5e4c0d816b8d1c30560b0a90a0bc7e94d93d1118",
+            "smoke_sha256": "36c34046341a1496cf969ff0168c998b8878f542db97489bac96c7fd7ddd3da9",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-31T02:43:01Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "93992cf25575a81f7657efa6f9f37266748004c4",
+            "image_digest": "sha256:c077570de7239b63f840a2de5e4c0d816b8d1c30560b0a90a0bc7e94d93d1118",
+            "smoke_sha256": "36c34046341a1496cf969ff0168c998b8878f542db97489bac96c7fd7ddd3da9",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-31T02:43:01Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "93992cf25575a81f7657efa6f9f37266748004c4",
+            "image_digest": "sha256:c077570de7239b63f840a2de5e4c0d816b8d1c30560b0a90a0bc7e94d93d1118",
+            "smoke_sha256": "36c34046341a1496cf969ff0168c998b8878f542db97489bac96c7fd7ddd3da9",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-31T02:37:35Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/barrnap",
+        "ref": "v1.13.0-r1",
+        "commit": "93992cf25575a81f7657efa6f9f37266748004c4",
+        "html_url": "https://github.com/taffish/barrnap/tree/v1.13.0-r1"
+      },
+      "upstream": {
+        "name": "Barrnap",
+        "type": "github",
+        "homepage": "https://github.com/tseemann/barrnap",
+        "repository": "tseemann/barrnap",
+        "release_url": "https://github.com/tseemann/barrnap/tree/v1.13.0",
+        "version": "1.13.0",
+        "license": "GPL-3.0; bundled database resources include Rfam CC0 and UniProt/Swiss-Prot CC-BY-4.0-derived data",
+        "citation": "Seemann T. Barrnap 1.13.0: Rapid microbial RNA annotation. https://github.com/tseemann/barrnap"
+      },
+      "readme": {
+        "commit": "93992cf25575a81f7657efa6f9f37266748004c4",
+        "included": "Barrnap 1.13.0 runs `barrnap` with four offline databases. The default search finds rRNA. Other modes cover tRNA, tmRNA, ncRNA, coding features and supported repeats.\n\n- The `bac` and `arc` databases support all modes. The `fun` database excludes repeat searches. The `euk` database covers non-coding features only.\n- The image also exposes helpers such as `cmsearch`, `aragorn` and `seqkit`. Use fresh output names and an absolute path for any custom database."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 134354,
+        "sha256": "66b36b76ba0bb78e56d844e01eb8143613fb1742e35effd058879267f764382c"
       }
     }
   }
