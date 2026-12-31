@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2026-12-31T02:37:35Z",
+  "generated_at": "2026-12-31T10:48:55Z",
   "organization": "taffish",
   "counts": {
     "packages": 283,
-    "versions": 694,
+    "versions": 695,
     "commands": 283,
     "repositories": 283,
     "warnings": 0,
@@ -17,9 +17,9 @@
   "packages": {
     "abricate": {
       "name": "abricate",
-      "latest": "2.2.0-r1",
-      "recent_version": "2.2.0-r1",
-      "recent_at": "2026-12-30T18:33:27Z",
+      "latest": "2.12.0-r1",
+      "recent_version": "2.12.0-r1",
+      "recent_at": "2026-12-31T05:29:08Z",
       "repository_url": "https://github.com/taffish/abricate",
       "command": {
         "name": "taf-abricate"
@@ -211,6 +211,219 @@
             "included": "**ABRicate 1.4.0** runs on Perl 5.32.1. The default command is `abricate`. The image also includes BLAST+ 2.16.0, `any2fasta` 0.8.1 and a fixed database snapshot."
           },
           "interface": null
+        },
+        "2.12.0-r1": {
+          "name": "abricate",
+          "kind": "tool",
+          "version": "2.12.0",
+          "release": 1,
+          "version_id": "2.12.0-r1",
+          "tag": "v2.12.0-r1",
+          "published_at": "2026-12-31T05:29:08Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/abricate",
+          "repository_slug": "taffish/abricate",
+          "command": {
+            "name": "taf-abricate"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "antimicrobial-resistance",
+            "categories": [
+              "antimicrobial-resistance",
+              "virulence",
+              "genome-annotation",
+              "microbial-genomics",
+              "mobile-genetic-elements",
+              "blast"
+            ],
+            "keywords": [
+              "abricate",
+              "amr",
+              "antimicrobial resistance",
+              "virulence",
+              "blast",
+              "contigs",
+              "resfinder",
+              "card",
+              "ncbi amr",
+              "vfdb",
+              "plasmidfinder",
+              "virulencefinder",
+              "cryptogenotyper",
+              "serotypefinder",
+              "disinfinder",
+              "fimtyper",
+              "resfinderfg",
+              "mobileelementfinder",
+              "tadb",
+              "clever",
+              "bagel4",
+              "isescan",
+              "gff3",
+              "bed",
+              "json",
+              "fasta",
+              "translated search",
+              "custom database"
+            ],
+            "summary": "ABRicate 2.12.0 command-line tool with 25 bundled databases, metadata, multiple output formats, custom FASTA databases, and translated protein search.",
+            "description": "ABRicate 2.12.0 command-line tool with 25 bundled databases, metadata, multiple output formats, custom FASTA databases, and translated protein search."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/abricate:2.12.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "2.12.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:fa5f3ddadfd028da61156650d8e059f2faf0e26c45293bf5a440dc5b5f66e931",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:e47e29da099f4f79876932242e64bcbfca46ffed6d449d70da5afe0aa41d7906",
+              "linux/arm64": "sha256:0a95195741df5764e215ef93930acc0b500d6d672595d2968afced61c7b340ed"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "abricate",
+              "abricate-get_db",
+              "blastn",
+              "blastx",
+              "makeblastdb",
+              "blastdbcmd",
+              "any2fasta",
+              "perl",
+              "gzip",
+              "bzip2",
+              "unzip",
+              "git",
+              "bash",
+              "sh",
+              "grep",
+              "sed",
+              "awk"
+            ],
+            "test": [
+              "set -eu; abricate --version 2>&1 | grep -Fx 'abricate 2.12.0' >/dev/null; abricate --help 2>&1 | grep -F -- '--db-fasta' >/dev/null; abricate --help 2>&1 | grep -F 'gffseq' >/dev/null; abricate --help 2>&1 | grep -F 'fasta' >/dev/null; abricate-get_db --help 2>&1 | grep -F 'Download databases for abricate' >/dev/null; abricate --check 2>&1 | grep -F 'OK.' >/dev/null; out=$(abricate --list); test \"$(printf '%s\\n' \"$out\" | wc -l)\" -eq 26; for db in ncbi card resfinder argannot megares ecoh plasmidfinder vfdb ecoli_vf victors bacmet2 upec_expec_vf virulencefinder cryptogenotyper serotypefinder disinfinder fimtyper ncbi_stress ncbi_virulence resfinderfg mgedb tadb clever bagel4 isescan; do printf '%s\\n' \"$out\" | grep -E \"^${db}[[:space:]]\" >/dev/null; done; test \"$(find /opt/abricate/db -mindepth 2 -maxdepth 2 -name metadata.json | wc -l)\" -eq 25; test -s /opt/abricate/db/card/sequences.aa; test -s /opt/abricate/db/clever/sequences",
+              "set -eu; micromamba list -n base | grep -E 'blast[[:space:]]+2\\.16\\.0[[:space:]]+' >/dev/null; micromamba list -n base | grep -E 'any2fasta[[:space:]]+0\\.8\\.1[[:space:]]+' >/dev/null; blastn -version 2>&1 | grep -F 'blastn: 2.16.0+' >/dev/null; blastx -version 2>&1 | grep -F 'blastx: 2.16.0+' >/dev/null; makeblastdb -version 2>&1 | grep -F 'makeblastdb: 2.16.0+' >/dev/null; blastdbcmd -version 2>&1 | grep -F 'blastdbcmd: 2.16.0+' >/dev/null; command -v any2fasta >/dev/null; { any2fasta -h 2>&1 || true; } | grep -iF 'any2fasta' >/dev/null; perl -MBio::SeqIO -MBio::Seq -MJSON -MPath::Tiny -MList::MoreUtils -MFile::Fetch -MLWP::Protocol::https -e 'print q(perl-deps-ok)' | grep -F 'perl-deps-ok' >/dev/null; gzip --version 2>&1 | grep -F 'gzip' >/dev/null; unzip -v 2>&1 | grep -F 'UnZip' >/dev/null; bzip2 --version 2>&1 | grep -F 'bzip2' >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-tsv-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; abricate --datadir \"$tmp/db\" --db tinyamr --minid 90 --mincov 90 \"$tmp/query.fa\" > \"$tmp/out.tsv\" 2> \"$tmp/run.log\"; test -s \"$tmp/out.tsv\"; grep -F '#FILE' \"$tmp/out.tsv\" >/dev/null; grep -F 'tafA' \"$tmp/out.tsv\" >/dev/null; grep -F 'tinyamr' \"$tmp/out.tsv\" >/dev/null; grep -F 'beta_lactam' \"$tmp/out.tsv\" >/dev/null; grep -F 'fullname: TAF synthetic test database' \"$tmp/run.log\" >/dev/null; grep -F 'license: Synthetic test fixture' \"$tmp/run.log\" >/dev/null; grep -F 'If you use the results of this search, please cite:' \"$tmp/run.log\" >/dev/null; grep -F 'TAF synthetic smoke fixture' \"$tmp/run.log\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-summary-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; abricate --datadir \"$tmp/db\" --db tinyamr --quiet \"$tmp/query.fa\" > \"$tmp/out.tsv\"; abricate --summary \"$tmp/out.tsv\" > \"$tmp/summary.tsv\" 2>/dev/null; grep -F 'NUM_FOUND' \"$tmp/summary.tsv\" >/dev/null; grep -F 'tafA' \"$tmp/summary.tsv\" >/dev/null; abricate --summary --count \"$tmp/out.tsv\" > \"$tmp/count.tsv\" 2>/dev/null; grep -E 'query\\.fa[[:space:]]+1[[:space:]]+1' \"$tmp/count.tsv\" >/dev/null; printf '>empty_contig\\nACGTACGTACGTACGTACGTACGTACGTACGT\\n' > \"$tmp/empty.fa\"; printf '%s\\n%s\\n' \"$tmp/query.fa\" \"$tmp/empty.fa\" > \"$tmp/samples.txt\"; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --fofn \"$tmp/samples.txt\" > \"$tmp/all.tsv\"; abricate --summary --fofn \"$tmp/samples.txt\" \"$tmp/all.tsv\" > \"$tmp/summary0.tsv\" 2>/dev/null; grep -F 'empty.fa' \"$tmp/summary0.tsv\" >/dev/null; grep -E 'empty\\.fa[[:space:]]+0([[:space:]]|$)' \"$tmp/summary0.tsv\" >/dev/null; abricate --summary --mincov 100 \"$tmp/out.tsv\" > \"$tmp/filter.tsv\" 2>/dev/null; grep -F 'tafA' \"$tmp/filter.tsv\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-formats-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; for fmt in tsv csv bed gff gffseq json fasta; do abricate --datadir \"$tmp/db\" --db tinyamr --quiet --outfmt \"$fmt\" \"$tmp/query.fa\" > \"$tmp/$fmt.out\" 2> \"$tmp/$fmt.err\"; test -s \"$tmp/$fmt.out\"; done; grep -F '#FILE' \"$tmp/tsv.out\" >/dev/null; grep -F '#FILE,SEQUENCE' \"$tmp/csv.out\" >/dev/null; awk -F '\\t' 'NF!=6 { exit 1 }' \"$tmp/bed.out\"; grep -F '##gff-version 3' \"$tmp/gff.out\" >/dev/null; awk -F '\\t' '$3==\"region\" { found=1 } END { exit !found }' \"$tmp/gff.out\"; grep -F '##sequence-region ' \"$tmp/gffseq.out\" >/dev/null; grep -F '##FASTA' \"$tmp/gffseq.out\" >/dev/null; grep -F '>taf_abricate_contig' \"$tmp/gffseq.out\" >/dev/null; perl -MJSON -0777 -e 'my $x=decode_json(<>); die unless ref($x) eq \"ARRAY\" && @$x==1 && $x->[0]{GENE} eq \"tafA\"' \"$tmp/json.out\"; grep -E '^>tafA_' \"$tmp/fasta.out\" >/dev/null; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --scores \"$tmp/query.fa\" > \"$tmp/scores.tsv\" 2>/dev/null; head -n 1 \"$tmp/scores.tsv\" | grep -F 'EVALUE' >/dev/null; head -n 1 \"$tmp/scores.tsv\" | grep -F 'BITSCORE' >/dev/null; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --scores --outfmt json \"$tmp/query.fa\" > \"$tmp/scores.json\" 2>/dev/null; grep -F 'EVALUE' \"$tmp/scores.json\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-db-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; cp /opt/abricate/share/testdata/tinyamr/sequences \"$tmp/custom.fa\"; abricate --db-fasta \"$tmp/custom.fa\" --quiet \"$tmp/query.fa\" > \"$tmp/fasta.out\" 2> \"$tmp/fasta.err\"; test -s \"$tmp/fasta.out\"; grep -F 'tafA' \"$tmp/fasta.out\" >/dev/null; if abricate --db ncbi --db-fasta \"$tmp/custom.fa\" --quiet \"$tmp/query.fa\" > \"$tmp/bad.out\" 2> \"$tmp/bad.err\"; then exit 1; fi; grep -F 'Cannot specify both --db and --db-fasta' \"$tmp/bad.err\" >/dev/null; abricate --translated --datadir \"$tmp/db\" --db tinyamr --quiet \"$tmp/query.fa\" > \"$tmp/trans.tsv\" 2> \"$tmp/trans.err\"; test -s \"$tmp/trans.tsv\"; grep -F 'tafA' \"$tmp/trans.tsv\" >/dev/null",
+              "set -eu; tmp=/tmp/taf-abricate-fofn-$$; trap 'rm -rf \"$tmp\"' EXIT; mkdir -p \"$tmp/db/tinyamr\"; cp /opt/abricate/share/testdata/tinyamr/sequences /opt/abricate/share/testdata/tinyamr/metadata.json \"$tmp/db/tinyamr/\"; cp /opt/abricate/share/testdata/tinyamr/query.fa \"$tmp/query.fa\"; abricate --setupdb --datadir \"$tmp/db\" > \"$tmp/setup.log\" 2>&1; gzip -c \"$tmp/query.fa\" > \"$tmp/query.fa.gz\"; printf '%s\\n' \"$tmp/query.fa.gz\" > \"$tmp/fofn.txt\"; abricate --datadir \"$tmp/db\" --db tinyamr --quiet --fofn \"$tmp/fofn.txt\" --csv --nopath > \"$tmp/out.csv\" 2> \"$tmp/run.log\"; test -s \"$tmp/out.csv\"; head -n 1 \"$tmp/out.csv\" | grep -F '#FILE,SEQUENCE,START' >/dev/null; grep -F 'query.fa.gz' \"$tmp/out.csv\" >/dev/null; grep -F 'tafA' \"$tmp/out.csv\" >/dev/null; test -s /opt/abricate/share/doc/abricate/source.txt; test -s /opt/abricate/share/licenses/abricate/LICENSE; test -s /opt/abricate/share/testdata/tinyamr/sequences; test -s /opt/abricate/share/testdata/tinyamr/query.fa; test -s /opt/abricate/share/testdata/tinyamr/metadata.json; test -e /opt/abricate/db"
+            ],
+            "status": "passed",
+            "checked_at": "2026-12-31T10:53:36Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2026-12-31T10:54:23Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f6d8e660587361479aa06f05aa0f16de49fe0608",
+                "image_digest": "sha256:fa5f3ddadfd028da61156650d8e059f2faf0e26c45293bf5a440dc5b5f66e931",
+                "smoke_sha256": "1ae321fdd3046e464aa843daed2719888c8af45d411fd6f0ae99ca81543b0eb6",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2026-12-31T10:53:36Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f6d8e660587361479aa06f05aa0f16de49fe0608",
+                "image_digest": "sha256:fa5f3ddadfd028da61156650d8e059f2faf0e26c45293bf5a440dc5b5f66e931",
+                "smoke_sha256": "1ae321fdd3046e464aa843daed2719888c8af45d411fd6f0ae99ca81543b0eb6",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2026-12-31T10:53:40Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f6d8e660587361479aa06f05aa0f16de49fe0608",
+                "image_digest": "sha256:fa5f3ddadfd028da61156650d8e059f2faf0e26c45293bf5a440dc5b5f66e931",
+                "smoke_sha256": "1ae321fdd3046e464aa843daed2719888c8af45d411fd6f0ae99ca81543b0eb6",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2026-12-31T10:48:55Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/abricate",
+            "ref": "v2.12.0-r1",
+            "commit": "f6d8e660587361479aa06f05aa0f16de49fe0608",
+            "html_url": "https://github.com/taffish/abricate/tree/v2.12.0-r1"
+          },
+          "upstream": {
+            "name": "ABRicate",
+            "type": "github",
+            "homepage": "https://github.com/tseemann/abricate",
+            "repository": "tseemann/abricate",
+            "release_url": "https://github.com/tseemann/abricate/tree/v2.12.0",
+            "version": "2.12.0",
+            "license": "GPL-2.0-only; bundled database snapshots retain their source database terms and citation requirements",
+            "citation": "Seemann T. ABRicate. https://github.com/tseemann/abricate; cite the selected database according to its metadata.json guidance."
+          },
+          "readme": {
+            "commit": "f6d8e660587361479aa06f05aa0f16de49fe0608",
+            "included": "ABRicate 2.12.0 is a Perl command-line tool that screens assembled nucleotide contigs against nucleotide or protein reference databases using BLAST+ 2.16.0. The `abricate` entry point provides database listing and setup, matching, report summaries, seven output formats, ad hoc `--db-fasta` searches, translated search with `--translated`, and optional `--scores`. The `abricate-get_db` helper downloads selected databases when you explicitly request it.\n\nThe image also ships `blastn`, `blastx`, `makeblastdb`, `blastdbcmd`, `any2fasta` 0.8.1, and Perl dependencies. A fixed snapshot of 25 databases is included with prebuilt BLAST indices, translated indices, and each database's `metadata.json` notice: `ncbi`, `card`, `resfinder`, `argannot`, `megares`, `ecoh`, `plasmidfinder`, `vfdb`, `ecoli_vf`, `victors`, `bacmet2`, `upec_expec_vf`, `virulencefinder`, `cryptogenotyper`, `serotypefinder`, `disinfinder`, `fimtyper`, `ncbi_stress`, `ncbi_virulence`, `resfinderfg`, `mgedb`, `tadb`, `clever`, `bagel4`, and `isescan`. Twenty use nucleotide searches (blastn); five protein databases (`victors`, `bacmet2`, `clever`, `bagel4`, `isescan`) use translated blastx searches. The wrapper does not read raw FASTQ reads or call point mutations."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 264489,
+            "sha256": "b768ff99d34d0b8feb84c4ce04dfd6589bef261352de0bb660d10b69e3c18429"
+          }
         },
         "2.2.0-r1": {
           "name": "abricate",
@@ -128051,7 +128264,7 @@
   "commands": {
     "taf-abricate": {
       "package": "abricate",
-      "version": "2.2.0-r1"
+      "version": "2.12.0-r1"
     },
     "taf-agat": {
       "package": "agat",
