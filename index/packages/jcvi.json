@@ -1,13 +1,216 @@
 {
   "name": "jcvi",
-  "latest": "1.6.9-r1",
-  "recent_version": "1.6.9-r1",
-  "recent_at": "2026-11-05T02:20:45Z",
+  "latest": "1.6.10-r1",
+  "recent_version": "1.6.10-r1",
+  "recent_at": "2026-12-31T16:14:22Z",
   "repository_url": "https://github.com/taffish/jcvi",
   "command": {
     "name": "taf-jcvi"
   },
   "versions": {
+    "1.6.10-r1": {
+      "name": "jcvi",
+      "kind": "tool",
+      "version": "1.6.10",
+      "release": 1,
+      "version_id": "1.6.10-r1",
+      "tag": "v1.6.10-r1",
+      "published_at": "2026-12-31T16:14:22Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/jcvi",
+      "repository_slug": "taffish/jcvi",
+      "command": {
+        "name": "taf-jcvi"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "comparative-genomics",
+        "categories": [
+          "comparative-genomics",
+          "genome-assembly",
+          "genome-annotation",
+          "synteny",
+          "bioinformatics-utilities"
+        ],
+        "keywords": [
+          "jcvi",
+          "mcscan",
+          "allmaps",
+          "synteny",
+          "comparative genomics",
+          "genome assembly",
+          "genome annotation",
+          "fasta",
+          "bed",
+          "gff",
+          "genomics graphics"
+        ],
+        "summary": "JCVI 1.6.10 Python toolkit for genome assembly, annotation, comparative genomics, file-format manipulation, synteny analysis, and genomics graphics.",
+        "description": "JCVI 1.6.10 Python toolkit for genome assembly, annotation, comparative genomics, file-format manipulation, synteny analysis, and genomics graphics."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/jcvi:1.6.10-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.6.10-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:c785dc527f3c860e3ebc7e3166f4ce3d8ec04919302e6cec71f0e0ec09979979",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:90745050a3125cea4121343504f6fca687bd629e846b58731aee6cde0db0c855",
+          "linux/arm64": "sha256:4955b37193e48c4ed203bfc8096e4b98391651d2b710d632bddf38ae6a9ff839"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "jcvi",
+          "jcvi-resources",
+          "python",
+          "bedtools",
+          "convert",
+          "identify",
+          "dot",
+          "tesseract",
+          "Rscript",
+          "embossversion",
+          "needle",
+          "samtools",
+          "bgzip",
+          "tabix",
+          "lastdb",
+          "lastal",
+          "makeblastdb",
+          "blastn",
+          "bash",
+          "grep",
+          "sed",
+          "ldd"
+        ],
+        "test": [
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh identity",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh modules",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh fasta",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh bedtools",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh graphics",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh synteny",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh helpers",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh resources",
+          "/opt/jcvi/share/testdata/jcvi-smoke.sh sam"
+        ],
+        "status": "passed",
+        "checked_at": "2026-12-31T18:48:34Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2026-12-31T18:48:51Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "eac10d3e4d7086b0b95c76e57562a969b123a414",
+            "image_digest": "sha256:c785dc527f3c860e3ebc7e3166f4ce3d8ec04919302e6cec71f0e0ec09979979",
+            "smoke_sha256": "e413d8105a8f2abf1d3309d56bdf19f853451ec87d60fa8117cd09e3d812f8fc",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2026-12-31T18:48:34Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "eac10d3e4d7086b0b95c76e57562a969b123a414",
+            "image_digest": "sha256:c785dc527f3c860e3ebc7e3166f4ce3d8ec04919302e6cec71f0e0ec09979979",
+            "smoke_sha256": "e413d8105a8f2abf1d3309d56bdf19f853451ec87d60fa8117cd09e3d812f8fc",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2026-12-31T18:48:52Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "eac10d3e4d7086b0b95c76e57562a969b123a414",
+            "image_digest": "sha256:c785dc527f3c860e3ebc7e3166f4ce3d8ec04919302e6cec71f0e0ec09979979",
+            "smoke_sha256": "e413d8105a8f2abf1d3309d56bdf19f853451ec87d60fa8117cd09e3d812f8fc",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2026-12-31T18:43:19Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/jcvi",
+        "ref": "v1.6.10-r1",
+        "commit": "eac10d3e4d7086b0b95c76e57562a969b123a414",
+        "html_url": "https://github.com/taffish/jcvi/tree/v1.6.10-r1"
+      },
+      "upstream": {
+        "name": "JCVI",
+        "type": "github",
+        "homepage": "https://github.com/tanghaibao/jcvi",
+        "repository": "tanghaibao/jcvi",
+        "release_url": "https://github.com/tanghaibao/jcvi/tree/v1.6.10",
+        "version": "1.6.10",
+        "license": "BSD-2-Clause",
+        "citation": "Tang et al. 2024, JCVI: A versatile toolkit for comparative genomics analysis",
+        "doi": "10.1002/imt2.211"
+      },
+      "readme": {
+        "commit": "eac10d3e4d7086b0b95c76e57562a969b123a414",
+        "included": "JCVI 1.6.10 runs on Python 3.12. After `taf-jcvi`, choose `jcvi` followed by a module and action, `python` for scripts that use the JCVI API, or `jcvi-resources` to install and verify individual resources.\n\n- **Sequences and annotations.** `formats.fasta`, `formats.bed` and `formats.gff` work with local sequence and annotation files. The image also includes BEDTools, EMBOSS, SAMtools, bgzip and tabix.\n- **Genome comparison.** `compara.catalog` and `compara.synteny` identify orthologs and syntenic blocks. The image includes BLAST+ and LAST, the default MCscan aligner. It omits DIAMOND.\n- **Graphics and images.** `graphics.synteny` draws static maps. `graphics.grabseeds` runs on the CPU. Its default Canny filter needs no model. Optional SAM segmentation requires a separate ViT-H checkpoint. Avoid `--watershed` with either filter.\n- **Data.** GO and SO snapshots are available offline. Local `go-basic.obo` and `so.obo` files take priority. The resource helper downloads the yeast FASTA, GFF3 or SAM checkpoint only on request.\n\nSome menu entries cannot run as shipped. Seven modules lack Python dependencies, including `formats.vcf`, which needs `pyliftover`. Six actions, including `apps.base mergecsv`, lack handlers. `apps.phylo` prompts for the path to Gblocks, which the image omits.\n\n**Work on copies in a fresh directory.** JCVI can reorder inputs, overwrite files or delete existing links. Use new output paths and check the results even after exit code 0."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 3178932,
+        "sha256": "b277fc5d5eba8cebcc82901b92d9fc7a5b5573e216ed8dd8546e29f45b033eba"
+      }
+    },
     "1.6.6-r1": {
       "name": "jcvi",
       "kind": "tool",
