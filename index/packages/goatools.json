@@ -1,8 +1,8 @@
 {
   "name": "goatools",
-  "latest": "1.6.12-r1",
-  "recent_version": "1.6.12-r1",
-  "recent_at": "2026-12-30T17:37:34Z",
+  "latest": "1.6.13-r1",
+  "recent_version": "1.6.13-r1",
+  "recent_at": "2027-01-01T16:08:11Z",
   "repository_url": "https://github.com/taffish/goatools",
   "command": {
     "name": "taf-goatools"
@@ -402,6 +402,206 @@
         "path": "docs/interface.cwl",
         "bytes": 606167,
         "sha256": "f0b015dd8414929629c4e9ab48377ab382d7836d795a495a8c7c874d91d38656"
+      }
+    },
+    "1.6.13-r1": {
+      "name": "goatools",
+      "kind": "tool",
+      "version": "1.6.13",
+      "release": 1,
+      "version_id": "1.6.13-r1",
+      "tag": "v1.6.13-r1",
+      "published_at": "2027-01-01T16:08:11Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/goatools",
+      "repository_slug": "taffish/goatools",
+      "command": {
+        "name": "taf-goatools"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "functional-genomics",
+        "categories": [
+          "functional-genomics",
+          "gene-ontology",
+          "enrichment-analysis",
+          "bioinformatics-utilities"
+        ],
+        "keywords": [
+          "goatools",
+          "gene ontology",
+          "go enrichment",
+          "goea",
+          "go dag",
+          "go slim",
+          "gaf",
+          "gpad",
+          "gene2go",
+          "cytoscape",
+          "networkx",
+          "pydot",
+          "pygraphviz"
+        ],
+        "summary": "GOATOOLS 1.6.13 command-line and Python runtime for Gene Ontology enrichment, ontology DAG analysis, GO slim mapping, annotation parsing, reporting, and Graphviz visualization.",
+        "description": "GOATOOLS 1.6.13 command-line and Python runtime for Gene Ontology enrichment, ontology DAG analysis, GO slim mapping, annotation parsing, reporting, and Graphviz visualization."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/goatools:1.6.13-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "1.6.13-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:ec98bd4302c324562e8adf6d38b344e9798b431e12d727dae3428d2719ae29ae",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:a88ba4e35be25890f4593bab6caf57fc00f69e2af8c07b077fc8027fe54ac31e",
+          "linux/arm64": "sha256:be1ac86f5422c243a4e864dec8e95416776968621e66a233a36b2544ee01c8ed"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "goatools",
+          "find_enrichment.py",
+          "go_plot.py",
+          "map_to_slim.py",
+          "wr_hier.py",
+          "plot_go_term.py",
+          "ncbi_gene_results_to_python.py",
+          "python",
+          "dot",
+          "curl",
+          "gzip",
+          "sh",
+          "grep",
+          "ldd",
+          "goatools-resources"
+        ],
+        "test": [
+          "/opt/goatools/share/testdata/goatools-smoke.sh identity",
+          "/opt/goatools/share/testdata/goatools-smoke.sh goea",
+          "/opt/goatools/share/testdata/goatools-smoke.sh spreadsheet",
+          "/opt/goatools/share/testdata/goatools-smoke.sh slim",
+          "/opt/goatools/share/testdata/goatools-smoke.sh graphics",
+          "/opt/goatools/share/testdata/goatools-smoke.sh algorithms",
+          "python /opt/goatools/share/testdata/test-resources.py",
+          "python /opt/goatools/share/testdata/test-network-policy.py",
+          "python /opt/goatools/share/testdata/test-semantic.py",
+          "python /opt/goatools/share/testdata/test-upstream.py",
+          "python /opt/goatools/share/testdata/test-169.py"
+        ],
+        "status": "passed",
+        "checked_at": "2027-01-01T16:47:19Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2027-01-01T16:47:37Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "59130c103aae7d82258593a1fde68a6488850fa1",
+            "image_digest": "sha256:ec98bd4302c324562e8adf6d38b344e9798b431e12d727dae3428d2719ae29ae",
+            "smoke_sha256": "2c291b676594eec478b74aedbf4bfb4fbf59eec07af2745c032eb56765f6ca55",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2027-01-01T16:47:19Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "59130c103aae7d82258593a1fde68a6488850fa1",
+            "image_digest": "sha256:ec98bd4302c324562e8adf6d38b344e9798b431e12d727dae3428d2719ae29ae",
+            "smoke_sha256": "2c291b676594eec478b74aedbf4bfb4fbf59eec07af2745c032eb56765f6ca55",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2027-01-01T16:47:25Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "59130c103aae7d82258593a1fde68a6488850fa1",
+            "image_digest": "sha256:ec98bd4302c324562e8adf6d38b344e9798b431e12d727dae3428d2719ae29ae",
+            "smoke_sha256": "2c291b676594eec478b74aedbf4bfb4fbf59eec07af2745c032eb56765f6ca55",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2027-01-01T16:41:54Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/goatools",
+        "ref": "v1.6.13-r1",
+        "commit": "59130c103aae7d82258593a1fde68a6488850fa1",
+        "html_url": "https://github.com/taffish/goatools/tree/v1.6.13-r1"
+      },
+      "upstream": {
+        "name": "GOATOOLS",
+        "type": "github",
+        "homepage": "https://github.com/tanghaibao/goatools",
+        "repository": "tanghaibao/goatools",
+        "release_url": "https://github.com/tanghaibao/goatools/tree/v1.6.13",
+        "version": "1.6.13",
+        "license": "BSD-2-Clause",
+        "citation": "Klopfenstein DV et al. GOATOOLS: A Python library for Gene Ontology analyses. Scientific Reports. 2018;8:10872.",
+        "doi": "10.1038/s41598-018-28948-z",
+        "pmid": "30022098"
+      },
+      "readme": {
+        "commit": "59130c103aae7d82258593a1fde68a6488850fa1",
+        "included": "GOATOOLS 1.6.13 provides ten Gene Ontology (GO) subcommands and a Python API. Put the subcommand after `taf-goatools goatools`. To run a standalone script or use the bundled Python 3.12 interpreter, put the script name or `python` directly after `taf-goatools`.\n\n| Task | Subcommands | Standalone scripts |\n| --- | --- | --- |\n| Test for enrichment and map terms to a GO slim | `find_enrichment`, `map_to_slim` | `find_enrichment.py`, `map_to_slim.py` |\n| Inspect terms and their hierarchy | `prt_terms`, `wr_hier` | `wr_hier.py` |\n| Group terms and compare GO lists | `wr_sections`, `compare_gos` | — |\n| Draw GO graphs and term lineages | `go_plot`, `plot_go_term` | `go_plot.py`, `plot_go_term.py` |\n| Convert NCBI Gene exports to Python modules | `ncbi_gene_results_to_python` | `ncbi_gene_results_to_python.py` |\n| Query GOlr online | `fetch_associations` | — |\n\nGraphviz renders plots to files without a desktop. The image includes `goatools.test_data` and [four resource recipes](https://github.com/taffish/goatools/blob/59130c103aae7d82258593a1fde68a6488850fa1/src/resource-catalog.json). Supply your own production ontologies and annotations or install selected snapshots with `goatools-resources`. The helper requires `--allow-network` for downloads.\n\nKeep originals outside the working directory. Check every output path, including names the program generates. A command can overwrite an input and still exit 0. Inspect all files from the run. For `compare_gos`, use text output because workbook headings can mislabel GO IDs."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 748027,
+        "sha256": "634af0992d618fba96a69ec74a169da2f0d0ea62ed75a12ef1fb4b6ad30c4fda"
       }
     },
     "1.6.5-r1": {
