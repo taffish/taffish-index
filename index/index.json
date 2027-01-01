@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2027-01-01T00:30:42Z",
+  "generated_at": "2027-01-01T08:18:57Z",
   "organization": "taffish",
   "counts": {
     "packages": 283,
-    "versions": 697,
+    "versions": 698,
     "commands": 283,
     "repositories": 283,
     "warnings": 0,
@@ -7311,9 +7311,9 @@
     },
     "barrnap": {
       "name": "barrnap",
-      "latest": "1.13.0-r1",
-      "recent_version": "1.13.0-r1",
-      "recent_at": "2026-12-31T02:10:57Z",
+      "latest": "1.13.1-r1",
+      "recent_version": "1.13.1-r1",
+      "recent_at": "2027-01-01T05:36:54Z",
       "repository_url": "https://github.com/taffish/barrnap",
       "command": {
         "name": "taf-barrnap"
@@ -7732,6 +7732,212 @@
             "path": "docs/interface.cwl",
             "bytes": 134354,
             "sha256": "66b36b76ba0bb78e56d844e01eb8143613fb1742e35effd058879267f764382c"
+          }
+        },
+        "1.13.1-r1": {
+          "name": "barrnap",
+          "kind": "tool",
+          "version": "1.13.1",
+          "release": 1,
+          "version_id": "1.13.1-r1",
+          "tag": "v1.13.1-r1",
+          "published_at": "2027-01-01T05:36:54Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/barrnap",
+          "repository_slug": "taffish/barrnap",
+          "command": {
+            "name": "taf-barrnap"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "genome-annotation",
+            "categories": [
+              "genome-annotation",
+              "rna-annotation",
+              "microbial-genomics",
+              "noncoding-rna",
+              "metagenomics"
+            ],
+            "keywords": [
+              "barrnap",
+              "rrna",
+              "trna",
+              "tmrna",
+              "ncrna",
+              "mrna",
+              "crispr",
+              "gff3",
+              "infernal",
+              "aragorn",
+              "rfam",
+              "uniprot",
+              "microbial annotation"
+            ],
+            "summary": "Barrnap 1.13.1 runtime for annotating RNA features and supported repeat regions from FASTA/GenBank/FASTQ inputs and writing GFF3 output.",
+            "description": "Barrnap 1.13.1 runtime for annotating RNA features and supported repeat regions from FASTA/GenBank/FASTQ inputs and writing GFF3 output."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/barrnap:1.13.1-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.13.1-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:b69163da6daba7cece134123aea36b764b28a0a97aef48af91b50fba7f6544e7",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:6943a41de7059ea60980f0cc2d2d02f965890027a73d8312d90fbad7f09235d0",
+              "linux/arm64": "sha256:b2543e79eb6b64bd5360c58ebd33df1ba92d04df17c01c9411087b56278a5f25"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "barrnap",
+              "perl",
+              "cmsearch",
+              "cmscan",
+              "aragorn",
+              "bedtools",
+              "any2fasta",
+              "seqkit",
+              "pyrodigal",
+              "transterm",
+              "ziggypep",
+              "diamond",
+              "taxonkit",
+              "make",
+              "mmseqs",
+              "gzip",
+              "tar",
+              "bash",
+              "sh",
+              "awk",
+              "sed",
+              "grep",
+              "cmpress",
+              "cmfetch",
+              "pilercr",
+              "curl"
+            ],
+            "test": [
+              "set -eu; test \"$(barrnap --version)\" = \"barrnap 1.13.1\"; h=$(barrnap --help); echo \"$h\" | grep -F \"Rapid microbial RNA annotation\"; db=$(barrnap --listdb 2>&1); for k in bac arc fun; do echo \"$db\" | grep -F -- \"--kingdom '$k' has: tRNA tmRNA CDS ncRNA rRNA\"; done; echo \"$db\" | grep -F -- \"--kingdom 'euk' has: tRNA tmRNA ncRNA rRNA\"",
+              "set -eu; cmsearch -h 2>&1 | grep -F '# INFERNAL 1.1.5'; cmscan -h 2>&1 | grep -F '# INFERNAL 1.1.5'; aragorn -h 2>&1 | grep -F 'ARAGORN v1.2.41'; bedtools --version | grep -F 'bedtools v2.31.1'; seqkit version 2>&1 | grep -F 'seqkit v2.13.0'; diamond --version | grep -F 'diamond version 2.2.1'; ziggypep -v 2>&1 | grep -Fx 'ziggypep 0.3.1'; pilercr 2>&1 | grep -F 'pilercr v1.06'",
+              "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --threads 1 --kingdom bac /opt/barrnap/share/test/small.fa >result 2>log || { r=$?; echo \"stage=rrna exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( grep -Fx '##gff-version 3' result && grep -F 'Name=16S_rRNA' result && grep -F 'Name=23S_rRNA' result && grep -F 'Name=5S_rRNA' result ); then echo \"stage=rrna output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+              "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --threads 1 --all --outseq hits.fa --incseqreg --incseq --addids /opt/barrnap/share/test/small.fa >result 2>log || { r=$?; echo \"stage=all exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( grep -F '##sequence-region' result && grep -Fx '##FASTA' result && grep -F 'ID=16S' result && grep -Fq 'Dbxref=Rfam:' result && grep -F '>16S_rRNA::small:' hits.fa && awk -F '\\t' '$3==\"tRNA\"||$3==\"tmRNA\"{t=1} $3==\"ncRNA\"{n=1} $3==\"CDS\"{c=1} END{exit !(t&&n&&c)}' result ); then echo \"stage=all output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+              "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --fast --kingdom euk /opt/barrnap/share/test/fun.fa >result 2>log || { r=$?; echo \"stage=euk exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( awk -F '\\t' '$3==\"rRNA\"{found=1}END{exit !found}' result ); then echo \"stage=euk output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+              "set -eu; d=$(mktemp -d); trap 'rm -rf \"$d\"' EXIT; cd \"$d\"; barrnap --quiet --no-rrna --crispr /opt/barrnap/share/test/crispr.fa >result 2>log || { r=$?; echo \"stage=repeat exit=$r\" >&2; tail -n 20 log >&2; exit \"$r\"; }; if ! ( awk -F '\\t' '$3==\"repeat_region\" && /rpt_family=CRISPR/{found=1}END{exit !found}' result ); then echo \"stage=repeat output check failed\" >&2; tail -n 20 log >&2; exit 1; fi",
+              "set -eu; r=0; msg=$(barrnap --kingdom wrong /opt/barrnap/share/test/nohits.fa 2>&1) || r=$?; echo \"$msg\" >&2; test \"$r\" -eq 2; echo \"$msg\" | grep -F \"Invalid --kingdom\""
+            ],
+            "status": "passed",
+            "checked_at": "2027-01-01T08:24:35Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2027-01-01T08:25:01Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "18e4c83f6b4dd4434035aa945a83220192470897",
+                "image_digest": "sha256:b69163da6daba7cece134123aea36b764b28a0a97aef48af91b50fba7f6544e7",
+                "smoke_sha256": "6d7e207de148c3b063cc1e8b498b52bb62d83b41b7b557ca53b915a56b1d74ff",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2027-01-01T08:24:35Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "18e4c83f6b4dd4434035aa945a83220192470897",
+                "image_digest": "sha256:b69163da6daba7cece134123aea36b764b28a0a97aef48af91b50fba7f6544e7",
+                "smoke_sha256": "6d7e207de148c3b063cc1e8b498b52bb62d83b41b7b557ca53b915a56b1d74ff",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2027-01-01T08:24:28Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "18e4c83f6b4dd4434035aa945a83220192470897",
+                "image_digest": "sha256:b69163da6daba7cece134123aea36b764b28a0a97aef48af91b50fba7f6544e7",
+                "smoke_sha256": "6d7e207de148c3b063cc1e8b498b52bb62d83b41b7b557ca53b915a56b1d74ff",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2027-01-01T08:18:57Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/barrnap",
+            "ref": "v1.13.1-r1",
+            "commit": "18e4c83f6b4dd4434035aa945a83220192470897",
+            "html_url": "https://github.com/taffish/barrnap/tree/v1.13.1-r1"
+          },
+          "upstream": {
+            "name": "Barrnap",
+            "type": "github",
+            "homepage": "https://github.com/tseemann/barrnap",
+            "repository": "tseemann/barrnap",
+            "release_url": "https://github.com/tseemann/barrnap/tree/v1.13.1",
+            "version": "1.13.1",
+            "license": "GPL-3.0; bundled database resources include Rfam CC0 and UniProt/Swiss-Prot CC-BY-4.0-derived data",
+            "citation": "Seemann T. Barrnap 1.13.1: Rapid microbial RNA annotation. https://github.com/tseemann/barrnap"
+          },
+          "readme": {
+            "commit": "151d3e5c9eba2deda82426bb1afc061cc8e58863",
+            "included": "Barrnap 1.13.1 runs `barrnap` with four offline databases. The default search finds rRNA. Other modes cover tRNA, tmRNA, ncRNA, coding features and supported repeats.\n\n- The `bac` and `arc` databases support all modes. The `fun` database excludes repeat searches. The `euk` database covers non-coding features only.\n- The image also exposes helpers such as `cmsearch`, `aragorn` and `seqkit`. Use fresh output names and an absolute path for any custom database."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 184808,
+            "sha256": "75e11f2ea300dd7b70329d407ed03ec64113fb0d4a9854ed42e043e380379ea6"
           }
         }
       }
@@ -35767,7 +35973,23 @@
             "doi": "10.1002/imt2.70078; 10.1002/imt2.107; 10.1093/bioinformatics/bty560",
             "pmid": "41112039; 30423086"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/fastp/1.3.3-r3/rev-1/interface.zip",
+            "bytes": 82041,
+            "sha256": "469b698dd3a196a174c44c23a4066380ca990dd813d532b2c24935353c688fbc",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1137551,
+                "sha256": "812cf8c9cfdf8d141acc26a19220c47ed3c0054cd15f5515ed07c7b0d5e7e4a1"
+              },
+              "review.json": {
+                "bytes": 2935,
+                "sha256": "38266917ed41da3a882b0d1f2e877b428d21fb454ee19c620df72a5b8dbbda53"
+              }
+            }
+          }
         },
         "1.3.4-r1": {
           "name": "fastp",
@@ -35944,7 +36166,23 @@
             "doi": "10.1002/imt2.70078; 10.1002/imt2.107; 10.1093/bioinformatics/bty560",
             "pmid": "41112039; 30423086"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/fastp/1.3.4-r1/rev-1/interface.zip",
+            "bytes": 86633,
+            "sha256": "c0847a0415fb4465b39b8a5f1091df2dddffee6ae57a26912ac88a36e108b354",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1182330,
+                "sha256": "af49afcac713ea1ea19ab86790ecd45c7aa499d93a60d461f42c89e6b66fa5bb"
+              },
+              "review.json": {
+                "bytes": 2060,
+                "sha256": "1f55e0e3b649c6ac05207d201d4ab849a7d00274a92334201fe07b803223df38"
+              }
+            }
+          }
         },
         "1.3.5-r1": {
           "name": "fastp",
@@ -36121,7 +36359,23 @@
             "doi": "10.1002/imt2.70078; 10.1002/imt2.107; 10.1093/bioinformatics/bty560",
             "pmid": "41112039; 30423086"
           },
-          "interface": null
+          "interface": {
+            "source": "catalog",
+            "revision": 1,
+            "path": "entries/bio/tools/fastp/1.3.5-r1/rev-1/interface.zip",
+            "bytes": 90600,
+            "sha256": "761e88045cefd8986c5b27c4fd2a981d4a0527f7d81d2168c926ea67ff60ec8c",
+            "members": {
+              "interface.cwl": {
+                "bytes": 1278381,
+                "sha256": "5da8609d6788f9cb3e40820bd2bb80c1307d59fa262467b06b45fe93c4001661"
+              },
+              "review.json": {
+                "bytes": 2729,
+                "sha256": "08331b130fec25ed0621abc3b9284f15faa919ca05e25991325b2a79f0b5e687"
+              }
+            }
+          }
         },
         "1.3.6-r1": {
           "name": "fastp",
@@ -128805,7 +129059,7 @@
     },
     "taf-barrnap": {
       "package": "barrnap",
-      "version": "1.13.0-r1"
+      "version": "1.13.1-r1"
     },
     "taf-bcftools": {
       "package": "bcftools",
@@ -131586,13 +131840,13 @@
     "schema_version": 2,
     "profile": "help-v1",
     "ref": "refs/heads/main",
-    "commit": "de4a99ec8b3829e9b3629e894abcd96c147f8c7f",
-    "committed_at": "2026-12-31T20:07:08Z",
+    "commit": "cdf60c749b6cdf39f414b874b51174d0c0528e7d",
+    "committed_at": "2027-01-01T05:44:33Z",
     "version": null,
     "manifest": {
       "path": "catalog.json",
-      "bytes": 127258,
-      "sha256": "d03e1b2185e00743e2dc82ca7b6fa4b91cce17e670983b3db39dfa6f3bcc8b07"
+      "bytes": 130891,
+      "sha256": "f9276cb778544e1a19f1edfe2cf80b11430f32a049cf50c04d67e0a8ccb23663"
     }
   }
 }
