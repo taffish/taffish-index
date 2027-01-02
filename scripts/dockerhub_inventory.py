@@ -3,10 +3,12 @@ import html
 import re
 import textwrap
 
+import interfaces
 import readme
 
 
 TAFFISH_PAPER = "https://doi.org/10.1093/bioinformatics/btag825"
+TAFFISH = "[TAFFISH](https://taffish.com)"
 
 
 def _object(value):
@@ -114,13 +116,55 @@ def _markdown(value):
     return re.sub(r"([\\`*_\[\]~|#!])", r"\\\1", text)
 
 
-def _upstream_links(upstream):
+def _upstream_links(upstream, package_url):
     repo = upstream.get("repository")
     if upstream.get("type") == "github" and _matches(r"[\w.-]+/[\w.-]+", repo):
         repo = "https://github.com/" + repo
     urls = (upstream.get("homepage"), repo, upstream.get("url"), upstream.get("release_url"))
     safe = r"https?://[a-zA-Z0-9.-]+(?:[/?#][a-zA-Z0-9_.~:/?#%&=+-]*)?"
-    return ", ".join(f"<{url}>" for url in dict.fromkeys(u for u in urls if _matches(safe, u)))
+    return list(dict.fromkeys(u for u in urls if _matches(safe, u)
+                              and not (u + "/").startswith(package_url + "/")))
+
+
+def _credit(record, title, urls, first_party, r_environment):
+    upstream = _object(record.get("upstream"))
+    if record["kind"] == "flow":
+        role = "develops and maintains" if first_party else "maintains"
+        return f"{TAFFISH} {role} this workflow."
+    if r_environment or title.lower().endswith(" runtime"):
+        components = ("[R](https://www.r-project.org/) and the bundled packages are developed by "
+                      "their respective authors." if r_environment
+                      else "The bundled components are developed by their respective authors.")
+        return f"{TAFFISH} assembles and maintains the {_markdown(record['name'])} environment. {components}"
+    if first_party:
+        return f"{TAFFISH} develops and maintains this tool and its container images."
+    packaging = f"{TAFFISH} maintains this package and its container images"
+    url = next((u for u in urls if u.startswith("https://")), None)
+    if not url:
+        return packaging + "."
+    if not _plain(upstream.get("name")):
+        return f"{packaging} for the [upstream software]({url})."
+    # A citation or a GitHub account alone does not identify a developer.
+    if upstream.get("type") == "github" and upstream.get("repository") == "s-andrews/FastQC":
+        author = "[Simon Andrews and contributors](https://github.com/s-andrews/FastQC)"
+    else:
+        author = f"the [{_markdown(title)} project]({url})"
+    return f"{_markdown(title)} is developed by {author}. {packaging}."
+
+
+def _guide(record, r_environment):
+    # The bundle gate already verifies the chosen artifact. Never borrow another release's guide.
+    info = _object(record.get("interface"))
+    source = info.get("source")
+    bundled = source == "bundled" and info.get("path") == interfaces.BUNDLE
+    suffix = f"/{record['name']}/{record['version_id']}/rev-{info.get('revision')}/interface.zip"
+    catalog = (source == "catalog" and _plain(info.get("path")).endswith(suffix)
+               and _object(info.get("members")).keys() == {"interface.cwl", "review.json"})
+    if ((bundled or catalog) and "status" not in info and interfaces.positive(info.get("revision"))
+            and interfaces.positive(info.get("bytes")) and _matches("[a-f0-9]{64}", info.get("sha256"))):
+        topic = "R and Rscript options" if r_environment else "commands and parameters"
+        return f"**Usage guide** — Explore {topic}"
+    return "**Documentation** — Find installation instructions and package help"
 
 
 def render(version_record: dict, hold_reason: str | None = None, *,
@@ -130,7 +174,7 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         raise ValueError("invalid latest state")
     record = version_record
     name, version = record.get("name"), record.get("version_id")
-    _validate(name, version, record)
+    repo = _validate(name, version, record)
     meta, upstream = _object(record.get("meta")), _object(record.get("upstream"))
     title = _plain(upstream.get("name")) or name
     summary = (_plain(meta.get("summary")) or _plain(meta.get("description"))
@@ -142,17 +186,24 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         short = short.encode()[:97].decode(errors="ignore").rstrip() + "..."
     c = record["container"]
     target = record["repository_slug"]
-    release_readme = f"{record['repository_url']}/blob/{record['source']['commit']}/README.md"
+    repository_url = record["repository_url"]
+    release = f"{repository_url}/blob/{record['source']['commit']}"
     hub = f"https://taffish.github.io/en/apps/{name}/{version}/"
+    urls = _upstream_links(upstream, repository_url)
+    first_party = upstream.get("type") in ("first-party", "taffish-flow")
+    r_environment = first_party and upstream.get("repository") == target == "taffish/phylo-r"
     lines = [
         f"# {_markdown(title)}", "", _markdown(summary), "",
-        "This image is packaged and maintained by [TAFFISH](https://taffish.com), "
-        "a shell-native framework for reproducible bioinformatics.", "",
-        "> If you use TAFFISH in your research, please "
-        f"[cite the TAFFISH paper]({TAFFISH_PAPER}).", "",
-        f"[Website](https://taffish.com) · [TAFFISH Hub]({hub}) · "
-        "[GitHub](https://github.com/taffish) · [TAFFISH Core](https://github.com/taffish/taffish) · "
-        f"[Release README]({release_readme})", "",
+        _credit(record, title, urls, first_party, r_environment), "",
+        "> If you find TAFFISH useful in your research, please "
+        f"[cite our paper]({TAFFISH_PAPER}).", "",
+        f"**TAFFISH {record['kind'].title()}** · `{name}` · `{version}`", "",
+        f"📖 {_guide(record, r_environment)} on [TAFFISH Hub]({hub}).  ",
+        f"📦 **Container images** — Also available on [GHCR]({repository_url}/pkgs/container/{repo}).  ",
+        f"💻 **TAFFISH packaging** — [GitHub repository]({repository_url}) · "
+        f"[Release README]({release}/README.md)", "",
+        "[Website](https://taffish.com) · [TAFFISH on GitHub](https://github.com/taffish) · "
+        "[TAFFISH Core](https://github.com/taffish/taffish)", "",
     ]
     included = readme.validate(record)
     if included is not None:
@@ -183,11 +234,21 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         "## Sources, licenses and citation", "",
         "- TAFFISH package license: " + (_markdown(record.get("license")) or "See release README."),
     ]
-    links = _upstream_links(upstream)
-    if links:
-        lines.append("- Upstream: " + links)
+    if r_environment:
+        lines.append(f"- Environment recipe: [{target}]({repository_url})")
+        sources = f"{release}/docker/SOURCES.md"
+        if included and f"]({sources})" in included:
+            lines.append(f"- [Component sources and notices]({sources}). "
+                         "R, packages and data retain their own licenses.")
+    if urls:
+        label = "Project" if first_party else "Upstream"
+        lines.append(f"- {label}: " + ", ".join(f"<{url}>" for url in urls))
     for key, label in (("license", "Upstream license"), ("citation", "Citation"),
                        ("doi", "DOI"), ("pmid", "PMID")):
+        if first_party and key == "license":
+            if upstream.get(key) == record.get(key):
+                continue
+            label = "Project license"
         value = _markdown(upstream.get(key))
         if value:
             lines.append(f"- {label}: {value}")

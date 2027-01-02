@@ -152,18 +152,75 @@ class InventoryTests(unittest.TestCase):
             with self.subTest(version=version):
                 record["source"]["commit"] = "b" * 40 if version == NEW else "a" * 40
                 intro = render(record)[1].split("## Recommended image")[0]
-                links = ("[Website](https://taffish.com) · "
-                         f"[TAFFISH Hub](https://taffish.github.io/en/apps/a_tool/{version}/) · "
-                         "[GitHub](https://github.com/taffish) · "
-                         "[TAFFISH Core](https://github.com/taffish/taffish) · "
-                         f"[Release README](https://github.com/taffish/a-tool/blob/{record['source']['commit']}/README.md)")
-                self.assertEqual(intro.splitlines().count(links), 1)
+                base = "https://github.com/taffish/a-tool"
+                links = (f"**TAFFISH Tool** · `a_tool` · `{version}`\n\n"
+                         "📖 **Documentation** — Find installation instructions and package help on "
+                         f"[TAFFISH Hub](https://taffish.github.io/en/apps/a_tool/{version}/).  \n"
+                         f"📦 **Container images** — Also available on [GHCR]({base}/pkgs/container/a-tool).  \n"
+                         f"💻 **TAFFISH packaging** — [GitHub repository]({base}) · "
+                         f"[Release README]({base}/blob/{record['source']['commit']}/README.md)\n\n"
+                         "[Website](https://taffish.com) · [TAFFISH on GitHub](https://github.com/taffish) · "
+                         "[TAFFISH Core](https://github.com/taffish/taffish)")
+                self.assertEqual(intro.count(links), 1)
+
+    def test_attribution_and_guide_are_release_specific(self):
+        upstream = dict(type="github", name="Example", repository="owner/tool")
+        self.record["upstream"] = upstream
+        full = render(self.record)[1]
+        self.assertIn("Example is developed by the [Example project](https://github.com/owner/tool).", full)
+        self.assertNotIn("Simon Andrews", full)
+        upstream.update(homepage="https://example.org/", release_url="https://example.org/")
+        self.assertIn("[Example project](https://example.org/)", render(self.record)[1])
+        upstream.update(repository="s-andrews/FastQC", name="FastQC")
+        self.assertIn("FastQC is developed by [Simon Andrews and contributors]", render(self.record)[1])
+        info = dict(source="bundled", revision=1, bytes=123, sha256="c"*64, path="docs/interface.cwl")
+        for missing in (None, {}, {"status": "unknown"}, {"status": "conflict"}, {"source": "catalog"},
+                        dict(info, revision=0), dict(info, path="wrong")):
+            text = render(dict(self.record, interface=missing))[1]
+            self.assertIn("📖 **Documentation**", text)
+            self.assertNotIn("**Usage guide**", text)
+        self.assertIn("📖 **Usage guide** — Explore commands and parameters on",
+                      render(dict(self.record, interface=info))[1])
+        member = dict(bytes=12, sha256="d"*64)
+        info.update(source="catalog", path=f"entries/bio/tools/a_tool/{OLD}/rev-1/interface.zip",
+                    members={"interface.cwl": member, "review.json": member})
+        self.assertIn("📖 **Usage guide**", render(dict(self.record, interface=info))[1])
+        self.assertIn("📖 **Documentation**", render(dict(self.app["versions"][NEW], interface=info))[1])
+
+    def test_package_links_are_not_treated_as_developer_links(self):
+        upstream = dict(type="github", repository="taffish/a-tool", homepage=self.record["repository_url"])
+        text = render(dict(self.record, upstream=upstream))[1]
+        self.assertNotIn("- Upstream:", text)
+        self.assertNotIn("developed by", text)
+        upstream.update(type="first-party")
+        self.assertIn("develops and maintains this tool and its container images.",
+                      render(dict(self.record, upstream=upstream))[1])
+        upstream.update(name="Example runtime")
+        self.assertIn("The bundled components are developed by their respective authors.",
+                      render(dict(self.record, upstream=upstream))[1])
+
+    def test_first_party_environment_keeps_component_credit(self):
+        record = package("phylo-r", "phylo-r")["versions"][OLD]
+        record.update(license="Apache-2.0", upstream=dict(type="first-party", repository="taffish/phylo-r",
+                      homepage=record["repository_url"], license="Apache-2.0", citation="Cite R."))
+        no_notice = render(record)[1]
+        self.assertNotIn("docker/SOURCES.md", no_notice)
+        url = record["repository_url"] + "/blob/" + "a"*40 + "/docker/SOURCES.md"
+        record["readme"] = dict(commit="b"*40, included=f"[Licenses]({url})")
+        text = render(record)[1]
+        self.assertIn("assembles and maintains the phylo-r environment", text)
+        self.assertIn("[R](https://www.r-project.org/) and the bundled packages", text)
+        self.assertIn("- Environment recipe: [taffish/phylo-r]", text)
+        self.assertIn(f"[Component sources and notices]({url})", text)
+        self.assertNotIn("- Upstream", text)
+        self.assertIn("- Citation: Cite R.", text)
+        self.assertEqual(text.count("Apache-2.0"), 1)
 
     def test_included_is_inserted_verbatim_without_changing_release_links(self):
         marker = "## Recommended image\n\n"
         short, original = render(self.record, "Keep legacy.")
         self.assertNotIn("## What's Included", original)
-        self.assertIn(f"/blob/{'a' * 40}/README.md)\n\n{marker}", original)
+        self.assertIn(f"/blob/{'a' * 40}/README.md)", original.split(marker)[0])
         body = "**Example** includes two commands.\n\n- `first`\n- `second`"
         self.record["readme"] = dict(commit="b" * 40, included=body)
         expected = original.replace(marker, f"## What's Included\n\n{body}\n\n{marker}")
@@ -214,8 +271,8 @@ class InventoryTests(unittest.TestCase):
                 intro, body = full.split("## Recommended image")
                 sources, reference = body.split("## Citing TAFFISH")
                 self.assertIn("[TAFFISH](https://taffish.com)", intro)
-                self.assertIn("shell-native", intro)
-                self.assertIn(f"[cite the TAFFISH paper]({paper})", intro)
+                self.assertIn("maintains this package and its container images.", intro)
+                self.assertIn(f"> If you find TAFFISH useful in your research, please [cite our paper]({paper}).", intro)
                 self.assertEqual(reference.strip(), "Han K et al. [TAFFISH: shell-native command-level "
                                  f"reproducibility for bioinformatics]({paper}). "
                                  "*Bioinformatics*. 2026;42(12):btag825.")
