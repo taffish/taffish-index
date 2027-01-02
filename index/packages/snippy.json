@@ -1,8 +1,8 @@
 {
   "name": "snippy",
-  "latest": "5.0.0-r1",
-  "recent_version": "5.0.0-r1",
-  "recent_at": "2026-12-30T01:03:37Z",
+  "latest": "5.1.0-r1",
+  "recent_version": "5.1.0-r1",
+  "recent_at": "2027-01-02T03:49:13Z",
   "repository_url": "https://github.com/taffish/snippy",
   "command": {
     "name": "taf-snippy"
@@ -390,6 +390,207 @@
         "path": "docs/interface.cwl",
         "bytes": 304429,
         "sha256": "4596de0a8cd4a9d4763d9da578748235779941e8e65cf9f7001d474f5b1670db"
+      }
+    },
+    "5.1.0-r1": {
+      "name": "snippy",
+      "kind": "tool",
+      "version": "5.1.0",
+      "release": 1,
+      "version_id": "5.1.0-r1",
+      "tag": "v5.1.0-r1",
+      "published_at": "2027-01-02T03:49:13Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/snippy",
+      "repository_slug": "taffish/snippy",
+      "command": {
+        "name": "taf-snippy"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "microbial-genomics",
+        "categories": [
+          "microbial-genomics",
+          "variant-calling",
+          "snp",
+          "core-genome",
+          "alignment"
+        ],
+        "keywords": [
+          "snippy",
+          "haploid variant calling",
+          "snp",
+          "core genome alignment",
+          "bacterial genomics",
+          "freebayes",
+          "bwa",
+          "snippy-core",
+          "snippy-multi"
+        ],
+        "summary": "Snippy 5.1.0 runtime for rapid haploid SNP/indel calling and core genome alignment from Snippy outputs.",
+        "description": "Snippy 5.1.0 runtime for rapid haploid SNP/indel calling and core genome alignment from Snippy outputs."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/snippy:5.1.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "5.1.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:5db3123c98cd94f5074e23dfdc51a2e0d7332f3b98c7cfcfb4e04d57013dd564",
+          "linux/arm64": "sha256:3e943701620d3422ec928e8c2b3b1ea001ed69f559afa8c1125b1f3a11a37f06"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 900,
+        "exist": [
+          "snippy",
+          "snippy-core",
+          "snippy-multi",
+          "snippy-clean_full_aln",
+          "snippy-vcf_report",
+          "snippy-vcf_to_tab",
+          "bwa",
+          "samtools",
+          "bcftools",
+          "java",
+          "snpEff",
+          "samclip",
+          "seqtk",
+          "parallel",
+          "freebayes",
+          "freebayes-parallel",
+          "fasta_generate_regions.py",
+          "vcfstreamsort",
+          "vcfuniq",
+          "vcffirstheader",
+          "vt",
+          "minimap2",
+          "bedtools",
+          "snp-sites",
+          "any2fasta",
+          "snippy-fasta_to_bed",
+          "snippy-vcf_extract_subs",
+          "coresnpfilter",
+          "perl",
+          "gzip",
+          "which"
+        ],
+        "test": [
+          "/opt/snippy/share/testdata/snippy-smoke.sh helpers",
+          "/opt/snippy/share/testdata/snippy-smoke.sh ctgs",
+          "/opt/snippy/share/testdata/snippy-smoke.sh core"
+        ],
+        "status": "passed",
+        "checked_at": "2027-01-02T04:56:07Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:32Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+            "image_digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+            "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:07Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+            "image_digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+            "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:13Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+            "image_digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+            "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2027-01-02T04:51:03Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/snippy",
+        "ref": "v5.1.0-r1",
+        "commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+        "html_url": "https://github.com/taffish/snippy/tree/v5.1.0-r1"
+      },
+      "upstream": {
+        "name": "Snippy",
+        "type": "github",
+        "homepage": "https://github.com/tseemann/snippy",
+        "repository": "tseemann/snippy",
+        "version": "5.1.0",
+        "license": "GPL-2.0-only"
+      },
+      "readme": {
+        "commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+        "included": "Snippy 5.1.0 defaults to `snippy`. Companion tools cover alignment cleanup and variant reports.\n\n- `snippy-core` combines results and `snippy-clean_full_aln` cleans a full alignment. `snippy-multi` prints shell commands for review.\n- VCF utilities include `snippy-vcf_report`, `snippy-vcf_to_tab` and `snippy-vcf_extract_subs` for reports, tabular exports and substitutions.\n\nUse fresh directories and prefixes. The `--force` option can overwrite matching files in an existing output directory, and `--cleanup` can remove BAM, raw VCF and index files even with `--all-files`.\n\nThe `snippy-fasta_to_bed` converter writes BED intervals. Its `--outfile` option can truncate an existing file before the input is checked."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 375817,
+        "sha256": "2e2280d5d5d73d31c2ff6c53f8a539d0ce511069ceed828b8a4f6a940e33bfd3"
       }
     }
   }

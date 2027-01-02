@@ -1,10 +1,10 @@
 {
   "schema_version": "taffish.index/v1",
-  "generated_at": "2027-01-02T03:27:48Z",
+  "generated_at": "2027-01-02T04:51:03Z",
   "organization": "taffish",
   "counts": {
     "packages": 283,
-    "versions": 699,
+    "versions": 702,
     "commands": 283,
     "repositories": 283,
     "warnings": 0,
@@ -31597,9 +31597,9 @@
     },
     "drep": {
       "name": "drep",
-      "latest": "4.0.7-r1",
-      "recent_version": "4.0.7-r1",
-      "recent_at": "2026-12-14T04:13:57Z",
+      "latest": "4.0.9-r1",
+      "recent_version": "4.0.9-r1",
+      "recent_at": "2027-01-02T03:50:01Z",
       "repository_url": "https://github.com/taffish/drep",
       "command": {
         "name": "taf-drep"
@@ -32574,6 +32574,214 @@
             "path": "docs/interface.cwl",
             "bytes": 90333,
             "sha256": "28bea069fdb9d413153da0b8b0a106d45fb1b6d736dde092e8704b58d940b6c1"
+          }
+        },
+        "4.0.9-r1": {
+          "name": "drep",
+          "kind": "tool",
+          "version": "4.0.9",
+          "release": 1,
+          "version_id": "4.0.9-r1",
+          "tag": "v4.0.9-r1",
+          "published_at": "2027-01-02T03:50:01Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/drep",
+          "repository_slug": "taffish/drep",
+          "command": {
+            "name": "taf-drep"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "metagenomics",
+            "categories": [
+              "metagenomics",
+              "mag",
+              "genome-dereplication",
+              "comparative-genomics",
+              "ani"
+            ],
+            "keywords": [
+              "drep",
+              "mag",
+              "dereplication",
+              "ani",
+              "skani",
+              "mash",
+              "mummer",
+              "fastani",
+              "prodigal",
+              "genome-quality",
+              "plasmid"
+            ],
+            "summary": "Unmodified dRep 4.0.9 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables.",
+            "description": "Unmodified dRep 4.0.9 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/drep:4.0.9-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "4.0.9-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:89de291dc5ada95a3e2ab022a876648af22ae513d95da100d7409ed3c2481c32",
+              "linux/arm64": "sha256:e9540b4bbfef1d63f03b38e30db9a67c0dc758f5da529e60988b128e0f41c3db"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "dRep",
+              "parse_stb.py",
+              "ScaffoldLevel_dRep.py",
+              "drep-smoke",
+              "python",
+              "python3",
+              "skani",
+              "mash",
+              "nucmer",
+              "delta-filter",
+              "show-coords",
+              "fastANI",
+              "prodigal",
+              "sh",
+              "bash",
+              "perl"
+            ],
+            "test": [
+              "drep-smoke identity",
+              "drep-smoke interface",
+              "drep-smoke dependencies",
+              "drep-smoke default",
+              "drep-smoke animf",
+              "drep-smoke anin",
+              "drep-smoke fastani",
+              "drep-smoke quality-csv",
+              "drep-smoke checkm1-table",
+              "drep-smoke checkm2-table",
+              "drep-smoke bypass",
+              "drep-smoke helpers",
+              "drep-smoke plasmid",
+              "drep-smoke missing-quality",
+              "drep-smoke filename-safety",
+              "drep-smoke input-diagnostics",
+              "drep-smoke zero-thresholds",
+              "drep-smoke winner-summary",
+              "drep-smoke scaffold"
+            ],
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:07Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:32Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+                "image_digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+                "smoke_sha256": "e3403f8ff41b2cf9a0c04dde20869fae5d33f9a3b58567e65f608c09d47c99f7",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:07Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+                "image_digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+                "smoke_sha256": "e3403f8ff41b2cf9a0c04dde20869fae5d33f9a3b58567e65f608c09d47c99f7",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:13Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+                "image_digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+                "smoke_sha256": "e3403f8ff41b2cf9a0c04dde20869fae5d33f9a3b58567e65f608c09d47c99f7",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:51:03Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/drep",
+            "ref": "v4.0.9-r1",
+            "commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+            "html_url": "https://github.com/taffish/drep/tree/v4.0.9-r1"
+          },
+          "upstream": {
+            "name": "dRep",
+            "type": "github",
+            "homepage": "https://drep.readthedocs.io/",
+            "repository": "MrOlm/drep",
+            "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.9",
+            "version": "4.0.9",
+            "license": "MIT",
+            "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
+            "doi": "10.1038/ismej.2017.126",
+            "pmid": "28742071"
+          },
+          "readme": {
+            "commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+            "included": "dRep 4.0.9 defaults to `dRep` for genome comparison and dereplication.\n\n- `parse_stb.py` handles scaffold-to-bin assignments. Bundled comparison tools include `skani`, `mash` and `fastANI`. The gANI and goANI methods need additional software.\n- Quality-based selection needs complete external quality tables. Incomplete tables can trigger a call to CheckM. CheckM and its database are absent, and this failure can still produce a zero exit status.\n- `ScaffoldLevel_dRep.py` compares scaffolds in priority order. Version 4.0.9 counts the first sequence line of each record. Recheck earlier results in a new directory. Avoid single-file runs because they can duplicate records.\n\n**Protect your inputs.** Give each run a fresh, dedicated work directory. Keep inputs, earlier results and independent backups outside it. When saving representatives, `dRep dereplicate` deletes and recreates the entire `dereplicated_genomes/` tree under the work directory, including unrelated nested files. Check inputs and outputs after each run, even on exit 0."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 138185,
+            "sha256": "995c20ea070897d62e0ddaccade9339357d674bdbfdc19beec61fb5bb6218607"
           }
         }
       }
@@ -52944,9 +53152,9 @@
     },
     "jcvi": {
       "name": "jcvi",
-      "latest": "1.6.10-r1",
-      "recent_version": "1.6.10-r1",
-      "recent_at": "2026-12-31T16:14:22Z",
+      "latest": "1.6.12-r1",
+      "recent_version": "1.6.12-r1",
+      "recent_at": "2027-01-02T04:10:57Z",
       "repository_url": "https://github.com/taffish/jcvi",
       "command": {
         "name": "taf-jcvi"
@@ -53153,6 +53361,209 @@
             "path": "docs/interface.cwl",
             "bytes": 3178932,
             "sha256": "b277fc5d5eba8cebcc82901b92d9fc7a5b5573e216ed8dd8546e29f45b033eba"
+          }
+        },
+        "1.6.12-r1": {
+          "name": "jcvi",
+          "kind": "tool",
+          "version": "1.6.12",
+          "release": 1,
+          "version_id": "1.6.12-r1",
+          "tag": "v1.6.12-r1",
+          "published_at": "2027-01-02T04:10:57Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/jcvi",
+          "repository_slug": "taffish/jcvi",
+          "command": {
+            "name": "taf-jcvi"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "comparative-genomics",
+            "categories": [
+              "comparative-genomics",
+              "genome-assembly",
+              "genome-annotation",
+              "synteny",
+              "bioinformatics-utilities"
+            ],
+            "keywords": [
+              "jcvi",
+              "mcscan",
+              "allmaps",
+              "synteny",
+              "comparative genomics",
+              "genome assembly",
+              "genome annotation",
+              "fasta",
+              "bed",
+              "gff",
+              "genomics graphics"
+            ],
+            "summary": "JCVI 1.6.12 Python toolkit for genome assembly, annotation, comparative genomics, file-format manipulation, synteny analysis, and genomics graphics.",
+            "description": "JCVI 1.6.12 Python toolkit for genome assembly, annotation, comparative genomics, file-format manipulation, synteny analysis, and genomics graphics."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/jcvi:1.6.12-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "1.6.12-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:f6f302261de087d89524dd559ba934aa15f36e4b24110c3e7390f824c2836280",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:08161bd8b753af40167d138cd6401e1b3ff8a78bef5648bdc8f1bf6c7b8fc835",
+              "linux/arm64": "sha256:91fa5da1ee4be2385d6f093a30e5c421e1b6efb7bed24976b07c503ea3c6ad28"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 600,
+            "exist": [
+              "jcvi",
+              "jcvi-resources",
+              "python",
+              "bedtools",
+              "convert",
+              "identify",
+              "dot",
+              "tesseract",
+              "Rscript",
+              "embossversion",
+              "needle",
+              "samtools",
+              "bgzip",
+              "tabix",
+              "lastdb",
+              "lastal",
+              "makeblastdb",
+              "blastn",
+              "bash",
+              "grep",
+              "sed",
+              "ldd"
+            ],
+            "test": [
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh identity",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh modules",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh fasta",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh bedtools",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh graphics",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh synteny",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh helpers",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh resources",
+              "/opt/jcvi/share/testdata/jcvi-smoke.sh sam"
+            ],
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:07Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:32Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f43414bd2fdce7cd9b1312bc68845eeaebefa626",
+                "image_digest": "sha256:f6f302261de087d89524dd559ba934aa15f36e4b24110c3e7390f824c2836280",
+                "smoke_sha256": "e413d8105a8f2abf1d3309d56bdf19f853451ec87d60fa8117cd09e3d812f8fc",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:07Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f43414bd2fdce7cd9b1312bc68845eeaebefa626",
+                "image_digest": "sha256:f6f302261de087d89524dd559ba934aa15f36e4b24110c3e7390f824c2836280",
+                "smoke_sha256": "e413d8105a8f2abf1d3309d56bdf19f853451ec87d60fa8117cd09e3d812f8fc",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:13Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "f43414bd2fdce7cd9b1312bc68845eeaebefa626",
+                "image_digest": "sha256:f6f302261de087d89524dd559ba934aa15f36e4b24110c3e7390f824c2836280",
+                "smoke_sha256": "e413d8105a8f2abf1d3309d56bdf19f853451ec87d60fa8117cd09e3d812f8fc",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:51:03Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/jcvi",
+            "ref": "v1.6.12-r1",
+            "commit": "f43414bd2fdce7cd9b1312bc68845eeaebefa626",
+            "html_url": "https://github.com/taffish/jcvi/tree/v1.6.12-r1"
+          },
+          "upstream": {
+            "name": "JCVI",
+            "type": "github",
+            "homepage": "https://github.com/tanghaibao/jcvi",
+            "repository": "tanghaibao/jcvi",
+            "release_url": "https://github.com/tanghaibao/jcvi/tree/v1.6.12",
+            "version": "1.6.12",
+            "license": "BSD-2-Clause",
+            "citation": "Tang et al. 2024, JCVI: A versatile toolkit for comparative genomics analysis",
+            "doi": "10.1002/imt2.211"
+          },
+          "readme": {
+            "commit": "f43414bd2fdce7cd9b1312bc68845eeaebefa626",
+            "included": "JCVI 1.6.12 runs on Python 3.12. After `taf-jcvi`, choose `jcvi` followed by a module and action, `python` for scripts that use the JCVI API, or `jcvi-resources` to install and verify individual resources.\n\n- **Sequences and annotations.** `formats.fasta`, `formats.bed` and `formats.gff` work with local sequence and annotation files. The image also includes BEDTools, EMBOSS, SAMtools, bgzip and tabix.\n- **Genome comparison.** `compara.catalog` and `compara.synteny` identify orthologs and syntenic blocks. The image includes BLAST+ and LAST, the default MCscan aligner. It omits DIAMOND.\n- **Graphics and images.** `graphics.synteny` draws static maps. `graphics.grabseeds` runs on the CPU. Its default Canny filter needs no model. Optional SAM segmentation requires a separate ViT-H checkpoint. Avoid `--watershed` with either filter.\n- **Data.** GO and SO snapshots are available offline. Local `go-basic.obo` and `so.obo` files take priority. The resource helper downloads the yeast FASTA, GFF3 or SAM checkpoint only on request.\n\nSome menu entries cannot run as shipped. Seven modules fail to load, including `formats.vcf`, which needs `pyliftover`. Eight actions in other modules need extra Python packages even for help. Six actions, including `apps.base mergecsv`, lack handlers. `apps.phylo` prompts for the path to Gblocks, which the image omits.\n\n**Work on copies in a fresh directory.** JCVI can empty or replace an input and still exit 0. It can also reorder inputs or delete existing links. Use distinct new output paths and check the results. In `projects.pineapple`, even `agp --help` can overwrite files."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 7215177,
+            "sha256": "8eec645d240a9e324b7ecd1266abcb61ac239304988252ec5559bea18d41ae8d"
           }
         },
         "1.6.6-r1": {
@@ -109674,9 +110085,9 @@
     },
     "snippy": {
       "name": "snippy",
-      "latest": "5.0.0-r1",
-      "recent_version": "5.0.0-r1",
-      "recent_at": "2026-12-30T01:03:37Z",
+      "latest": "5.1.0-r1",
+      "recent_version": "5.1.0-r1",
+      "recent_at": "2027-01-02T03:49:13Z",
       "repository_url": "https://github.com/taffish/snippy",
       "command": {
         "name": "taf-snippy"
@@ -110064,6 +110475,207 @@
             "path": "docs/interface.cwl",
             "bytes": 304429,
             "sha256": "4596de0a8cd4a9d4763d9da578748235779941e8e65cf9f7001d474f5b1670db"
+          }
+        },
+        "5.1.0-r1": {
+          "name": "snippy",
+          "kind": "tool",
+          "version": "5.1.0",
+          "release": 1,
+          "version_id": "5.1.0-r1",
+          "tag": "v5.1.0-r1",
+          "published_at": "2027-01-02T03:49:13Z",
+          "published_at_source": "github-release",
+          "license": "Apache-2.0",
+          "repository_url": "https://github.com/taffish/snippy",
+          "repository_slug": "taffish/snippy",
+          "command": {
+            "name": "taf-snippy"
+          },
+          "runtime": {
+            "pipe": true,
+            "command_mode": true
+          },
+          "dependencies": {},
+          "platform": {
+            "os": [],
+            "arch": [],
+            "container": "optional",
+            "min_cpus": null,
+            "min_memory_mb": null
+          },
+          "meta": {
+            "domain": "bio",
+            "category": "microbial-genomics",
+            "categories": [
+              "microbial-genomics",
+              "variant-calling",
+              "snp",
+              "core-genome",
+              "alignment"
+            ],
+            "keywords": [
+              "snippy",
+              "haploid variant calling",
+              "snp",
+              "core genome alignment",
+              "bacterial genomics",
+              "freebayes",
+              "bwa",
+              "snippy-core",
+              "snippy-multi"
+            ],
+            "summary": "Snippy 5.1.0 runtime for rapid haploid SNP/indel calling and core genome alignment from Snippy outputs.",
+            "description": "Snippy 5.1.0 runtime for rapid haploid SNP/indel calling and core genome alignment from Snippy outputs."
+          },
+          "paths": {
+            "main": "src/main.taf",
+            "help": "docs/help.md",
+            "dockerfile": "docker/Dockerfile"
+          },
+          "container": {
+            "image": "ghcr.io/taffish/snippy:5.1.0-r1",
+            "dockerfile": "docker/Dockerfile",
+            "image_tag": "5.1.0-r1",
+            "image_tag_matches_version": true,
+            "digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+            "platforms": [
+              "linux/amd64",
+              "linux/arm64"
+            ],
+            "platform_digests": {
+              "linux/amd64": "sha256:5db3123c98cd94f5074e23dfdc51a2e0d7332f3b98c7cfcfb4e04d57013dd564",
+              "linux/arm64": "sha256:3e943701620d3422ec928e8c2b3b1ea001ed69f559afa8c1125b1f3a11a37f06"
+            }
+          },
+          "smoke": {
+            "backend": "docker",
+            "timeout": 900,
+            "exist": [
+              "snippy",
+              "snippy-core",
+              "snippy-multi",
+              "snippy-clean_full_aln",
+              "snippy-vcf_report",
+              "snippy-vcf_to_tab",
+              "bwa",
+              "samtools",
+              "bcftools",
+              "java",
+              "snpEff",
+              "samclip",
+              "seqtk",
+              "parallel",
+              "freebayes",
+              "freebayes-parallel",
+              "fasta_generate_regions.py",
+              "vcfstreamsort",
+              "vcfuniq",
+              "vcffirstheader",
+              "vt",
+              "minimap2",
+              "bedtools",
+              "snp-sites",
+              "any2fasta",
+              "snippy-fasta_to_bed",
+              "snippy-vcf_extract_subs",
+              "coresnpfilter",
+              "perl",
+              "gzip",
+              "which"
+            ],
+            "test": [
+              "/opt/snippy/share/testdata/snippy-smoke.sh helpers",
+              "/opt/snippy/share/testdata/snippy-smoke.sh ctgs",
+              "/opt/snippy/share/testdata/snippy-smoke.sh core"
+            ],
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:07Z",
+            "backend_used": "docker",
+            "policy_generation": "multibackend-1",
+            "platform": "linux/amd64",
+            "required_backends": [
+              "docker"
+            ],
+            "advisory_backends": [
+              "podman",
+              "apptainer"
+            ],
+            "backend_results": {
+              "apptainer": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:32Z",
+                "platform": "linux/amd64",
+                "runtime_version": "apptainer version 1.6.1",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+                "image_digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+                "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "docker": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:07Z",
+                "platform": "linux/amd64",
+                "runtime_version": "Docker version 28.0.4, build b8034c0",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+                "image_digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+                "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              },
+              "podman": {
+                "status": "passed",
+                "checked_at": "2027-01-02T04:56:13Z",
+                "platform": "linux/amd64",
+                "runtime_version": "podman version 4.9.3",
+                "runner_image": "ubuntu24/20261129.29.1",
+                "policy_generation": "multibackend-1",
+                "source_commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+                "image_digest": "sha256:84f2a8e74724bdc9b82af018fe5f502ee37bf2bcd6afcdd8cf1d507ec74e66b7",
+                "smoke_sha256": "2cc61a800cc4dd0920026fe532519dcc7c89fdd198a904eb5403f3302677f871",
+                "provenance": "taffish-index",
+                "failure_kind": null,
+                "message": null
+              }
+            }
+          },
+          "trust": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:51:03Z",
+            "policy": "taffish.index/trust-v2",
+            "source": "taffish-index"
+          },
+          "source": {
+            "repository": "taffish/snippy",
+            "ref": "v5.1.0-r1",
+            "commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+            "html_url": "https://github.com/taffish/snippy/tree/v5.1.0-r1"
+          },
+          "upstream": {
+            "name": "Snippy",
+            "type": "github",
+            "homepage": "https://github.com/tseemann/snippy",
+            "repository": "tseemann/snippy",
+            "version": "5.1.0",
+            "license": "GPL-2.0-only"
+          },
+          "readme": {
+            "commit": "de3ef1b69b06cf19c9be769bf0d70b4679904f1c",
+            "included": "Snippy 5.1.0 defaults to `snippy`. Companion tools cover alignment cleanup and variant reports.\n\n- `snippy-core` combines results and `snippy-clean_full_aln` cleans a full alignment. `snippy-multi` prints shell commands for review.\n- VCF utilities include `snippy-vcf_report`, `snippy-vcf_to_tab` and `snippy-vcf_extract_subs` for reports, tabular exports and substitutions.\n\nUse fresh directories and prefixes. The `--force` option can overwrite matching files in an existing output directory, and `--cleanup` can remove BAM, raw VCF and index files even with `--all-files`.\n\nThe `snippy-fasta_to_bed` converter writes BED intervals. Its `--outfile` option can truncate an existing file before the input is checked."
+          },
+          "interface": {
+            "source": "bundled",
+            "revision": 1,
+            "path": "docs/interface.cwl",
+            "bytes": 375817,
+            "sha256": "2e2280d5d5d73d31c2ff6c53f8a539d0ce511069ceed828b8a4f6a940e33bfd3"
           }
         }
       }
@@ -129479,7 +130091,7 @@
     },
     "taf-drep": {
       "package": "drep",
-      "version": "4.0.7-r1"
+      "version": "4.0.9-r1"
     },
     "taf-dssp": {
       "package": "dssp",
@@ -129659,7 +130271,7 @@
     },
     "taf-jcvi": {
       "package": "jcvi",
-      "version": "1.6.10-r1"
+      "version": "1.6.12-r1"
     },
     "taf-jellyfish": {
       "package": "jellyfish",
@@ -130147,7 +130759,7 @@
     },
     "taf-snippy": {
       "package": "snippy",
-      "version": "5.0.0-r1"
+      "version": "5.1.0-r1"
     },
     "taf-snpeff": {
       "package": "snpeff",

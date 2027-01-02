@@ -1,8 +1,8 @@
 {
   "name": "drep",
-  "latest": "4.0.7-r1",
-  "recent_version": "4.0.7-r1",
-  "recent_at": "2026-12-14T04:13:57Z",
+  "latest": "4.0.9-r1",
+  "recent_version": "4.0.9-r1",
+  "recent_at": "2027-01-02T03:50:01Z",
   "repository_url": "https://github.com/taffish/drep",
   "command": {
     "name": "taf-drep"
@@ -977,6 +977,214 @@
         "path": "docs/interface.cwl",
         "bytes": 90333,
         "sha256": "28bea069fdb9d413153da0b8b0a106d45fb1b6d736dde092e8704b58d940b6c1"
+      }
+    },
+    "4.0.9-r1": {
+      "name": "drep",
+      "kind": "tool",
+      "version": "4.0.9",
+      "release": 1,
+      "version_id": "4.0.9-r1",
+      "tag": "v4.0.9-r1",
+      "published_at": "2027-01-02T03:50:01Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/drep",
+      "repository_slug": "taffish/drep",
+      "command": {
+        "name": "taf-drep"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "metagenomics",
+        "categories": [
+          "metagenomics",
+          "mag",
+          "genome-dereplication",
+          "comparative-genomics",
+          "ani"
+        ],
+        "keywords": [
+          "drep",
+          "mag",
+          "dereplication",
+          "ani",
+          "skani",
+          "mash",
+          "mummer",
+          "fastani",
+          "prodigal",
+          "genome-quality",
+          "plasmid"
+        ],
+        "summary": "Unmodified dRep 4.0.9 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables.",
+        "description": "Unmodified dRep 4.0.9 for microbial genome comparison and dereplication with skani, Mash, MUMmer, fastANI and supplied genome quality tables."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/drep:4.0.9-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "4.0.9-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:89de291dc5ada95a3e2ab022a876648af22ae513d95da100d7409ed3c2481c32",
+          "linux/arm64": "sha256:e9540b4bbfef1d63f03b38e30db9a67c0dc758f5da529e60988b128e0f41c3db"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 600,
+        "exist": [
+          "dRep",
+          "parse_stb.py",
+          "ScaffoldLevel_dRep.py",
+          "drep-smoke",
+          "python",
+          "python3",
+          "skani",
+          "mash",
+          "nucmer",
+          "delta-filter",
+          "show-coords",
+          "fastANI",
+          "prodigal",
+          "sh",
+          "bash",
+          "perl"
+        ],
+        "test": [
+          "drep-smoke identity",
+          "drep-smoke interface",
+          "drep-smoke dependencies",
+          "drep-smoke default",
+          "drep-smoke animf",
+          "drep-smoke anin",
+          "drep-smoke fastani",
+          "drep-smoke quality-csv",
+          "drep-smoke checkm1-table",
+          "drep-smoke checkm2-table",
+          "drep-smoke bypass",
+          "drep-smoke helpers",
+          "drep-smoke plasmid",
+          "drep-smoke missing-quality",
+          "drep-smoke filename-safety",
+          "drep-smoke input-diagnostics",
+          "drep-smoke zero-thresholds",
+          "drep-smoke winner-summary",
+          "drep-smoke scaffold"
+        ],
+        "status": "passed",
+        "checked_at": "2027-01-02T04:56:07Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:32Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+            "image_digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+            "smoke_sha256": "e3403f8ff41b2cf9a0c04dde20869fae5d33f9a3b58567e65f608c09d47c99f7",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:07Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+            "image_digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+            "smoke_sha256": "e3403f8ff41b2cf9a0c04dde20869fae5d33f9a3b58567e65f608c09d47c99f7",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2027-01-02T04:56:13Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+            "image_digest": "sha256:05351e7ae28ab401bf91916eb45858df4f6c4dbe19699c43f0d80cae8eebbe70",
+            "smoke_sha256": "e3403f8ff41b2cf9a0c04dde20869fae5d33f9a3b58567e65f608c09d47c99f7",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2027-01-02T04:51:03Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/drep",
+        "ref": "v4.0.9-r1",
+        "commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+        "html_url": "https://github.com/taffish/drep/tree/v4.0.9-r1"
+      },
+      "upstream": {
+        "name": "dRep",
+        "type": "github",
+        "homepage": "https://drep.readthedocs.io/",
+        "repository": "MrOlm/drep",
+        "release_url": "https://github.com/MrOlm/drep/releases/tag/v4.0.9",
+        "version": "4.0.9",
+        "license": "MIT",
+        "citation": "Olm, Brown, Brooks, Firek, Baker, Burstein, Soenjoyo, Thomas, Morowitz, and Banfield 2017",
+        "doi": "10.1038/ismej.2017.126",
+        "pmid": "28742071"
+      },
+      "readme": {
+        "commit": "302574de7f6d0dad93dce8efde002f2f199e0967",
+        "included": "dRep 4.0.9 defaults to `dRep` for genome comparison and dereplication.\n\n- `parse_stb.py` handles scaffold-to-bin assignments. Bundled comparison tools include `skani`, `mash` and `fastANI`. The gANI and goANI methods need additional software.\n- Quality-based selection needs complete external quality tables. Incomplete tables can trigger a call to CheckM. CheckM and its database are absent, and this failure can still produce a zero exit status.\n- `ScaffoldLevel_dRep.py` compares scaffolds in priority order. Version 4.0.9 counts the first sequence line of each record. Recheck earlier results in a new directory. Avoid single-file runs because they can duplicate records.\n\n**Protect your inputs.** Give each run a fresh, dedicated work directory. Keep inputs, earlier results and independent backups outside it. When saving representatives, `dRep dereplicate` deletes and recreates the entire `dereplicated_genomes/` tree under the work directory, including unrelated nested files. Check inputs and outputs after each run, even on exit 0."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 138185,
+        "sha256": "995c20ea070897d62e0ddaccade9339357d674bdbfdc19beec61fb5bb6218607"
       }
     }
   }
