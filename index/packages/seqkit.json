@@ -1,8 +1,8 @@
 {
   "name": "seqkit",
-  "latest": "2.14.0-r1",
-  "recent_version": "2.14.0-r1",
-  "recent_at": "2026-09-26T16:06:15Z",
+  "latest": "2.15.0-r1",
+  "recent_version": "2.15.0-r1",
+  "recent_at": "2027-01-02T10:04:26Z",
   "repository_url": "https://github.com/taffish/seqkit",
   "command": {
     "name": "taf-seqkit"
@@ -593,6 +593,204 @@
             "sha256": "a3e01ce71e035e31223d41b76435087da2e247c0389eaffeb9fee59121111cf1"
           }
         }
+      }
+    },
+    "2.15.0-r1": {
+      "name": "seqkit",
+      "kind": "tool",
+      "version": "2.15.0",
+      "release": 1,
+      "version_id": "2.15.0-r1",
+      "tag": "v2.15.0-r1",
+      "published_at": "2027-01-02T10:04:26Z",
+      "published_at_source": "github-release",
+      "license": "Apache-2.0",
+      "repository_url": "https://github.com/taffish/seqkit",
+      "repository_slug": "taffish/seqkit",
+      "command": {
+        "name": "taf-seqkit"
+      },
+      "runtime": {
+        "pipe": true,
+        "command_mode": true
+      },
+      "dependencies": {},
+      "platform": {
+        "os": [],
+        "arch": [],
+        "container": "optional",
+        "min_cpus": null,
+        "min_memory_mb": null
+      },
+      "meta": {
+        "domain": "bio",
+        "category": "fasta",
+        "categories": [
+          "fasta",
+          "fastq",
+          "sequence-processing",
+          "quality-control",
+          "alignment-processing"
+        ],
+        "keywords": [
+          "seqkit",
+          "fasta",
+          "fastq",
+          "bam",
+          "gzip",
+          "xz",
+          "zstd",
+          "bzip2",
+          "lz4",
+          "statistics",
+          "subsequence",
+          "sampling",
+          "format-conversion"
+        ],
+        "summary": "SeqKit ultrafast toolkit for FASTA/Q sequence manipulation and lightweight BAM monitoring.",
+        "description": "SeqKit ultrafast toolkit for FASTA/Q sequence manipulation and lightweight BAM monitoring."
+      },
+      "paths": {
+        "main": "src/main.taf",
+        "help": "docs/help.md",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "container": {
+        "image": "ghcr.io/taffish/seqkit:2.15.0-r1",
+        "dockerfile": "docker/Dockerfile",
+        "image_tag": "2.15.0-r1",
+        "image_tag_matches_version": true,
+        "digest": "sha256:70beca91557988793567f0c58531458146917bc17294e24fd780e3cf4309d6ed",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "platform_digests": {
+          "linux/amd64": "sha256:266f589bfe9fe0eb1554845c46431b09ebb81b7328e6311c414fbabfa6cf3364",
+          "linux/arm64": "sha256:c8cc2772e7c543b072c27c52a90edc1d8e16b0c3a992dd528090bfddfc703ba2"
+        }
+      },
+      "smoke": {
+        "backend": "docker",
+        "timeout": 120,
+        "exist": [
+          "seqkit",
+          "sh",
+          "bash",
+          "grep",
+          "awk",
+          "cut",
+          "cmp",
+          "cp",
+          "mktemp",
+          "tail",
+          "ldd",
+          "rm",
+          "mkdir"
+        ],
+        "test": [
+          "sh /opt/seqkit/share/smoke.sh identity",
+          "sh /opt/seqkit/share/smoke.sh basic",
+          "sh /opt/seqkit/share/smoke.sh search",
+          "sh /opt/seqkit/share/smoke.sh convert",
+          "sh /opt/seqkit/share/smoke.sh compression",
+          "sh /opt/seqkit/share/smoke.sh delta",
+          "sh /opt/seqkit/share/smoke.sh replace",
+          "sh /opt/seqkit/share/smoke.sh monitor",
+          "sh /opt/seqkit/share/smoke.sh bam",
+          "sh /opt/seqkit/share/smoke.sh paired"
+        ],
+        "status": "passed",
+        "checked_at": "2027-01-02T11:32:17Z",
+        "backend_used": "docker",
+        "policy_generation": "multibackend-1",
+        "platform": "linux/amd64",
+        "required_backends": [
+          "docker"
+        ],
+        "advisory_backends": [
+          "podman",
+          "apptainer"
+        ],
+        "backend_results": {
+          "apptainer": {
+            "status": "passed",
+            "checked_at": "2027-01-02T11:32:52Z",
+            "platform": "linux/amd64",
+            "runtime_version": "apptainer version 1.6.1",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "1a444ec462ee5f94648d9cf43845d12646373f38",
+            "image_digest": "sha256:70beca91557988793567f0c58531458146917bc17294e24fd780e3cf4309d6ed",
+            "smoke_sha256": "762e0d288aa466558d179215567d851aa334ceb8c4c37449bad32c4e18b1e56c",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "docker": {
+            "status": "passed",
+            "checked_at": "2027-01-02T11:32:17Z",
+            "platform": "linux/amd64",
+            "runtime_version": "Docker version 28.0.4, build b8034c0",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "1a444ec462ee5f94648d9cf43845d12646373f38",
+            "image_digest": "sha256:70beca91557988793567f0c58531458146917bc17294e24fd780e3cf4309d6ed",
+            "smoke_sha256": "762e0d288aa466558d179215567d851aa334ceb8c4c37449bad32c4e18b1e56c",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          },
+          "podman": {
+            "status": "passed",
+            "checked_at": "2027-01-02T11:32:28Z",
+            "platform": "linux/amd64",
+            "runtime_version": "podman version 4.9.3",
+            "runner_image": "ubuntu24/20261129.29.1",
+            "policy_generation": "multibackend-1",
+            "source_commit": "1a444ec462ee5f94648d9cf43845d12646373f38",
+            "image_digest": "sha256:70beca91557988793567f0c58531458146917bc17294e24fd780e3cf4309d6ed",
+            "smoke_sha256": "762e0d288aa466558d179215567d851aa334ceb8c4c37449bad32c4e18b1e56c",
+            "provenance": "taffish-index",
+            "failure_kind": null,
+            "message": null
+          }
+        }
+      },
+      "trust": {
+        "status": "passed",
+        "checked_at": "2027-01-02T11:27:31Z",
+        "policy": "taffish.index/trust-v2",
+        "source": "taffish-index"
+      },
+      "source": {
+        "repository": "taffish/seqkit",
+        "ref": "v2.15.0-r1",
+        "commit": "1a444ec462ee5f94648d9cf43845d12646373f38",
+        "html_url": "https://github.com/taffish/seqkit/tree/v2.15.0-r1"
+      },
+      "upstream": {
+        "name": "SeqKit",
+        "type": "github",
+        "homepage": "https://bioinf.shenwei.me/seqkit/",
+        "repository": "shenwei356/seqkit",
+        "release_url": "https://github.com/shenwei356/seqkit/releases/tag/v2.15.0",
+        "version": "2.15.0",
+        "license": "MIT",
+        "citation": "Shen, Sipos and Zhao 2024; Shen et al. 2016",
+        "doi": "10.1002/imt2.191; 10.1371/journal.pone.0163962",
+        "pmid": "27706213"
+      },
+      "readme": {
+        "commit": "1a444ec462ee5f94648d9cf43845d12646373f38",
+        "included": "**SeqKit 2.15.0** provides the `seqkit` executable and 42 subcommands. Choose a subcommand after it, as in `seqkit stats`. Use `seqkit --help` for the full list. New in this release, `mergepe` interleaves two files of matching records. External aligners and SAMtools are separate tools."
+      },
+      "interface": {
+        "source": "bundled",
+        "revision": 1,
+        "path": "docs/interface.cwl",
+        "bytes": 1389720,
+        "sha256": "586ecd540570cd036011b17f33db9eed072a127766522f0347e667d46350fe86"
       }
     }
   }
