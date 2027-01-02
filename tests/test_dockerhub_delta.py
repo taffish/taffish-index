@@ -73,19 +73,17 @@ class Selection(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         self.finish(plan, ["aa"])
 
-    def test_guide_availability_only_affects_recommended_overview(self):
+    def test_interface_changes_do_not_trigger_mirror_work(self):
         versions = self.doc["packages"]["aa"]["versions"]
         guide = dict(source="bundled", path="docs/interface.cwl", revision=1, bytes=37, sha256="a"*64)
         versions[NEW]["interface"] = guide
         self.assertEqual(self.plan()["matrix"], [])
         versions[OLD]["interface"] = guide
-        plan = self.plan()
-        self.assertEqual(plan["matrix"], [dict(scope="aa", limit=5, slot=0)])
-        self.prior = self.finish(plan, ["aa"])
+        self.assertEqual(self.plan()["matrix"], [])
         guide.update(revision=2, sha256="b"*64)
         self.assertEqual(self.plan()["matrix"], [])
         versions[OLD]["interface"] = {"status": "conflict"}
-        self.assertEqual(self.plan()["matrix"], plan["matrix"])
+        self.assertEqual(self.plan()["matrix"], [])
 
     def test_readme_change_updates_only_the_recommended_overview(self):
         world = World(self.doc)

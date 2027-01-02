@@ -3,7 +3,6 @@ import html
 import re
 import textwrap
 
-import interfaces
 import readme
 
 
@@ -152,21 +151,6 @@ def _credit(record, title, urls, first_party, r_environment):
     return f"{_markdown(title)} is developed by {author}. {packaging}."
 
 
-def _guide(record, r_environment):
-    # The bundle gate already verifies the chosen artifact. Never borrow another release's guide.
-    info = _object(record.get("interface"))
-    source = info.get("source")
-    bundled = source == "bundled" and info.get("path") == interfaces.BUNDLE
-    suffix = f"/{record['name']}/{record['version_id']}/rev-{info.get('revision')}/interface.zip"
-    catalog = (source == "catalog" and _plain(info.get("path")).endswith(suffix)
-               and _object(info.get("members")).keys() == {"interface.cwl", "review.json"})
-    if ((bundled or catalog) and "status" not in info and interfaces.positive(info.get("revision"))
-            and interfaces.positive(info.get("bytes")) and _matches("[a-f0-9]{64}", info.get("sha256"))):
-        topic = "R and Rscript options" if r_environment else "commands and parameters"
-        return f"**Usage guide** — Explore {topic}"
-    return "**Documentation** — Find installation instructions and package help"
-
-
 def render(version_record: dict, hold_reason: str | None = None, *,
            latest_state: str | None = None) -> tuple[str, str]:
     """Describe one verified Index recommendation, not necessarily Hub's latest."""
@@ -198,7 +182,7 @@ def render(version_record: dict, hold_reason: str | None = None, *,
         "> If you find TAFFISH useful in your research, please "
         f"[cite our paper]({TAFFISH_PAPER}).", "",
         f"**TAFFISH {record['kind'].title()}** · `{name}` · `{version}`", "",
-        f"📖 {_guide(record, r_environment)} on [TAFFISH Hub]({hub}).  ",
+        f"📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub]({hub}).  ",
         f"📦 **Container images** — Also available on [GHCR]({repository_url}/pkgs/container/{repo}).  ",
         f"💻 **TAFFISH packaging** — [GitHub repository]({repository_url}) · "
         f"[Release README]({release}/README.md)", "",

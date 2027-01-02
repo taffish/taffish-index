@@ -154,7 +154,7 @@ class InventoryTests(unittest.TestCase):
                 intro = render(record)[1].split("## Recommended image")[0]
                 base = "https://github.com/taffish/a-tool"
                 links = (f"**TAFFISH Tool** · `a_tool` · `{version}`\n\n"
-                         "📖 **Documentation** — Find installation instructions and package help on "
+                         "📖 **Usage guide** — See how to install and use this version on "
                          f"[TAFFISH Hub](https://taffish.github.io/en/apps/a_tool/{version}/).  \n"
                          f"📦 **Container images** — Also available on [GHCR]({base}/pkgs/container/a-tool).  \n"
                          f"💻 **TAFFISH packaging** — [GitHub repository]({base}) · "
@@ -163,7 +163,7 @@ class InventoryTests(unittest.TestCase):
                          "[TAFFISH Core](https://github.com/taffish/taffish)")
                 self.assertEqual(intro.count(links), 1)
 
-    def test_attribution_and_guide_are_release_specific(self):
+    def test_attribution_is_release_specific(self):
         upstream = dict(type="github", name="Example", repository="owner/tool")
         self.record["upstream"] = upstream
         full = render(self.record)[1]
@@ -173,19 +173,16 @@ class InventoryTests(unittest.TestCase):
         self.assertIn("[Example project](https://example.org/)", render(self.record)[1])
         upstream.update(repository="s-andrews/FastQC", name="FastQC")
         self.assertIn("FastQC is developed by [Simon Andrews and contributors]", render(self.record)[1])
-        info = dict(source="bundled", revision=1, bytes=123, sha256="c"*64, path="docs/interface.cwl")
-        for missing in (None, {}, {"status": "unknown"}, {"status": "conflict"}, {"source": "catalog"},
-                        dict(info, revision=0), dict(info, path="wrong")):
-            text = render(dict(self.record, interface=missing))[1]
-            self.assertIn("📖 **Documentation**", text)
-            self.assertNotIn("**Usage guide**", text)
-        self.assertIn("📖 **Usage guide** — Explore commands and parameters on",
-                      render(dict(self.record, interface=info))[1])
+
+    def test_guide_is_independent_of_interface(self):
+        bundled = dict(source="bundled", revision=1, bytes=123, sha256="c"*64, path="docs/interface.cwl")
         member = dict(bytes=12, sha256="d"*64)
-        info.update(source="catalog", path=f"entries/bio/tools/a_tool/{OLD}/rev-1/interface.zip",
-                    members={"interface.cwl": member, "review.json": member})
-        self.assertIn("📖 **Usage guide**", render(dict(self.record, interface=info))[1])
-        self.assertIn("📖 **Documentation**", render(dict(self.app["versions"][NEW], interface=info))[1])
+        catalog = dict(bundled, source="catalog", path=f"entries/bio/tools/a_tool/{OLD}/rev-1/interface.zip",
+                       members={"interface.cwl": member, "review.json": member})
+        expected = render(self.record)
+        for info in (None, {"status": "unknown"}, {"status": "conflict"}, bundled, catalog):
+            with self.subTest(interface=info):
+                self.assertEqual(render(dict(self.record, interface=info)), expected)
 
     def test_package_links_are_not_treated_as_developer_links(self):
         upstream = dict(type="github", repository="taffish/a-tool", homepage=self.record["repository_url"])
@@ -208,6 +205,8 @@ class InventoryTests(unittest.TestCase):
         url = record["repository_url"] + "/blob/" + "a"*40 + "/docker/SOURCES.md"
         record["readme"] = dict(commit="b"*40, included=f"[Licenses]({url})")
         text = render(record)[1]
+        self.assertIn("📖 **Usage guide** — See how to install and use this version on "
+                      f"[TAFFISH Hub](https://taffish.github.io/en/apps/phylo-r/{OLD}/).", text)
         self.assertIn("assembles and maintains the phylo-r environment", text)
         self.assertIn("[R](https://www.r-project.org/) and the bundled packages", text)
         self.assertIn("- Environment recipe: [taffish/phylo-r]", text)
