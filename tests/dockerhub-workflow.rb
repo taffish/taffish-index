@@ -104,6 +104,8 @@ edits.zip(%w[prepare sync describe], %w[ADMIN_TOKEN TOKEN DESCRIPTION_TOKEN]).ea
   raise "unexpected secret for #{mode}" unless step["env"]["DOCKERHUB_#{key}"] == '${{ ' + source + ' }}'
 end
 describe = edits.last
+raise unless edits.first(2).all? { |step| step["if"].include?("matrix.describe_only != true") }
+raise unless describe.dig("env", "STANDALONE").include?("|| matrix.describe_only == true")
 raise unless describe.dig("env", "STANDALONE").include?("inputs.mode == 'describe'")
 raise if describe["run"].match?(/--promote|dockerhub\.py (sync|prepare)/)
 raise unless edits[1]["run"].include?("--after mirror-prepare.json") && edits[2]["run"].include?("--after mirror-sync.json")

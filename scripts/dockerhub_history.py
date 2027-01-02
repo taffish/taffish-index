@@ -54,7 +54,7 @@ def previous(current):
         # A re-planned run may already have written tags under this same run ID.
         return None
     rows = api("workflows/dockerhub.yml/runs?branch=main&per_page=50")["workflow_runs"]
-    retry = set()
+    retry, described = set(), set()
     for run in sorted(rows, key=lambda r: r["updated_at"], reverse=True):
         if (str(run["id"]) == current or run["status"] != "completed"
                 or run["event"] not in ("workflow_run", "schedule", "workflow_dispatch")
@@ -74,15 +74,23 @@ def previous(current):
             for part in matrix["matrix"]:
                 retry.update(part["scope"].split(","))
             continue
+        if (run["event"] == "workflow_dispatch" and matrix["mode"] == "describe"
+                and matrix["phases"] == ["describe"] and matrix["promote"] is False
+                and matrix["result"] == "success" and matrix["matrix"]):
+            # This can invalidate text, but supplies no evidence about image verification.
+            for part in matrix["matrix"]:
+                described.update(part["scope"].split(","))
+            continue
         if (matrix["mode"] != "auto" or not matrix["promote"]
                 or matrix["phases"] != ["prepare", "sync", "describe", "readback"]
                 or matrix["result"] != ("success" if matrix["matrix"] else "skipped")):
             return None
         if "mirror-baseline.json" in reports:
             baseline = reports["mirror-baseline.json"]
+            stamps = {**matrix["carry"], **matrix.get("describe_only", {})}
             if (matrix["targets"].keys() != matrix["latest"].keys()
                     or any(row[0] != matrix["targets"].get(n) or
-                           row[1] != matrix["carry"].get(n, matrix["planned_at"])
+                           row[1] != stamps.get(n, matrix["planned_at"])
                            for n, row in baseline["items"].items())):
                 return None
         else:
@@ -103,14 +111,19 @@ def previous(current):
             plan = select_targets(raw, policy, matrix, None, "full")
             stamp = int(datetime.fromisoformat(run["updated_at"].replace("Z", "+00:00")).timestamp())
             baseline = build_baseline(plan, results, matrix["run"], stamp)
-        if (baseline["schema"] != 1 or baseline["run"] != matrix["run"]
+        if (baseline["schema"] not in (1, 2) or baseline["run"] != matrix["run"]
                 or set(baseline["items"]) != set(matrix["latest"])):
             return None
-        for digest, stamp in baseline["items"].values():
-            if not re.fullmatch("[a-f0-9]{64}", digest) or type(stamp) is not int:
+        for target, stamp in baseline["items"].values():
+            hashes = [target] if baseline["schema"] == 1 else target
+            if (not isinstance(hashes, list) or len(hashes) != baseline["schema"]
+                    or not all(re.fullmatch("[a-f0-9]{64}", h) for h in hashes)
+                    or type(stamp) is not int):
                 return None
         for name in retry:
             baseline["items"].pop(name, None)
+        if described:
+            baseline["described"] = sorted(described & baseline["items"].keys())
         return baseline
     return None
 

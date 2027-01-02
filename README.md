@@ -859,14 +859,18 @@ With all three phases enabled:
 - **Incremental** after successful Index builds: compare each repository's versions,
   digests, platforms, eligibility, recommendation, protection policy and rendered
   description. Unchanged repositories need no Docker requests or writer jobs.
+  A successful manual `describe` keeps the previous image baseline and flags the
+  affected descriptions for comparison. Text-only jobs check the recommended
+  image before writing and verify the public result without syncing all versions.
+  Mixed changes sharing a single worker use the full checks.
 - **Daily**, 03:41 UTC: also compare public Hub metadata for unchanged repositories.
   Differences or inconclusive reads select that repository for normal verification.
 - **Full**, Sundays at 03:41 UTC instead of the light check: verify the entire approved
   scope. Missing evidence or checks at least eight days old also require verification.
 
 The planner reads only this mirror workflow's verified main receipts using
-`actions: read`. The combined artifact carries `mirror-baseline.json`; skipped
-repositories retain their original verification time. Failed runs never certify
+`actions: read`. The combined artifact carries `mirror-baseline.json`. Skipped and
+description-only repositories retain their last deep verification time. Failed runs never certify
 work: retry their selected repositories, or recheck the scope if uncertain.
 Manual checks can narrow the scope. Earlier receipts never replace current checks
 on a write. With only some phases enabled the original scoped processing applies.

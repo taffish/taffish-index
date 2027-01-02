@@ -60,7 +60,7 @@ class Selection(unittest.TestCase):
         for change in (patch.dict(r["container"], digest="sha256:"+"b"*64),
                        patch.dict(r["container"]["platform_digests"], {"linux/amd64": "sha256:"+"c"*64}),
                        patch.dict(app, latest=NEW), patch.dict(r, license="BSD"),
-                       patch.dict(app["versions"][OLD], meta={"summary":"updated"}),
+                       patch.dict(app["versions"][OLD]["source"], commit="f"*40),
                        patch.dict(self.rules["defer"], {"aa:"+NEW: "review"}),
                        patch.dict(r["smoke"], status="failed")):
             with change:
@@ -101,11 +101,11 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.plan()["matrix"], [])
         versions[OLD]["readme"] = dict(commit="c" * 40, included="Current release.")
         plan = self.plan()
-        self.assertEqual(plan["matrix"], [dict(scope="aa", limit=5, slot=0)])
+        self.assertEqual(plan["matrix"], [dict(scope="aa", limit=5, slot=0, describe_only=True)])
         raw, rules = (json.dumps(x).encode() for x in (self.doc, self.rules))
         with patch.dict(os.environ, self.env), patch("dockerhub_readback.time.sleep"):
             self.assertEqual(readback(raw, rules, "aa", world)["errors"], {"aa": "Overview mismatch"})
-            reconcile()
+            world.run(self.doc, "describe", "aa", self.rules)
             self.assertEqual(world.writes, [("describe", "aa")])
             verified = readback(raw, rules, "aa", world)
         self.prior = build_baseline(plan, {"readback": verified}, "124", self.now)
@@ -115,6 +115,42 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.plan()["matrix"], plan["matrix"])
         del versions[OLD]["readme"]
         self.assertEqual(self.plan()["matrix"], plan["matrix"])
+
+    def test_description_only_preserves_age_and_requires_readback(self):
+        stamp = self.prior["items"]["aa"][1] - 3600
+        self.prior["items"]["aa"][1] = stamp
+        self.doc["packages"]["aa"]["versions"][OLD]["meta"] = {"summary": "updated"}
+        plan = self.plan()
+        self.assertEqual(plan["describe_only"], {"aa": stamp})
+        self.assertTrue(plan["matrix"][0]["describe_only"])
+        with self.assertRaises(ValueError):
+            self.finish(plan, [])
+        self.assertEqual(self.finish(plan, ["aa"])["items"]["aa"][1], stamp)
+        self.assertEqual(self.plan("full")["describe_only"], {})
+        self.prior["items"]["aa"][1] -= 8*86400
+        self.assertEqual(self.plan()["matrix"], [dict(scope="aa", limit=5, slot=0)])
+
+    def test_legacy_requires_an_exact_match_and_manual_description_rechecks_text(self):
+        self.prior["schema"] = 1
+        for row in self.prior["items"].values():
+            row[0] = row[0][0]
+        self.assertFalse(self.plan()["matrix"])
+        self.prior["described"] = ["aa"]
+        self.assertTrue(self.plan()["matrix"][0]["describe_only"])
+        with patch("dockerhub_inventory.TAFFISH_PAPER", "new DOI"):
+            self.assertEqual(self.plan()["describe_only"], {})
+            self.assertEqual(self.plan()["repositories"], 2)
+
+    def test_template_change_and_mixed_work_respect_total_budget(self):
+        with patch("dockerhub_inventory.TAFFISH_PAPER", "new DOI"):
+            self.assertEqual(set(self.plan()["describe_only"]), {"aa", "bb"})
+            self.doc["packages"]["bb"]["latest"] = NEW
+            plan = self.plan()
+            self.assertEqual(plan["matrix"], [dict(slot=0, scope="bb", limit=3),
+                                              dict(slot=1, scope="aa", limit=2, describe_only=True)])
+            self.env["LIMIT"] = "1"
+            self.assertEqual(self.plan()["matrix"], [dict(slot=0, scope="aa,bb", limit=1)])
+            self.assertFalse(self.plan()["describe_only"])
 
     def test_invalid_recommended_readme_stops_planning_before_public_reads(self):
         row = self.doc["packages"]["aa"]["versions"][OLD]
@@ -149,6 +185,41 @@ class History(unittest.TestCase):
                          latest=dict(aa=OLD, bb=OLD), phases=["prepare","sync","describe","readback"])
         self.baseline = dict(run="5", schema=1, items={n:[v,1234] for n,v in targets.items()})
         self.reports = {"mirror-matrix.json": self.plan, "mirror-baseline.json": self.baseline}
+
+    def test_only_successful_manual_description_preserves_image_evidence(self):
+        manual = dict(self.run, id=6, updated_at="2026-10-02", event="workflow_dispatch")
+        description = dict(run="6", event="workflow_dispatch", result="success", mode="describe",
+                           promote=False, phases=["describe"], matrix=[{"scope": "aa"}])
+        def load():
+            with patch("dockerhub_history.api", return_value=dict(workflow_runs=[manual, self.run])), \
+                    patch("dockerhub_history.receipt", side_effect=[{"mirror-matrix.json": description},
+                                                                    deepcopy(self.reports)]):
+                return previous("7")
+        self.assertEqual(load(), dict(self.baseline, described=["aa"]))
+        for change in (dict(promote=True), dict(mode="sync"), dict(phases=["sync", "describe"]),
+                       dict(run="3"), dict(result="failure"), dict(matrix=[])):
+            with patch.dict(description, change):
+                self.assertIsNone(load())
+        with patch.dict(manual, conclusion="failure"):
+            self.assertEqual(set(load()["items"]), {"bb"})
+
+    def test_new_baseline_binds_both_hashes_and_original_deep_timestamp(self):
+        self.baseline["schema"] = 2
+        for name, row in self.baseline["items"].items():
+            row[0] = self.plan["targets"][name] = [row[0], "d"*64]
+        self.plan.update(matrix=[dict(scope="aa", describe_only=True)], result="success",
+                         carry=dict(bb=1234), describe_only=dict(aa=1234))
+        def load():
+            with patch("dockerhub_history.api", return_value=dict(workflow_runs=[self.run])), \
+                    patch("dockerhub_history.receipt", return_value=deepcopy(self.reports)):
+                return previous("6")
+        self.assertEqual(load(), self.baseline)
+        for change in (patch.dict(self.plan["describe_only"], aa=2000),
+                       patch.dict(self.plan["targets"], aa=["a"*64, "b"*64])):
+            with change:
+                self.assertIsNone(load())
+        self.plan["targets"]["aa"][1] = "bad digest"
+        self.assertIsNone(load())
 
     def test_own_success_only_and_retry_failed_scope_even_after_reversion(self):
         def load(*newer):

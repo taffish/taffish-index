@@ -166,7 +166,7 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y skopeo
       - name: Create missing public repositories and install verified immutable rules
         id: prepare
-        if: contains(fromJSON(needs.partition.outputs.plan).phases, 'prepare')
+        if: matrix.describe_only != true && contains(fromJSON(needs.partition.outputs.plan).phases, 'prepare')
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_ADMIN_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
@@ -175,7 +175,7 @@ jobs:
       - name: Reconcile versions and permitted aliases
         if: >-
           !cancelled() && steps.verify.outcome == 'success' &&
-          contains(fromJSON(needs.partition.outputs.plan).phases, 'sync')
+          matrix.describe_only != true && contains(fromJSON(needs.partition.outputs.plan).phases, 'sync')
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -198,7 +198,7 @@ jobs:
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_DESCRIPTION_TOKEN: ${{ secrets[inputs.pilot && 'DOCKERHUB_TOKEN' || 'DOCKERHUB_ADMIN_TOKEN'] }}
-          STANDALONE: ${{ inputs.mode == 'describe' }}
+          STANDALONE: ${{ inputs.mode == 'describe' || matrix.describe_only == true }}
         run: |
           opts=()
           if [[ "$STANDALONE" != true ]]; then opts+=(--after mirror-sync.json); fi

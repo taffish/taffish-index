@@ -43,6 +43,8 @@ class Simulation(World):
             folders.append(folder)
             scope, previous = part["scope"], None
             for phase in plan["phases"]:
+                if part.get("describe_only") and phase in ("prepare", "sync"):
+                    continue
                 if phase == "readback":
                     public_world(self)
                     # Failure after successful uploads must reject the entire receipt.
@@ -56,7 +58,7 @@ class Simulation(World):
                     assert not blocked, blocked
                     promote = phase == "sync" and plan["promote"]
                     mirror = Mirror(self.policy, phase, self, self, promote=promote,
-                                    verified_sync=phase == "describe", limit=part["limit"])
+                                    verified_sync=phase == "describe" and previous is not None, limit=part["limit"])
                     report = mirror.run(self.doc, scope)
                     report.update(**snapshot, promote=promote)
                     previous = report
@@ -67,7 +69,7 @@ class Simulation(World):
                 patch.object(Path, "read_bytes", lambda p: files[p]):
             return collect(plan, self.raw, self.rules, Path("."), 1)
 
-    def cycle(self, label, level, expected, *, fail=None):
+    def cycle(self, label, level, expected, *, fail=None, describe_only=()):
         self.run_id += 1
         self.writes.clear()
         self.reads.clear()
@@ -83,6 +85,7 @@ class Simulation(World):
                 assert observed == (self.groups.keys() if level == "daily" else set())
             selected = [n for part in plan["matrix"] for n in part["scope"].split(",")]
             assert sorted(selected) == sorted(expected), (label, selected)
+            assert plan["describe_only"] == {n: prior["items"][n][1] for n in describe_only}
             versions = sum(len(self.groups[n]) for n in expected)
             assert (plan["repositories"], plan["images"]) == (len(expected), versions)
             sources = [(n, image(r)["digest"]) for n in expected for k, r in self.groups[n].items()
@@ -95,9 +98,14 @@ class Simulation(World):
             else:
                 assert not fail, "collector accepted a failed public readback"
                 self.baseline = build_baseline(plan, results, str(self.run_id), int(time.time()))
+                for n in describe_only:
+                    assert self.baseline["items"][n][1] == prior["items"][n][1]
 
-        targets = {(n, image(r)["digest"]) for n in expected for r in self.groups[n].values()}
-        targets.update((n, self.pins[n]["digest"]) for n in expected if n in self.pins)
+        deep = set(expected).difference(describe_only)
+        targets = {(n, image(r)["digest"]) for n in deep for r in self.groups[n].values()}
+        targets.update((n, self.pins[n]["digest"]) for n in deep if n in self.pins)
+        targets.update((n, image(self.groups[n][plan["latest"][n]])["digest"])
+                       for n in describe_only if ("describe", n) in self.writes)
         assert Counter(self.reads) == Counter([("docker.io", *t) for t in targets] +
                                               [("ghcr.io", *s) for s in sources])
         print(f"{label}: observed={len(observed)} repositories={len(expected)} versions={versions} "
@@ -123,12 +131,19 @@ def main():
     world.store.pop(("docker.io", name, image(versions[version])["digest"]))
     world.cycle("changed-failed", "incremental", {name}, fail=name)
     assert world.writes == [("copy", name, version), ("copy", name, "latest"), ("describe", name)]
-    world.cycle("retry", "incremental", {name})
+    # A separate description update already landed before retrying the image change.
+    drift = next(iter(held))
+    world.baseline["items"][drift][1] -= 3600
+    for record in world.groups[drift].values():
+        record["meta"] = {"summary": "Revised description."}
+    world.raw = json.dumps(world.doc).encode()
+    world.run(world.doc, "describe", drift, world.policy)
+    assert world.writes[-1] == ("describe", drift)
+    world.cycle("mixed-retry", "incremental", {name, drift}, describe_only={drift})
     assert not world.writes
 
-    drift = next(iter(held))
     world.repos[drift]["full_description"] = "out of date"
-    world.cycle("drift", "daily", {drift})
+    world.cycle("drift", "daily", {drift}, describe_only={drift})
     assert world.writes == [("describe", drift)]
     world.cycle("daily-clean", "daily", set())
     assert not world.writes

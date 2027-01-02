@@ -34,20 +34,31 @@ def selection(scope, names):
     return set(items)
 
 
-def shards(groups, allowed, requested, parallel, limit):
+def shards(groups, allowed, requested, parallel, limit, *, describe_only=()):
     require(1 <= parallel <= 16 and limit >= 0, "invalid parallelism or limit")
     approved = selection(allowed, groups)
     selected = selection(requested or allowed, groups)
     require(selected <= approved, "scope exceeds approved repositories")
     # A zero limit means unlimited. Never turn a small positive limit into zero.
     size = min(len(selected), parallel, limit or parallel)
+    # Keep each job on a single phase sequence within the original slot and write limits.
+    text = set(describe_only)
+    require(text <= selected, "unselected description")
+    split = round(size * (len(selected) - len(text)) / len(selected))
+    if 0 < len(text) < len(selected):
+        require(size > 1, "cannot split a single slot")
+        split = max(1, min(size - 1, split))
     buckets, weights = [[] for _ in range(size)], [0] * size
     for name in sorted(selected, key=lambda n: (-len(groups[n]), n)):
-        slot = min(range(size), key=lambda i: (weights[i], i))
+        slots = range(split, size) if name in text else range(split)
+        slot = min(slots, key=lambda i: (weights[i], i))
         buckets[slot].append(name)
         weights[slot] += len(groups[name]) + 1
-    return [dict(slot=i, scope=",".join(sorted(names)),
-                 limit=limit // size + (i < limit % size)) for i, names in enumerate(buckets)]
+    parts = [dict(slot=i, scope=",".join(sorted(names)),
+                  limit=limit // size + (i < limit % size)) for i, names in enumerate(buckets)]
+    for part in parts[split:]:
+        part["describe_only"] = True
+    return parts
 
 
 def phases(mode, env):
@@ -179,19 +190,28 @@ def collect(plan, raw, policy_bytes, root, attempt):
     names = [name for part in plan["matrix"] for name in part["scope"].split(",")]
     require(len(names) == len(set(names)) == plan["repositories"]
             and sum(len(groups[n]) for n in names) == plan["images"], "incomplete or overlapping plan")
+    text = {n for part in plan["matrix"] if part.get("describe_only") for n in part["scope"].split(",")}
+    require(text == set(plan.get("describe_only", {})) and
+            (not text or ("targets" in plan and "readback" in plan["phases"])),
+            "wrong description-only scope")
     # download-artifact extracts one match directly into parts/, even with a pattern.
     flat = (len(plan["matrix"]) == 1 and plan["matrix"][0]["slot"] == 0
             and not any(root.glob("dockerhub-part-*")) and any(root.glob("mirror-*.json")))
     flat_job = None
     results = {}
     for phase in plan["phases"]:
-        base = {k: plan[k] for k in ("commit", "index_sha256", "policy_sha256", "images", "repositories")}
-        combined = dict(base, mode=phase, scope=sorted(names))
+        deep = phase in ("prepare", "sync")
+        scope = sorted(set(names) - text if deep else names)
+        base = {k: plan[k] for k in ("commit", "index_sha256", "policy_sha256")}
+        combined = dict(base, mode=phase, scope=scope, repositories=len(scope),
+                        images=sum(len(groups[n]) for n in scope))
         if phase == "readback":
             combined.update(records={}, errors={})
         else:
             combined.update(promote=phase == "sync" and plan["promote"], events=[])
         for part in plan["matrix"]:
+            if deep and part.get("describe_only"):
+                continue
             directory = root if flat else receipts(root, part["slot"], attempt)
             file = directory / f"mirror-{phase}.json"
             require(file.is_file(), f"{directory.name}: missing {phase}")
@@ -230,7 +250,8 @@ def main():
                 print(f'### Docker Hub: {level}\n'
                       f'Baseline: {plan["baseline_run"] or "none"} · Approved: {len(plan["targets"])} · '
                       f'Metadata checks: {plan["observed"]} · Differences or unreadable: {plan["drift"]} · '
-                      f'Reused: {len(plan["carry"])} · Registry checks (repositories): {plan["repositories"]}',
+                      f'Reused: {len(plan["carry"])} · Description only: {len(plan["describe_only"])} · '
+                      f'Deep checks: {plan["repositories"] - len(plan["describe_only"])}',
                       file=out)
         data = dict(plan=plan, matrix={"include": plan["matrix"]}, parallel=max(1, len(plan["matrix"])),
                     work=bool(plan["matrix"]))
